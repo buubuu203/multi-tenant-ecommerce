@@ -16,6 +16,7 @@
     "noChange": "no change",
     "menu": "Menu",
     "closeMenu": "Close menu",
+    "cancel": "Cancel",
     "notSelectedYet": "Not selected yet",
     "signOut": "Sign out",
     "signedInAs": "Signed in as",
@@ -419,6 +420,13 @@
     "managePayments": "Manage payments",
     "signedInAccount": "Signed-in account",
     "vouchers": "Vouchers",
-    "promotions": "Promotions"
+    "promotions": "Promotions",
+    "pageGuideUseLabel": "This page is for",
+    "pageGuideNotUseLabel": "This page is not for",
+    "pageGuideHideButton": "Hide · reopen with ⓘ",
+    "pageGuideReopenButton": "About this page",
+    "helpDrawerTitle": "Help",
+    "helpDrawerSearchPlaceholder": "Search the guide…",
+    "helpDrawerOpenFull": "Open the full guide"
   }
 }

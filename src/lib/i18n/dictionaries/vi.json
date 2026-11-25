@@ -16,6 +16,7 @@
     "noChange": "không thay đổi",
     "menu": "Menu",
     "closeMenu": "Đóng menu",
+    "cancel": "Hủy",
     "notSelectedYet": "Chưa chọn",
     "signOut": "Đăng xuất",
     "signedInAs": "Đăng nhập với",
@@ -419,6 +420,13 @@
     "managePayments": "Quản lý thanh toán",
     "signedInAccount": "Tài khoản đăng nhập",
     "vouchers": "Mã giảm giá",
-    "promotions": "Khuyến mãi"
+    "promotions": "Khuyến mãi",
+    "pageGuideUseLabel": "Trang này dùng để",
+    "pageGuideNotUseLabel": "Trang này không dùng để",
+    "pageGuideHideButton": "Ẩn · mở lại bằng ⓘ",
+    "pageGuideReopenButton": "Giới thiệu trang này",
+    "helpDrawerTitle": "Trợ giúp",
+    "helpDrawerSearchPlaceholder": "Tìm trong hướng dẫn…",
+    "helpDrawerOpenFull": "Mở hướng dẫn đầy đủ"
   }
 }
