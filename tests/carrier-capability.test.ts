@@ -322,11 +322,18 @@ test('no admin surface offers a shipment action it cannot perform', () => {
 });
 
 test('the fulfillment workspace states it is not a shipment system', () => {
-  const page = source('src/app/tenant-admin/fulfillment/page.tsx');
-  assert.match(page, /internal queue, not a shipment or carrier system/);
-  assert.match(page, /no tracking number/);
+  // Board 10: moved into Đơn hàng's "Cần chuẩn bị" tab, and translated to
+  // Vietnamese along with it — the underlying guarantee (no carrier
+  // integration, no tracking number, fulfilled ≠ shipped ≠ delivered) is
+  // unchanged, just no longer in English.
+  const page = source('src/app/tenant-admin/orders/FulfillmentSection.tsx');
+  assert.match(page, /hàng đợi nội bộ, không phải hệ thống vận chuyển/);
+  // \s+ rather than a literal space: JSX text content wraps across source
+  // lines for readability, and that whitespace collapses to one space
+  // when rendered but is a real newline in the file this test reads.
+  assert.match(page, /[Kk]hông có mã\s+vận đơn/);
   // And it keeps the fulfilled/shipped distinction explicit.
-  assert.match(page, /not[\s\S]{0,40}shipped[\s\S]{0,40}delivered/i);
+  assert.match(page, /không phải[\s\S]{0,40}đã gửi đi[\s\S]{0,40}đã giao tới khách/);
 });
 
 // ---------- 13. no carrier credential configuration ----------

@@ -22,6 +22,8 @@ import {
 } from '../styles';
 import { AdminPageHeader } from '../AdminPageHeader';
 import { StatusBadge, toneForStatus } from '../StatusBadge';
+import { AdminTabs } from '../AdminTabs';
+import { FulfillmentSection } from './FulfillmentSection';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Đơn hàng' };
@@ -33,6 +35,12 @@ const ORDER_STATUSES = ['pending', 'fulfilled', 'cancelled'] as const;
 // owns the colour mapping for every admin surface — the two local Record
 // maps that used to live here were the duplication it was built to remove.
 
+/**
+ * Board 10: the old /tenant-admin/fulfillment route is now this tab.
+ * Everything below the tab strip branches on it — the two tabs show
+ * different data shapes (an order list vs. a blocker queue), so they are
+ * not filters of one query, they are two views of the same section.
+ */
 export default async function OrdersPage({
   searchParams,
 }: {
@@ -40,6 +48,42 @@ export default async function OrdersPage({
 }) {
   const { tenantId } = await requireTenantAdmin();
   const params = await searchParams;
+  const tab = typeof params.tab === 'string' ? params.tab : '';
+
+  const tabs = [
+    {
+      key: 'all',
+      label: 'Tất cả đơn',
+      href: '/tenant-admin/orders',
+      active: tab !== 'can-chuan-bi',
+    },
+    {
+      key: 'can-chuan-bi',
+      label: 'Cần chuẩn bị',
+      href: '/tenant-admin/orders?tab=can-chuan-bi',
+      active: tab === 'can-chuan-bi',
+    },
+  ] as const;
+
+  if (tab === 'can-chuan-bi') {
+    return (
+      <div className={adminPageClassName}>
+        <AdminPageHeader
+          title="Đơn hàng"
+          description="Chuẩn bị giao và chứng từ in cho từng đơn."
+        />
+        <AdminTabs tabs={tabs} ariaLabel="Chế độ xem đơn hàng" />
+        <FulfillmentSection
+          tenantId={tenantId}
+          category={typeof params.category === 'string' ? params.category : undefined}
+          search={typeof params.search === 'string' ? params.search : undefined}
+          page={typeof params.page === 'string' ? params.page : undefined}
+          allParams={params}
+        />
+      </div>
+    );
+  }
+
   const q = typeof params.q === 'string' ? params.q : '';
   const status = typeof params.status === 'string' ? params.status : '';
   const page = Number(params.page) > 0 ? Math.floor(Number(params.page)) : 1;
@@ -108,6 +152,8 @@ export default async function OrdersPage({
           </span>
         }
       />
+
+      <AdminTabs tabs={tabs} ariaLabel="Chế độ xem đơn hàng" />
 
       {/* Search + status filter, plain GET form — no client JS, no state to
         lose on refresh, shareable/bookmarkable URL. Given its own toolbar

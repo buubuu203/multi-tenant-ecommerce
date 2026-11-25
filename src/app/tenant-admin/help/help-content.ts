@@ -170,7 +170,10 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: 'chuan-bi-giao',
     title: 'Chuẩn bị giao hàng',
-    route: '/tenant-admin/fulfillment',
+    // Board 10: fulfillment is now the "Cần chuẩn bị" tab inside Orders,
+    // not a separate route — this must stay a route tenantAdminRoutes()
+    // actually finds a page.tsx for.
+    route: '/tenant-admin/orders',
     purpose:
       'Hàng chờ nội bộ, giúp bạn biết đơn nào đã sẵn sàng đóng gói và đơn nào còn vướng mắc.',
     use: 'Biết đơn nào đã sẵn sàng đóng gói và đơn nào còn vướng, kèm lý do cụ thể.',
@@ -490,7 +493,9 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: 'banner',
     title: 'Banner cửa hàng',
-    route: '/tenant-admin/banners',
+    // Board 10: banners are now the "Banner" tab inside Giao diện
+    // (/tenant-admin/branding), not a separate route.
+    route: '/tenant-admin/branding',
     purpose: 'Quản lý dải ảnh lớn hiển thị ở đầu trang cửa hàng.',
     use: 'Quản lý dải ảnh lớn hiển thị ở đầu trang cửa hàng.',
     notUse: 'Không dùng để chèn chữ lên ảnh — ảnh là toàn bộ nội dung banner.',
@@ -562,7 +567,9 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: 'van-hanh-thanh-toan',
     title: 'Vận hành thanh toán',
-    route: '/tenant-admin/payment-operations',
+    // Board 10: now the "Giao dịch" tab inside Thanh toán, not a separate
+    // route.
+    route: '/tenant-admin/payments',
     purpose: 'Xem tình trạng thanh toán của toàn bộ đơn và các trường hợp cần người xem lại.',
     use: 'Xem tình trạng thanh toán của toàn bộ đơn và các trường hợp cần người xem lại.',
     notUse: 'Không phải phần mềm kế toán hay hệ thống đối soát ngân hàng.',
@@ -605,7 +612,9 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: 'chuyen-khoan',
     title: 'Thông tin chuyển khoản',
-    route: '/tenant-admin/bank-transfer',
+    // Board 10: now a card inside Thanh toán's "Phương thức" tab, not a
+    // separate route.
+    route: '/tenant-admin/payments',
     purpose: 'Trang chỉ để xem, cho biết cấu hình chuyển khoản hiện tại của cửa hàng.',
     use: 'Xem nhanh cấu hình chuyển khoản hiện tại của cửa hàng.',
     notUse:
@@ -631,7 +640,8 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: 'van-chuyen',
     title: 'Vận chuyển',
     route: '/tenant-admin/shipping',
-    purpose: 'Khai báo phương thức giao hàng và mức cơ bản để hệ thống ước tính phí theo tỉnh và trọng lượng.',
+    purpose:
+      'Khai báo phương thức giao hàng và mức cơ bản để hệ thống ước tính phí theo tỉnh và trọng lượng.',
     use: 'Khai báo phương thức giao hàng và mức phí để hệ thống ước tính theo tỉnh và trọng lượng.',
     notUse:
       'Không phải báo giá của hãng vận chuyển — đây chỉ là ước tính nội bộ, không có mã vận đơn hay trạng thái giao hàng.',

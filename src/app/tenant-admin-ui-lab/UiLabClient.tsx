@@ -7,6 +7,8 @@ import { FieldHint } from '../tenant-admin/FieldHint';
 import { StatusChip } from '../tenant-admin/StatusChip';
 import { ConfirmDialog } from '../tenant-admin/ConfirmDialog';
 import { EmptyState } from '../tenant-admin/EmptyState';
+import { AdminNav } from '../tenant-admin/AdminNav';
+import { AdminTabs } from '../tenant-admin/AdminTabs';
 import { HELP_SECTIONS } from '../tenant-admin/help/help-content';
 import { adminButtonSecondaryClassName, adminPanelClassName } from '../tenant-admin/styles';
 
@@ -41,14 +43,18 @@ export function UiLabClient() {
 
         <section className={adminPanelClassName}>
           <h2 className="text-sm font-semibold tracking-tight">1. PageGuide</h2>
-          <PageGuide pageId="ui-lab-demo" use={overviewSection.use} notUse={overviewSection.notUse} />
+          <PageGuide
+            pageId="ui-lab-demo"
+            use={overviewSection.use}
+            notUse={overviewSection.notUse}
+          />
         </section>
 
         <section className={adminPanelClassName}>
           <h2 className="text-sm font-semibold tracking-tight">2. HelpDrawer</h2>
           <p className="text-sm text-muted-foreground">
-            Ngăn phải ở desktop, bottom sheet ở mobile. Esc hoặc bấm nền để đóng, focus bị giữ
-            trong ngăn khi đang mở.
+            Ngăn phải ở desktop, bottom sheet ở mobile. Esc hoặc bấm nền để đóng, focus bị giữ trong
+            ngăn khi đang mở.
           </p>
           <button
             type="button"
@@ -89,7 +95,9 @@ export function UiLabClient() {
 
         <section className={adminPanelClassName}>
           <h2 className="text-sm font-semibold tracking-tight">4. StatusChip</h2>
-          <p className="text-sm text-muted-foreground">Bấm hoặc focus rồi nhấn Enter để xem định nghĩa.</p>
+          <p className="text-sm text-muted-foreground">
+            Bấm hoặc focus rồi nhấn Enter để xem định nghĩa.
+          </p>
           <div className="flex flex-wrap gap-3">
             <StatusChip
               label="COD · chờ thanh toán"
@@ -141,6 +149,33 @@ export function UiLabClient() {
             title="Chưa có phương thức giao hàng"
             reason="Khách sẽ không đặt được hàng cho đến khi bạn thêm ít nhất một phương thức đang bật."
             action={{ label: 'Thêm phương thức giao hàng', href: '/tenant-admin/shipping' }}
+          />
+        </section>
+
+        {/* Task 3 (board 10): 10-item nav + pinned Hướng dẫn, plus the
+            shared tab strip used by Đơn hàng/Thanh toán/Giao diện. Real
+            components, same reason as the six above — see page.tsx. */}
+        <section className={adminPanelClassName}>
+          <h2 className="text-sm font-semibold tracking-tight">
+            7. AdminNav (board 10) — desktop sidebar
+          </h2>
+          <div className="w-56 rounded-xl bg-background p-3">
+            <AdminNav />
+          </div>
+        </section>
+
+        <section className={adminPanelClassName}>
+          <h2 className="text-sm font-semibold tracking-tight">8. AdminTabs (board 10)</h2>
+          <p className="text-sm text-muted-foreground">
+            Dùng trong Đơn hàng (Tất cả đơn / Cần chuẩn bị), Thanh toán (Phương thức / Giao dịch) và
+            Giao diện (4 tab).
+          </p>
+          <AdminTabs
+            ariaLabel="Ví dụ"
+            tabs={[
+              { key: 'all', label: 'Tất cả đơn', href: '#', active: true },
+              { key: 'can-chuan-bi', label: 'Cần chuẩn bị', href: '#', active: false },
+            ]}
           />
         </section>
       </div>

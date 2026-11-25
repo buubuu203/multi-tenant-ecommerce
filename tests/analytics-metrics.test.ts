@@ -702,8 +702,10 @@ test('the page adds no second h1 and no second main landmark', () => {
 });
 
 test('analytics is reachable from the tenant admin navigation and nowhere else', () => {
+  // AdminNav.tsx is i18n-driven (dictionary keys, not hardcoded English
+  // tuples) as of board 10's revamp.
   const nav = source('src/app/tenant-admin/AdminNav.tsx');
-  assert.match(nav, /\["\/tenant-admin\/analytics", "Analytics"\]/);
+  assert.match(nav, /href: "\/tenant-admin\/analytics", key: "analytics"/);
 
   // No platform-admin surface gained a link to it.
   const platformDir = 'src/app/platform-admin';

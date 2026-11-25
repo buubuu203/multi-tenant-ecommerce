@@ -117,17 +117,11 @@ export default async function TenantAdminLayout({ children }: { children: ReactN
                 <span aria-hidden="true">↗</span>
               </a>
             )}
-            {/* Lối vào duy nhất của hướng dẫn sử dụng. Một link bình
-                thường, không cần JavaScript, đặt cạnh phần tài khoản và
-                dùng chung cho mọi trang trong khu vực quản trị. */}
-            <Link
-              href="/tenant-admin/help"
-              aria-label={dict.admin.openUserGuide}
-              title={dict.admin.userGuide}
-              className="inline-flex size-11 items-center justify-center rounded-md border border-border text-sm font-semibold transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground lg:size-9"
-            >
-              <span aria-hidden="true">?</span>
-            </Link>
+            {/* Board 10: "Hướng dẫn" is now pinned at the end of the
+                sidebar (AdminNav), the single entry point to the full
+                guide — so this header no longer duplicates it with its
+                own icon. Per-page contextual help is PageGuide's own ⓘ
+                affordance, introduced per page as each one is redesigned. */}
             <LocaleSwitcher />
             <AdminAccountBar />
           </div>

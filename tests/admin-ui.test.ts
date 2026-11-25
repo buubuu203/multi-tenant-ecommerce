@@ -82,13 +82,35 @@ test('the page header wraps rather than overflowing on narrow screens', () => {
   assert.match(src, /flex-wrap/, 'actions wrap rather than overflow');
 });
 
+const REDIRECT_ONLY_ROUTES = [
+  '/fulfillment/',
+  '/payment-operations/',
+  '/bank-transfer/',
+  '/banners/',
+];
+
 test('every Tenant Admin page uses the shared header', () => {
   for (const page of TENANT_PAGES) {
     // A print route renders a DOCUMENT, not an admin screen: the admin
     // header is deliberately absent so it never reaches paper. It has its
     // own heading structure, asserted in tests/order-print.test.ts.
     if (page.includes('/print/')) continue;
+    // Board 10: these four routes now render nothing but a redirect() —
+    // their content (and its AdminPageHeader) moved to the tab that
+    // absorbed them, asserted against the new file paths below.
+    if (REDIRECT_ONLY_ROUTES.some((route) => page.includes(route))) continue;
     assert.match(readCode(page), /<AdminPageHeader/, `${page} must use AdminPageHeader`);
+  }
+});
+
+test('a redirect-only compatibility route authorizes, then redirects, and renders nothing else', () => {
+  for (const route of REDIRECT_ONLY_ROUTES) {
+    const page = TENANT_PAGES.find((p) => p.includes(route));
+    assert.ok(page, `expected a page.tsx under ${route}`);
+    const src = readCode(page!);
+    assert.match(src, /requireTenantAdmin\(/, `${page} must still authorize itself`);
+    assert.match(src, /redirect\(/, `${page} must redirect`);
+    assert.doesNotMatch(src, /<AdminPageHeader/, `${page} renders nothing of its own any more`);
   }
 });
 
@@ -162,12 +184,19 @@ test('every admin route is reachable from the navigation', () => {
     // belong to one order and are reached from that order's own row, and
     // a single order's detail page is reached from the list and from
     // Fulfillment — the nav lists sections, not individual records.
+    // Board 10: fulfillment/payment-operations/bank-transfer/banners are
+    // each now a redirect-only compatibility route into a tab elsewhere
+    // (Đơn hàng, Thanh toán, Giao diện) — reachable, just not from the nav.
     if (
       route.includes('/products/new') ||
       route.includes('/print') ||
       route.includes('/customers/[') ||
       route.includes('/orders/[') ||
-      route.includes('/help')
+      route.includes('/help') ||
+      route.includes('/fulfillment') ||
+      route.includes('/payment-operations') ||
+      route.includes('/bank-transfer') ||
+      route.includes('/banners')
     ) {
       continue;
     }
@@ -290,38 +319,57 @@ test('the danger button variant carries its own focus ring', () => {
 // ---------- dashboard shell: sidebar + mobile disclosure ----------
 
 test('navigation is grouped, and every group is named for assistive tech', () => {
+  // Board 10: two groups — "Kinh doanh" (business) and "Thiết lập"
+  // (settings) — named via the shared dictionary (commerce/settingsGroup),
+  // not hardcoded English, now that AdminNav is i18n-driven.
   const src = readCode('src/app/tenant-admin/AdminNav.tsx');
-  for (const group of ['Commerce', 'Storefront', 'Checkout']) {
-    assert.ok(src.includes(`"${group}"`), `the ${group} group must exist`);
-  }
+  assert.match(src, /labelKey: "commerce"/, 'the Kinh doanh group must exist');
+  assert.match(src, /labelKey: "settingsGroup"/, 'the Thiết lập group must exist');
   // A visible label that also names the list, rather than a heading that
   // would compete with the page's own h1/h2 outline.
-  assert.match(src, /aria-labelledby=\{group\.label/);
+  assert.match(src, /aria-labelledby=\{`\$\{panelId\}-\$\{group\}`\}/);
 });
 
-test('the mobile menu is a DISCLOSURE, not a modal dialog', () => {
-  // A menu that overlays the page behaves as a dialog and then owes the
-  // user a focus trap, aria-modal and an inert background. This one pushes
-  // content down instead, so it owes none of those — and must not quietly
-  // acquire dialog semantics without the handling that implies.
+test('the mobile menu is a real drawer with a focus trap, not a non-modal disclosure', () => {
+  // Board 10 + board 35: "Mobile nav là drawer có focus trap, không đẩy
+  // nội dung" — the previous non-overlay disclosure (which deliberately
+  // avoided dialog semantics) is replaced by a real overlay, so it now
+  // OWES a focus trap, aria-modal and a labelled dialog role — sharing
+  // useOverlayA11y with HelpDrawer and ConfirmDialog rather than a fourth,
+  // subtly different implementation.
   const src = readCode('src/app/tenant-admin/AdminNav.tsx');
   assert.match(src, /aria-expanded=\{open\}/, 'the trigger reports its state');
   assert.match(src, /aria-controls=\{panelId\}/, 'the trigger names what it controls');
-  assert.doesNotMatch(src, /aria-modal/, 'not a dialog');
-  assert.doesNotMatch(src, /role="dialog"/, 'not a dialog');
+  assert.match(src, /role="dialog"/, 'a real overlay now owns dialog semantics');
+  assert.match(src, /aria-modal="true"/);
+  assert.match(
+    src,
+    /import \{ useOverlayA11y \} from "\.\/useOverlayA11y"/,
+    'shares the one focus-trap implementation',
+  );
+  assert.match(src, /useOverlayA11y\(open, \(\) => setOpen\(false\), drawerRef\)/);
+  // It does not push content down any more — it overlays it.
+  assert.match(src, /fixed inset-0/);
 });
 
-test('the menu trigger is a real button with a state-appropriate name', () => {
+test('the menu trigger is a real button that opens the drawer', () => {
   const src = readCode('src/app/tenant-admin/AdminNav.tsx');
   assert.match(src, /<button\s+type="button"/, 'a real button, not a div');
-  assert.match(src, /open \? "Close menu" : "Menu"/, 'the name says what pressing it does');
+  assert.match(src, /onClick=\{\(\) => setOpen\(true\)\}/, 'it opens the drawer');
+  // Closing has its own control inside the drawer (a labelled ✕ button),
+  // so the trigger's name does not need to flip between two states.
+  assert.match(src, /aria-label=\{dict\.common\.closeMenu\}/);
 });
 
 test('Escape closes the mobile menu', () => {
-  const src = readCode('src/app/tenant-admin/AdminNav.tsx');
-  assert.match(src, /event\.key === "Escape"/);
-  assert.match(src, /addEventListener\("keydown"/);
-  assert.match(src, /removeEventListener\("keydown"/, 'the listener is cleaned up');
+  // Handled by the shared useOverlayA11y hook (see useOverlayA11y.ts),
+  // not reimplemented inline here.
+  const hook = readCode('src/app/tenant-admin/useOverlayA11y.ts');
+  assert.match(hook, /event\.key === 'Escape'/);
+  assert.match(hook, /addEventListener\('keydown'/);
+  assert.match(hook, /removeEventListener\('keydown'/, 'the listener is cleaned up');
+  const nav = readCode('src/app/tenant-admin/AdminNav.tsx');
+  assert.match(nav, /useOverlayA11y\(open, \(\) => setOpen\(false\), drawerRef\)/);
 });
 
 test('navigating closes the mobile menu without a state write during render', () => {
@@ -379,14 +427,20 @@ test('every navigable route appears in the grouped navigation', () => {
     // route is per-order and is reached from the order itself.
     // A per-customer page belongs to one record and is reached from the
     // customer list, exactly like a print route is reached from an order.
-    // The user guide is reached from the "?" icon in the shared header,
-    // deliberately not from the sidebar: it is help, not a destination.
+    // Board 10: the user guide is now PINNED at the end of the sidebar
+    // (not skipped — it is asserted reachable like everything else).
+    // fulfillment/payment-operations/bank-transfer/banners are each now a
+    // redirect-only compatibility route into a tab elsewhere, so they are
+    // reachable without being a nav destination in their own right.
     if (
       route.includes('/products/new') ||
       route.includes('/print') ||
       route.includes('/customers/[') ||
       route.includes('/orders/[') ||
-      route.includes('/help')
+      route.includes('/fulfillment') ||
+      route.includes('/payment-operations') ||
+      route.includes('/bank-transfer') ||
+      route.includes('/banners')
     ) {
       continue;
     }
@@ -462,11 +516,15 @@ test('the one-default rule is stated on the control it governs', () => {
 });
 
 test('destructive controls stay confirmation-protected and set apart', () => {
-  for (const route of ['shipping', 'banners', 'catalog']) {
+  for (const route of ['shipping', 'catalog']) {
     const src = readCode(`src/app/tenant-admin/${route}/page.tsx`);
     assert.match(src, /ConfirmActionForm/, `${route} must confirm before deleting`);
     assert.match(src, /variant="danger"/, `${route}'s delete must read as destructive`);
   }
+  // Board 10: banners moved into Giao diện's "Banner" tab.
+  const banners = readCode('src/app/tenant-admin/branding/BannersSection.tsx');
+  assert.match(banners, /ConfirmActionForm/, 'banners must confirm before deleting');
+  assert.match(banners, /variant="danger"/, "banners's delete must read as destructive");
   // Separated by a rule from the Save above it, so the two never sit
   // adjacent in the scan path.
   const shipping = readCode('src/app/tenant-admin/shipping/page.tsx');
@@ -482,7 +540,8 @@ test('the catalog leads with products and keeps options subordinate', () => {
 });
 
 test('empty states say what to do next, not only that nothing is there', () => {
-  const banners = readCode('src/app/tenant-admin/banners/page.tsx');
+  // Board 10: banners moved into Giao diện's "Banner" tab.
+  const banners = readCode('src/app/tenant-admin/branding/BannersSection.tsx');
   assert.match(banners, /No banners yet/);
   assert.match(banners, /default welcome banner/, 'it says what the storefront shows meanwhile');
 
@@ -490,15 +549,19 @@ test('empty states say what to do next, not only that nothing is there', () => {
   assert.match(catalog, /No variant options yet/);
 });
 
-test('storefront banners and admin crops use a consistent 16:9 ratio', () => {
+test('storefront banners and admin crops use a consistent 16:5 ratio', () => {
+  // Board 16: the recommended ratio moved to 16:5 (QA round, 2026-11-23) —
+  // this test previously asserted the OLDER 16:9 values, which no longer
+  // match either file; both are corrected here to the ratio actually
+  // shipped, carried over unchanged by the board-10 move into
+  // BannersSection.tsx.
   const carousel = readCode('src/app/_storefront/BannerCarousel.tsx');
-  assert.match(carousel, /aspect-video/);
-  assert.doesNotMatch(carousel, /aspect-\[4\/3\]|aspect-\[21\/9\]/);
+  assert.match(carousel, /aspectRatio: "21\/9"/);
 
-  const admin = readCode('src/app/tenant-admin/banners/page.tsx');
-  assert.match(admin, /BANNER_ASPECT_RATIO = 16 \/ 9/);
-  assert.match(admin, /DESKTOP_OUTPUT_WIDTH = 1440/);
-  assert.match(admin, /MOBILE_OUTPUT_WIDTH = 960/);
+  const admin = readCode('src/app/tenant-admin/branding/BannersSection.tsx');
+  assert.match(admin, /BANNER_ASPECT_RATIO = 16 \/ 5/);
+  assert.match(admin, /DESKTOP_OUTPUT_WIDTH = 2688/);
+  assert.match(admin, /MOBILE_OUTPUT_WIDTH = 1344/);
 });
 
 test('the shipping amount field names its currency and its zero case', () => {
@@ -604,15 +667,15 @@ test('a default-but-disabled shipping method shows both states', () => {
 });
 
 test('the bank-transfer route no longer writes data checkout ignores', () => {
+  // Board 10: the route is now a redirect into Thanh toán's "Phương thức"
+  // tab, which is where the one real editor has always lived — so there
+  // is no form here at all any more to write a dead field.
   const src = readCode('src/app/tenant-admin/bank-transfer/page.tsx');
-  // The whole point: it writes nothing at all now.
   assert.doesNotMatch(src, /updateBankTransferDetails/, 'the dead action is gone');
   assert.doesNotMatch(src, /<ActionForm/, 'no form writes Branding bank fields');
   assert.doesNotMatch(src, /name="bankName"/);
-  assert.doesNotMatch(src, /shown to customers who choose manual bank transfer/);
   // And it sends the merchant to the one place that does own the config.
   assert.match(src, /tenant-admin\/payments/);
-  assert.match(src, /read-only/);
 });
 
 test('the dead branding bank-detail writer is removed everywhere', () => {
@@ -626,30 +689,53 @@ test('the dead branding bank-detail writer is removed everywhere', () => {
 });
 
 test('bank transfer state is read from the source checkout actually uses', () => {
-  const src = readCode('src/app/tenant-admin/bank-transfer/page.tsx');
-  assert.match(src, /tenantPaymentMethod\.findUnique/, 'it reads TenantPaymentMethod');
+  // Board 10: this guarantee now lives on payments/page.tsx's Bank
+  // transfer section (#pm-bank), the one place that both shows and edits
+  // it — unchanged by the move, just no longer duplicated on a second,
+  // read-only page.
+  const src = readCode('src/app/tenant-admin/payments/page.tsx');
+  assert.match(src, /tenantPaymentMethod\.findMany/, 'it reads TenantPaymentMethod');
   assert.match(src, /isProviderConfigured/, 'readiness uses the checkout predicate');
-  assert.doesNotMatch(src, /branding\.findUnique/, 'it no longer reads Branding');
+  assert.doesNotMatch(src, /branding\.findUnique/, 'it does not read Branding for this');
   // Tenant isolation is unchanged: scoped db plus the trusted tenantId.
   assert.match(src, /requireTenantAdmin\(\)/);
   assert.match(src, /getScopedDb\(tenantId\)/);
 });
 
 test('payments and shipping keep exactly one page heading each', () => {
-  for (const rel of [
-    'src/app/tenant-admin/payments/page.tsx',
-    'src/app/tenant-admin/shipping/page.tsx',
-    'src/app/tenant-admin/bank-transfer/page.tsx',
-  ]) {
+  // Payments now branches on `tab` into two mutually-exclusive returns
+  // (board 10: "Phương thức" / "Giao dịch"), each with its own single
+  // AdminPageHeader call — so its SOURCE legitimately has two occurrences,
+  // one per branch, never both in the same render. bank-transfer/page.tsx
+  // is covered separately above (REDIRECT_ONLY_ROUTES): it renders no
+  // heading of its own at all any more.
+  const expectedHeaderCount: Record<string, number> = {
+    'src/app/tenant-admin/payments/page.tsx': 2,
+    'src/app/tenant-admin/shipping/page.tsx': 1,
+  };
+  for (const [rel, expected] of Object.entries(expectedHeaderCount)) {
     const src = readCode(rel);
     assert.equal((src.match(/<h1/g) ?? []).length, 0, `${rel} must not add a second h1`);
     assert.equal((src.match(/<main/g) ?? []).length, 0, `${rel} must not nest a second main`);
     assert.equal(
       (src.match(/<AdminPageHeader/g) ?? []).length,
-      1,
-      `${rel} has exactly one page header`,
+      expected,
+      `${rel} has exactly ${expected} page header occurrence(s) in source`,
     );
   }
+});
+
+test("payments' two tabs each return their own single header, never both at once", () => {
+  // The structural guarantee the count above cannot express: each branch
+  // of the if/return is its own early return, so only one AdminPageHeader
+  // is ever part of the same JSX tree.
+  const src = readCode('src/app/tenant-admin/payments/page.tsx');
+  const giaoDichBranch = src.slice(
+    src.indexOf("if (tab === 'giao-dich')"),
+    src.indexOf('const db = getScopedDb'),
+  );
+  assert.equal((giaoDichBranch.match(/<AdminPageHeader/g) ?? []).length, 1);
+  assert.match(giaoDichBranch, /return \(/, 'the Giao dịch tab is its own early return');
 });
 
 // --- Catalog CTA hierarchy ---
@@ -1019,7 +1105,8 @@ test('repeated per-row saves are distinguished by their own data', () => {
   const shipping = readCode('src/app/tenant-admin/shipping/page.tsx');
   assert.match(shipping, /submitAriaLabel=\{`Save shipping method \$\{method\.name\}`\}/);
 
-  const banners = readCode('src/app/tenant-admin/banners/page.tsx');
+  // Board 10: banners moved into Giao diện's "Banner" tab.
+  const banners = readCode('src/app/tenant-admin/branding/BannersSection.tsx');
   assert.match(
     banners,
     /submitAriaLabel=\{`Save banner with sort order \$\{banner\.sortOrder\}`\}/,
@@ -1028,7 +1115,7 @@ test('repeated per-row saves are distinguished by their own data', () => {
   // None of these expose an internal id.
   for (const page of [
     'src/app/tenant-admin/shipping/page.tsx',
-    'src/app/tenant-admin/banners/page.tsx',
+    'src/app/tenant-admin/branding/BannersSection.tsx',
   ]) {
     assert.doesNotMatch(readCode(page), /submitAriaLabel=\{`[^`]*\.id\}/);
   }

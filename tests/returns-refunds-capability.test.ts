@@ -268,10 +268,13 @@ test('COD HOLDS NO EVIDENCE OF COLLECTED CASH', async () => {
 // ---------- nothing in the product claims otherwise ----------
 
 test('no admin surface renders a refund or return action', () => {
+  // Board 10: payment-operations and fulfillment are now redirect-only
+  // routes — their real content (and this check's real coverage) moved to
+  // these two section files, folded into Thanh toán and Đơn hàng.
   const surfaces = [
     'src/app/tenant-admin/orders/page.tsx',
-    'src/app/tenant-admin/payment-operations/page.tsx',
-    'src/app/tenant-admin/fulfillment/page.tsx',
+    'src/app/tenant-admin/payments/PaymentOperationsSection.tsx',
+    'src/app/tenant-admin/orders/FulfillmentSection.tsx',
     'src/app/tenant-admin/customers/page.tsx',
     'src/app/tenant-admin/customers/[customerId]/page.tsx',
   ];

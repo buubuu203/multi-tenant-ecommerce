@@ -16,6 +16,8 @@ import {
 } from '../styles';
 import { AdminPageHeader } from '../AdminPageHeader';
 import { StatusBadge } from '../StatusBadge';
+import { AdminTabs } from '../AdminTabs';
+import { PaymentOperationsSection } from './PaymentOperationsSection';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Thanh toán' };
@@ -27,8 +29,60 @@ type BankConfig = {
   baUuid?: string;
 };
 
-export default async function PaymentsPage() {
+/**
+ * Board 10: "Phương thức" (this page's original content) and "Giao dịch"
+ * (the old /tenant-admin/payment-operations route) are now tabs of one
+ * section, and /tenant-admin/bank-transfer redirects to the "Phương thức"
+ * tab's existing Bank transfer card (#pm-bank) rather than duplicating a
+ * second summary of the same two fields.
+ */
+export default async function PaymentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { tenantId } = await requireTenantAdmin();
+  const params = await searchParams;
+  const tab = typeof params.tab === 'string' ? params.tab : '';
+
+  const tabs = [
+    {
+      key: 'phuong-thuc',
+      label: 'Phương thức',
+      href: '/tenant-admin/payments',
+      active: tab !== 'giao-dich',
+    },
+    {
+      key: 'giao-dich',
+      label: 'Giao dịch',
+      href: '/tenant-admin/payments?tab=giao-dich',
+      active: tab === 'giao-dich',
+    },
+  ] as const;
+
+  if (tab === 'giao-dich') {
+    return (
+      <div className={adminPageClassName}>
+        <AdminPageHeader
+          title="Thanh toán"
+          description="A method appears at checkout only when it is both enabled and fully configured."
+        />
+        <AdminTabs tabs={tabs} ariaLabel="Chế độ xem thanh toán" />
+        <PaymentOperationsSection
+          tenantId={tenantId}
+          searchParams={{
+            provider: typeof params.provider === 'string' ? params.provider : undefined,
+            category: typeof params.category === 'string' ? params.category : undefined,
+            search: typeof params.search === 'string' ? params.search : undefined,
+            review: typeof params.review === 'string' ? params.review : undefined,
+            exception: typeof params.exception === 'string' ? params.exception : undefined,
+            page: typeof params.page === 'string' ? params.page : undefined,
+          }}
+        />
+      </div>
+    );
+  }
+
   const db = getScopedDb(tenantId);
   // Step 51: one row per PaymentMethod at most, keyed by method — see
   // TenantPaymentMethod.@@unique([tenantId, method]).
@@ -80,6 +134,8 @@ export default async function PaymentsPage() {
         title="Payments"
         description="A method appears at checkout only when it is both enabled and fully configured."
       />
+
+      <AdminTabs tabs={tabs} ariaLabel="Chế độ xem thanh toán" />
 
       {/* Cash on delivery — no configuration, just enable/disable. */}
       <section aria-labelledby="pm-cod" className={adminPanelClassName}>

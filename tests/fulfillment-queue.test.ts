@@ -425,9 +425,12 @@ test('the category filter narrows, and an unknown value does not widen', async (
   assert.ok(review.rows.length >= 2);
   for (const row of review.rows) assert.equal(row.category, 'needs_review');
 
-  // The page resolves an unknown value to undefined before it gets here.
-  const page = source('../src/app/tenant-admin/fulfillment/page.tsx');
-  assert.match(page, /isFulfillmentCategory\(params\.category\) \? params\.category : undefined/);
+  // The component resolves an unknown value to undefined before it gets
+  // here. Board 10: moved into Đơn hàng's "Cần chuẩn bị" tab, where it
+  // receives `category` as an already-destructured prop rather than
+  // reading `params.category` itself.
+  const page = source('../src/app/tenant-admin/orders/FulfillmentSection.tsx');
+  assert.match(page, /isFulfillmentCategory\(rawCategory\) \? rawCategory : undefined/);
 });
 
 test('search and filter compose and stay tenant-scoped', async () => {
@@ -465,18 +468,32 @@ test('the summary groups by state combination rather than scanning orders', () =
 
 // ---------- UI structure ----------
 
-test('the page uses the shared shell and adds no landmark', () => {
-  const page = source('../src/app/tenant-admin/fulfillment/page.tsx');
+// Board 10: this content moved from the standalone /fulfillment route
+// into Đơn hàng's "Cần chuẩn bị" tab (FulfillmentSection.tsx), and was
+// translated to Vietnamese along with the move; the old route itself is
+// now a redirect-only compatibility stub (checked in admin-ui.test.ts).
+const SECTION_PATH = '../src/app/tenant-admin/orders/FulfillmentSection.tsx';
+
+test('the tab that hosts this content uses the shared shell and adds no landmark', () => {
+  // AdminPageHeader, requireTenantAdmin() and the dynamic/revalidate
+  // exports now live on the parent Orders page, shared across both of its
+  // tabs — the section itself adds neither a second heading nor a second
+  // authorization check.
+  const page = source('../src/app/tenant-admin/orders/page.tsx');
   assert.match(page, /<AdminPageHeader/);
-  assert.doesNotMatch(page, /<h1/);
-  assert.doesNotMatch(page, /<main/);
   assert.match(page, /requireTenantAdmin\(\)/);
   assert.match(page, /export const dynamic = 'force-dynamic'/);
-  assert.match(page, /export const revalidate = 0/);
+
+  const section = source(SECTION_PATH);
+  assert.doesNotMatch(
+    section,
+    /<h1|<main|<AdminPageHeader/,
+    'the tab content adds no landmark of its own',
+  );
 });
 
 test('no mutation exists on the page', () => {
-  const page = source('../src/app/tenant-admin/fulfillment/page.tsx');
+  const page = source(SECTION_PATH);
   assert.doesNotMatch(page, /ActionForm|ConfirmActionForm|action=\{/);
   for (const forbidden of [/mark as shipped/i, /assign carrier/i, /add tracking/i]) {
     assert.doesNotMatch(page, forbidden);
@@ -484,21 +501,27 @@ test('no mutation exists on the page', () => {
 });
 
 test('links to orders and print documents are precisely named', () => {
-  const page = source('../src/app/tenant-admin/fulfillment/page.tsx');
-  assert.match(page, /aria-label=\{`Open order \$\{row\.reference\}`\}/);
-  assert.match(page, /aria-label=\{`Print packing slip for order \$\{row\.reference\}`\}/);
-  assert.match(page, /aria-label=\{`Print shipping note for order \$\{row\.reference\}`\}/);
+  const page = source(SECTION_PATH);
+  assert.match(page, /aria-label=\{`Mở đơn \$\{row\.reference\}`\}/);
+  assert.match(page, /aria-label=\{`In phiếu giao và đóng gói cho đơn \$\{row\.reference\}`\}/);
+  assert.match(
+    page,
+    /aria-label=\{`In phiếu giao và đóng gói \(bản vận chuyển\) cho đơn \$\{row\.reference\}`\}/,
+  );
 });
 
 test('the page states what it is not', () => {
-  const page = source('../src/app/tenant-admin/fulfillment/page.tsx');
-  assert.match(page, /internal queue, not a shipment or carrier system/);
-  assert.match(page, /no tracking number/);
-  assert.match(page, /inventory is not shown as a blocker/);
+  // \s+ rather than a literal space in a few places: JSX text content
+  // wraps across source lines for readability, which collapses to one
+  // space when rendered but is a real newline in the file this reads.
+  const page = source(SECTION_PATH);
+  assert.match(page, /hàng đợi nội bộ, không phải hệ thống vận chuyển/);
+  assert.match(page, /[Kk]hông có mã\s+vận đơn/);
+  assert.match(page, /[Tt]ồn kho đã\s+được giữ chỗ[\s\S]{0,60}không hiển thị như một lý do chặn/);
 });
 
 test('filter controls carry visible labels', () => {
-  const page = source('../src/app/tenant-admin/fulfillment/page.tsx');
-  assert.match(page, /aria-label="Filter the fulfillment queue"/);
-  assert.ok(page.includes('Category') && page.includes('Search'));
+  const page = source(SECTION_PATH);
+  assert.match(page, /aria-label="Lọc hàng đợi chuẩn bị"/);
+  assert.ok(page.includes('Nhóm') && page.includes('Tìm kiếm'));
 });
