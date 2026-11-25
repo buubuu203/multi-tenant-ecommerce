@@ -57,8 +57,8 @@ export default async function ShippingPage() {
         >
           <strong className="font-semibold">{blockedReason}</strong>{' '}
           {shippingMethods.length === 0
-            ? 'Add a method below and enable it.'
-            : 'Enable at least one method below.'}
+            ? 'Thêm một phương thức bên dưới và bật nó.'
+            : 'Bật ít nhất một phương thức bên dưới.'}
         </p>
       )}
 
@@ -72,7 +72,7 @@ export default async function ShippingPage() {
                     scannable and reads the same as every other status in
                     the admin. Text labels, never colour alone. */}
                 <StatusBadge
-                  status={method.enabled ? 'Enabled' : 'Disabled'}
+                  status={method.enabled ? 'Đã bật' : 'Đã tắt'}
                   tone={method.enabled ? 'success' : 'neutral'}
                 />
                 {/* Both states stay visible when a method is default but
@@ -80,27 +80,27 @@ export default async function ShippingPage() {
                     but Default drops to neutral so it stops competing with
                     the state that actually decides checkout. */}
                 {method.isDefault && (
-                  <StatusBadge status="Default" tone={method.enabled ? 'info' : 'neutral'} />
+                  <StatusBadge status="Mặc định" tone={method.enabled ? 'info' : 'neutral'} />
                 )}
               </span>
             </div>
             {method.isDefault && !method.enabled && (
               <p className="text-xs text-amber-700 dark:text-amber-500">
-                This is the default method but it is disabled, so checkout will not offer it.
+                Đây là phương thức mặc định nhưng đang tắt, nên checkout sẽ không đề xuất nó.
               </p>
             )}
             <ActionForm
               action={updateShippingMethodAction}
-              submitLabel="Save"
+              submitLabel="Lưu"
               // One of these per method, so the visible word is enough in
               // place but useless in a list of buttons. The accessible name
               // carries the method's own name.
-              submitAriaLabel={`Save shipping method ${method.name}`}
-              successMessage="Shipping method saved."
+              submitAriaLabel={`Lưu phương thức giao hàng ${method.name}`}
+              successMessage="Đã lưu phương thức giao hàng."
             >
               <input type="hidden" name="methodId" value={method.id} />
               <label className={adminLabelClassName}>
-                Name
+                Tên
                 <input name="name" defaultValue={method.name} className={adminInputClassName} />
               </label>
               <label className={adminLabelClassName}>
@@ -119,7 +119,7 @@ export default async function ShippingPage() {
               </label>
               <label className="flex items-center gap-2 text-xs">
                 <input type="checkbox" name="enabled" defaultChecked={method.enabled} />
-                Enabled
+                Đã bật
               </label>
               <label className="flex items-start gap-2 text-xs">
                 <input
@@ -129,13 +129,13 @@ export default async function ShippingPage() {
                   className="mt-0.5"
                 />
                 <span className="flex flex-col gap-0.5">
-                  Default method
+                  Phương thức mặc định
                   {/* The one-default rule stated where it applies, rather
                       than only in the page description: setting this
                       unsets whichever method currently holds it. */}
                   <span className="text-muted-foreground">
-                    Pre-selected at checkout. Only one method can be the default — choosing this one
-                    removes it from the current default.
+                    Được chọn sẵn ở checkout. Chỉ một phương thức được là mặc định — chọn phương
+                    thức này sẽ bỏ mặc định khỏi phương thức đang giữ nó.
                   </span>
                 </span>
               </label>
@@ -145,9 +145,9 @@ export default async function ShippingPage() {
             <div className="border-t border-border pt-3">
               <ConfirmActionForm
                 action={deleteShippingMethodAction}
-                submitLabel="Delete"
-                successMessage="Shipping method deleted."
-                confirmMessage={`Delete “${method.name}”? Customers will no longer be able to choose it at checkout. Orders already placed with it keep their own snapshot and are unaffected.`}
+                submitLabel="Xóa"
+                successMessage="Đã xóa phương thức giao hàng."
+                confirmMessage={`Xóa "${method.name}"? Khách sẽ không còn chọn được phương thức này ở checkout. Đơn đã đặt với phương thức này giữ nguyên dữ liệu đã lưu, không bị ảnh hưởng.`}
                 variant="danger"
               >
                 <input type="hidden" name="methodId" value={method.id} />
@@ -159,17 +159,17 @@ export default async function ShippingPage() {
 
       <section aria-labelledby="add-shipping" className={adminPanelClassName}>
         <h3 id="add-shipping" className={adminPanelTitleClassName}>
-          Add a shipping method
+          Thêm phương thức giao hàng
         </h3>
         <ActionForm
           action={createShippingMethodAction}
-          submitLabel="Add shipping method"
-          successMessage="Shipping method added."
+          submitLabel="Thêm phương thức giao hàng"
+          successMessage="Đã thêm phương thức giao hàng."
           className="max-w-md"
         >
           <label className={adminLabelClassName}>
-            Name
-            <input name="name" placeholder="Standard" className={adminInputClassName} />
+            Tên
+            <input name="name" placeholder="Tiêu chuẩn" className={adminInputClassName} />
           </label>
           <label className={adminLabelClassName}>
             <span className="flex flex-wrap items-baseline gap-1.5">
@@ -187,11 +187,11 @@ export default async function ShippingPage() {
           </label>
           <label className="flex items-center gap-2 text-xs">
             <input type="checkbox" name="enabled" />
-            Enabled
+            Đã bật
           </label>
           <label className="flex items-center gap-2 text-xs">
             <input type="checkbox" name="isDefault" />
-            Default method
+            Phương thức mặc định
           </label>
         </ActionForm>
       </section>

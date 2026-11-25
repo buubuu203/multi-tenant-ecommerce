@@ -24,11 +24,11 @@ import {
 } from '../styles';
 
 const CATEGORY_LABEL: Record<ReconciliationCategory, string> = {
-  awaiting_payment: 'Awaiting payment',
-  paid: 'Paid',
-  failed: 'Failed',
-  expired: 'Expired',
-  cancelled: 'Cancelled',
+  awaiting_payment: 'Chờ thanh toán',
+  paid: 'Đã thanh toán',
+  failed: 'Thất bại',
+  expired: 'Hết hạn',
+  cancelled: 'Đã hủy',
 };
 
 const CATEGORY_TONE: Record<ReconciliationCategory, BadgeTone> = {
@@ -53,9 +53,13 @@ function isExceptionCategory(value: string | undefined): value is ExceptionCateg
  * The "Giao dịch" tab inside Thanh toán — board 10 + board 29.
  *
  * Moved here from the now-redirect-only /tenant-admin/payment-operations
- * route (see that file). Behaviour is unchanged by this move: the parent
- * Payments page now owns authorization and the page heading; this
- * component receives already-resolved searchParams.
+ * route (see that file). The parent Payments page now owns authorization,
+ * the page heading and the PageGuide banner; this component receives
+ * already-resolved searchParams.
+ *
+ * Board 29's own ordering: "Cần xem lại" first ("làm phần này trước, các
+ * ô đếm bên dưới chỉ để theo dõi") — the status tiles and the rest are
+ * monitoring, not a to-do list, so they no longer lead the page.
  */
 export async function PaymentOperationsSection({
   tenantId,
@@ -99,137 +103,28 @@ export async function PaymentOperationsSection({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* What the stored data can prove, and nothing more. */}
-      <section aria-labelledby="kpi" className="flex flex-col gap-3">
-        <h3 id="kpi" className={adminPanelTitleClassName}>
-          Payments by state
-        </h3>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {RECONCILIATION_CATEGORIES.map((key) => (
-            <Link
-              key={key}
-              href={`/tenant-admin/payments?tab=giao-dich&category=${key}`}
-              className="flex flex-col gap-1 rounded-2xl bg-surface p-5 shadow-sm transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-            >
-              <span className="text-xs font-medium text-muted-foreground">
-                {CATEGORY_LABEL[key]}
-              </span>
-              <span className="money text-2xl font-semibold tabular-nums">
-                {summary.counts[key]}
-              </span>
-            </Link>
-          ))}
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1 rounded-lg border border-amber-300 bg-surface p-4 dark:border-amber-800">
-            <span className="text-xs font-medium text-muted-foreground">
-              Needs review (all payments)
-            </span>
-            <span className="money text-2xl font-semibold tabular-nums">{reviewTotal}</span>
-            <span className="text-xs text-muted-foreground">
-              Counted across every payment in this store, not just the page below.
-            </span>
-          </div>
-          <div className="flex flex-col gap-1 rounded-2xl bg-surface p-5 shadow-sm">
-            <span className="text-xs font-medium text-muted-foreground">
-              Rejected deliveries (all)
-            </span>
-            <span className="money text-2xl font-semibold tabular-nums">
-              {exceptions.totalCount}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              Webhooks this store rejected. Nothing was applied to an order.
-            </span>
-          </div>
-        </div>
-
-        <p className="text-xs text-muted-foreground">
-          Paid payments were opened for {formatVnd(summary.paidAmount)} in total. This is the amount
-          each payment was created for — the system never observes a bank balance, so it is not a
-          statement of money received.
-        </p>
-      </section>
-
-      <form
-        method="get"
-        className={`${adminPanelClassName} sm:flex-row sm:flex-wrap sm:items-end`}
-        aria-label="Filter payments"
-      >
-        <input type="hidden" name="tab" value="giao-dich" />
-        <label className={adminLabelClassName}>
-          Provider
-          <select
-            name="provider"
-            defaultValue={params.provider ?? ''}
-            className={adminInputClassName}
-          >
-            <option value="">All providers</option>
-            <option value="cod">Cash on delivery</option>
-            <option value="bank_transfer_manual">Bank transfer (manual)</option>
-            <option value="bank_transfer_sepay_va">Bank transfer (SePay)</option>
-            <option value="momo">MoMo</option>
-          </select>
-        </label>
-        <label className={adminLabelClassName}>
-          State
-          <select name="category" defaultValue={category ?? ''} className={adminInputClassName}>
-            <option value="">All states</option>
-            {RECONCILIATION_CATEGORIES.map((key) => (
-              <option key={key} value={key}>
-                {CATEGORY_LABEL[key]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={adminLabelClassName}>
-          Search
-          <input
-            name="search"
-            defaultValue={params.search ?? ''}
-            placeholder="Order reference, transaction id, phone or email"
-            className={`${adminInputClassName} sm:w-72`}
-          />
-        </label>
-        <label className={adminLabelClassName}>
-          Exception type
-          <select
-            name="exception"
-            defaultValue={params.exception ?? ''}
-            className={adminInputClassName}
-          >
-            <option value="">All exceptions</option>
-            {EXCEPTION_CATEGORIES.map((key) => (
-              <option key={key} value={key}>
-                {EXCEPTION_LABEL[key]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex items-center gap-2 pb-2 text-xs">
-          <input type="checkbox" name="review" value="1" defaultChecked={needsReview} />
-          Needs review only
-        </label>
-        <button type="submit" className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}>
-          Apply filters
-        </button>
-      </form>
-
+      {/* "Cần xem lại" lên đầu, kèm lý do — board 29. */}
       <section aria-labelledby="exceptions" className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <h3 id="exceptions" className={adminPanelTitleClassName}>
-            Needs review
+            Cần xem lại {reviewTotal > 0 ? `· ${reviewTotal}` : ''}
           </h3>
           <p className="text-xs text-muted-foreground">
-            Orders where the payment record and the order disagree. Each is a comparison of two
-            stored facts — never an assumption about money received.
+            Đơn mà bản ghi thanh toán và đơn hàng không khớp nhau. Mỗi dòng là so sánh hai dữ kiện đã
+            lưu — không phải suy đoán về việc đã nhận tiền.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Đơn COD đang chờ thanh toán là bình thường, không phải lỗi: tiền mặt thu qua người giao
+            hàng và hệ thống không bao giờ biết kết quả, nên chỉ xuất hiện ở đây khi đơn đã được đánh
+            dấu hoàn tất mà vẫn chưa xác nhận thanh toán.
           </p>
         </div>
 
         {reviewRows.length === 0 ? (
           <div className={adminSubtleClassName}>
-            <p className={adminPanelTitleClassName}>Nothing to review on this page</p>
+            <p className={adminPanelTitleClassName}>Không có gì cần xem lại trên trang này</p>
             <p className="text-xs text-muted-foreground">
-              No payment here disagrees with its order.
+              Không có thanh toán nào ở đây mâu thuẫn với đơn của nó.
             </p>
           </div>
         ) : (
@@ -240,7 +135,7 @@ export async function PaymentOperationsSection({
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="font-mono text-xs break-all">{row.orderReference}</span>
                     <span className="text-xs text-muted-foreground">
-                      {row.provider} · opened for {formatVnd(row.expectedAmount)}
+                      {row.provider} · mở cho {formatVnd(row.expectedAmount)}
                     </span>
                   </div>
                   <span className="flex flex-wrap items-center gap-1.5">
@@ -248,7 +143,7 @@ export async function PaymentOperationsSection({
                       status={CATEGORY_LABEL[row.category]}
                       tone={CATEGORY_TONE[row.category]}
                     />
-                    <StatusBadge status={`Order ${row.orderStatus}`} tone="neutral" />
+                    <StatusBadge status={`Đơn: ${row.orderStatus}`} tone="neutral" />
                   </span>
                 </div>
 
@@ -268,15 +163,15 @@ export async function PaymentOperationsSection({
                       audited controls already live. No new mutation. */}
                   <Link
                     href={`/tenant-admin/orders?search=${encodeURIComponent(row.orderReference)}`}
-                    aria-label={`Open order ${row.orderReference}`}
+                    aria-label={`Mở đơn ${row.orderReference}`}
                     className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}
                   >
-                    Open order
+                    Mở đơn
                   </Link>
                   {row.canConfirmManually && (
                     <p className="mt-2 text-xs text-muted-foreground">
-                      Manual bank transfer is confirmed on the order itself, where the existing
-                      confirmation and audit trail apply.
+                      Chuyển khoản thủ công được xác nhận ngay trên đơn, nơi đã có xác nhận và lưu vết
+                      thao tác.
                     </p>
                   )}
                 </div>
@@ -286,23 +181,127 @@ export async function PaymentOperationsSection({
         )}
       </section>
 
+      {/* Theo trạng thái — chỉ để theo dõi, không phải việc cần làm. */}
+      <section aria-labelledby="kpi" className="flex flex-col gap-3">
+        <h3 id="kpi" className={adminPanelTitleClassName}>
+          Theo trạng thái
+        </h3>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {RECONCILIATION_CATEGORIES.map((key) => (
+            <Link
+              key={key}
+              href={`/tenant-admin/payments?tab=giao-dich&category=${key}`}
+              className="flex flex-col gap-1 rounded-2xl bg-surface p-5 shadow-sm transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            >
+              <span className="text-xs font-medium text-muted-foreground">
+                {CATEGORY_LABEL[key]}
+              </span>
+              <span className="money text-2xl font-semibold tabular-nums">
+                {summary.counts[key]}
+              </span>
+            </Link>
+          ))}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="flex flex-col gap-1 rounded-2xl bg-surface p-5 shadow-sm">
+            <span className="text-xs font-medium text-muted-foreground">
+              Thông báo bị từ chối (tất cả)
+            </span>
+            <span className="money text-2xl font-semibold tabular-nums">
+              {exceptions.totalCount}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              Webhook mà cửa hàng đã từ chối. Không có gì được áp dụng vào đơn.
+            </span>
+          </div>
+        </div>
+
+        <p className="text-xs text-muted-foreground">
+          Các thanh toán đã thanh toán được mở tổng cộng {formatVnd(summary.paidAmount)}. Đây là số
+          tiền mỗi thanh toán được tạo ra để thu — hệ thống không bao giờ nhìn thấy số dư ngân hàng,
+          nên đây không phải là xác nhận đã nhận được tiền.
+        </p>
+      </section>
+
+      <form
+        method="get"
+        className={`${adminPanelClassName} sm:flex-row sm:flex-wrap sm:items-end`}
+        aria-label="Lọc thanh toán"
+      >
+        <input type="hidden" name="tab" value="giao-dich" />
+        <label className={adminLabelClassName}>
+          Nhà cung cấp
+          <select
+            name="provider"
+            defaultValue={params.provider ?? ''}
+            className={adminInputClassName}
+          >
+            <option value="">Tất cả</option>
+            <option value="cod">Thanh toán khi nhận hàng</option>
+            <option value="bank_transfer_manual">Chuyển khoản (thủ công)</option>
+            <option value="bank_transfer_sepay_va">Chuyển khoản (SePay)</option>
+            <option value="momo">MoMo</option>
+          </select>
+        </label>
+        <label className={adminLabelClassName}>
+          Trạng thái
+          <select name="category" defaultValue={category ?? ''} className={adminInputClassName}>
+            <option value="">Tất cả</option>
+            {RECONCILIATION_CATEGORIES.map((key) => (
+              <option key={key} value={key}>
+                {CATEGORY_LABEL[key]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={adminLabelClassName}>
+          Tìm kiếm
+          <input
+            name="search"
+            defaultValue={params.search ?? ''}
+            placeholder="Mã đơn, mã giao dịch, số điện thoại hoặc email"
+            className={`${adminInputClassName} sm:w-72`}
+          />
+        </label>
+        <label className={adminLabelClassName}>
+          Loại từ chối
+          <select
+            name="exception"
+            defaultValue={params.exception ?? ''}
+            className={adminInputClassName}
+          >
+            <option value="">Tất cả</option>
+            {EXCEPTION_CATEGORIES.map((key) => (
+              <option key={key} value={key}>
+                {EXCEPTION_LABEL[key]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 pb-2 text-xs">
+          <input type="checkbox" name="review" value="1" defaultChecked={needsReview} />
+          Chỉ hiện cần xem lại
+        </label>
+        <button type="submit" className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}>
+          Áp dụng lọc
+        </button>
+      </form>
+
       <section aria-labelledby="rejections" className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <h3 id="rejections" className={adminPanelTitleClassName}>
-            Rejected payment deliveries
+            Thông báo thanh toán bị từ chối
           </h3>
           <p className="text-xs text-muted-foreground">
-            Webhooks this store refused. Each was rejected at the time and nothing was applied to an
-            order — an underpayment never marked anything paid.
+            Webhook mà cửa hàng đã từ chối. Mỗi lần đều bị từ chối ngay lúc đó và không có gì được áp
+            dụng vào đơn — một khoản trả thiếu không bao giờ tự đánh dấu đã thanh toán.
           </p>
         </div>
 
         {exceptions.rows.length === 0 ? (
           <div className={adminSubtleClassName}>
-            <p className={adminPanelTitleClassName}>No rejected deliveries</p>
-            <p className="text-xs text-muted-foreground">
-              Nothing has been refused for this store.
-            </p>
+            <p className={adminPanelTitleClassName}>Không có thông báo bị từ chối</p>
+            <p className="text-xs text-muted-foreground">Chưa có gì bị từ chối cho cửa hàng này.</p>
           </div>
         ) : (
           <ul className="flex flex-col gap-2">
@@ -315,7 +314,7 @@ export async function PaymentOperationsSection({
                         ›
                       </span>
                       <span className="truncate font-mono text-xs">
-                        {row.orderReference ?? 'No order resolved'}
+                        {row.orderReference ?? 'Không xác định được đơn'}
                       </span>
                     </span>
                     <span className="flex flex-wrap items-center gap-1.5">
@@ -336,23 +335,23 @@ export async function PaymentOperationsSection({
                       {EXCEPTION_ACTION[row.category]}
                     </p>
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                      <dt className="text-muted-foreground">Provider</dt>
+                      <dt className="text-muted-foreground">Nhà cung cấp</dt>
                       <dd>{row.provider}</dd>
-                      <dt className="text-muted-foreground">Order total expected</dt>
+                      <dt className="text-muted-foreground">Tổng đơn kỳ vọng</dt>
                       <dd className="tabular-nums">
-                        {row.expectedAmount === null ? 'unknown' : formatVnd(row.expectedAmount)}
+                        {row.expectedAmount === null ? 'không rõ' : formatVnd(row.expectedAmount)}
                       </dd>
-                      <dt className="text-muted-foreground">Amount reported</dt>
+                      <dt className="text-muted-foreground">Số tiền báo nhận</dt>
                       <dd className="tabular-nums">
-                        {row.reportedAmount === null ? 'unknown' : formatVnd(row.reportedAmount)}
+                        {row.reportedAmount === null ? 'không rõ' : formatVnd(row.reportedAmount)}
                       </dd>
-                      <dt className="text-muted-foreground">Times received</dt>
+                      <dt className="text-muted-foreground">Số lần nhận được</dt>
                       <dd className="tabular-nums">{row.occurrences}</dd>
-                      <dt className="text-muted-foreground">First seen</dt>
+                      <dt className="text-muted-foreground">Thấy lần đầu</dt>
                       <dd className="tabular-nums">
                         {row.firstSeenAt.toISOString().slice(0, 16).replace('T', ' ')}
                       </dd>
-                      <dt className="text-muted-foreground">Last seen</dt>
+                      <dt className="text-muted-foreground">Thấy lần cuối</dt>
                       <dd className="tabular-nums">
                         {row.lastSeenAt.toISOString().slice(0, 16).replace('T', ' ')}
                       </dd>
@@ -360,10 +359,10 @@ export async function PaymentOperationsSection({
                     {row.orderReference && (
                       <Link
                         href={`/tenant-admin/orders?search=${encodeURIComponent(row.orderReference)}`}
-                        aria-label={`Open order ${row.orderReference}`}
+                        aria-label={`Mở đơn ${row.orderReference}`}
                         className={`${adminButtonSecondaryClassName} w-fit min-h-11 lg:min-h-9`}
                       >
-                        Open order
+                        Mở đơn
                       </Link>
                     )}
                   </div>
@@ -377,17 +376,17 @@ export async function PaymentOperationsSection({
       <section aria-labelledby="activity" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 id="activity" className={adminPanelTitleClassName}>
-            Payment activity
+            Hoạt động thanh toán
           </h3>
           <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            {totalCount} total
+            {totalCount} tổng
           </span>
         </div>
 
         {rows.length === 0 ? (
           <div className={adminSubtleClassName}>
-            <p className={adminPanelTitleClassName}>No payments match these filters</p>
-            <p className="text-xs text-muted-foreground">Clear a filter to see more.</p>
+            <p className={adminPanelTitleClassName}>Không có thanh toán nào khớp bộ lọc</p>
+            <p className="text-xs text-muted-foreground">Bỏ bớt bộ lọc để xem nhiều hơn.</p>
           </div>
         ) : (
           <ul className="flex flex-col gap-2">
@@ -412,17 +411,17 @@ export async function PaymentOperationsSection({
                     </span>
                   </summary>
                   <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-border pt-3 text-xs">
-                    <dt className="text-muted-foreground">Provider</dt>
+                    <dt className="text-muted-foreground">Nhà cung cấp</dt>
                     <dd>{row.provider}</dd>
-                    <dt className="text-muted-foreground">Order status</dt>
+                    <dt className="text-muted-foreground">Trạng thái đơn</dt>
                     <dd>{row.orderStatus}</dd>
-                    <dt className="text-muted-foreground">Opened</dt>
+                    <dt className="text-muted-foreground">Mở lúc</dt>
                     <dd className="tabular-nums">
                       {row.createdAt.toISOString().slice(0, 16).replace('T', ' ')}
                     </dd>
                     {row.expiresAt && (
                       <>
-                        <dt className="text-muted-foreground">Expires</dt>
+                        <dt className="text-muted-foreground">Hết hạn</dt>
                         <dd className="tabular-nums">
                           {row.expiresAt.toISOString().slice(0, 16).replace('T', ' ')}
                         </dd>
@@ -439,14 +438,14 @@ export async function PaymentOperationsSection({
       {/* Said once, plainly, so nobody reads this page as a bank statement. */}
       <section aria-labelledby="limits" className={adminSubtleClassName}>
         <h3 id="limits" className={adminPanelTitleClassName}>
-          What this page cannot tell you
+          Trang này không cho biết điều gì
         </h3>
         <p className="text-xs text-muted-foreground">
-          Unmatched transfers are not shown here. A webhook whose order cannot be found resolves to
-          no tenant, so attributing it to your store would be a guess; those are kept at platform
-          level instead. Underpayments and overpayments above are deliveries this store rejected —
-          nothing was applied to an order. This is not an accounting, tax or banking system, and it
-          never confirms that money reached your bank account.
+          Các khoản chuyển không xác định không hiện ở đây — một webhook không tìm ra đơn tương ứng
+          sẽ không gắn được với tenant nào, gán nó cho cửa hàng của bạn chỉ là suy đoán, nên được giữ
+          ở cấp nền tảng thay vì ở đây. Các khoản trả thiếu/trả thừa ở trên là những lần giao hàng bị
+          cửa hàng từ chối — không có gì được áp dụng vào đơn. Đây không phải phần mềm kế toán, thuế
+          hay ngân hàng, và không bao giờ khẳng định tiền đã về tài khoản ngân hàng của bạn.
         </p>
       </section>
     </div>

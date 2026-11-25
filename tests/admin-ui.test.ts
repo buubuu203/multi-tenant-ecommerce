@@ -501,8 +501,8 @@ test('configuration routes group their settings into labelled sections', () => {
 
 test('enabled, default and stock states are words, not only colour', () => {
   const shipping = readCode('src/app/tenant-admin/shipping/page.tsx');
-  assert.match(shipping, /["']Enabled["']/, 'an enabled method says so');
-  assert.match(shipping, /status=["']Default["']/, 'the default method says so');
+  assert.match(shipping, /["']Đã bật["']/, 'an enabled method says so');
+  assert.match(shipping, /status=["']Mặc định["']/, 'the default method says so');
 
   const payments = readCode('src/app/tenant-admin/payments/page.tsx');
   assert.match(payments, /StatusBadge/, 'payment methods use the shared badge');
@@ -519,12 +519,12 @@ test('a store with no shipping method is told checkout is blocked', () => {
   // The copy now lives in the shared predicate the page renders.
   assert.match(src, /blockedReason/);
   const lib = readCode('src/lib/shipping-availability.ts');
-  assert.match(lib, /Checkout is blocked/);
+  assert.match(lib, /Khách không đặt được hàng/);
 });
 
 test('the one-default rule is stated on the control it governs', () => {
   const src = readCode('src/app/tenant-admin/shipping/page.tsx');
-  assert.match(src, /Only one method can be the default/);
+  assert.match(src, /Chỉ một phương thức được là mặc định/);
 });
 
 test('destructive controls stay confirmation-protected and set apart', () => {
@@ -635,9 +635,11 @@ test('payment readiness is derived from the predicate checkout already uses', ()
   const page = readCode('src/app/tenant-admin/payments/page.tsx');
   assert.match(page, /isProviderConfigured/, 'no second copy of the configured rule in the UI');
   assert.match(page, /from '@\/lib\/payments\/payment-service'/);
-  // Words, not colour alone.
-  assert.match(page, /Needs setup/);
-  assert.match(page, /'Ready'/);
+  // Words, not colour alone. Board 29: "Sẵn sàng" / "Cần thiết lập: thiếu
+  // …" — the not-ready state now names the gap instead of a bare "needs
+  // setup".
+  assert.match(page, /Cần thiết lập: thiếu/);
+  assert.match(page, /'Sẵn sàng'/);
 
   const service = readCode('src/lib/payments/payment-service.ts');
   assert.match(service, /export function isProviderConfigured/);
@@ -645,16 +647,16 @@ test('payment readiness is derived from the predicate checkout already uses', ()
 
 test('MoMo claims no readiness it cannot determine', () => {
   const page = readCode('src/app/tenant-admin/payments/page.tsx');
-  assert.match(page, /Readiness is not shown for MoMo/);
-  assert.match(page, /platform credentials this page cannot/);
+  assert.match(page, /Không hiện trạng thái sẵn sàng cho MoMo/);
+  assert.match(page, /thông tin cấp nền tảng mà\s+trang này không đọc được/);
 });
 
 test('bank-transfer provider fields are grouped per provider', () => {
   const page = readCode('src/app/tenant-admin/payments/page.tsx');
-  assert.match(page, /<legend[\s\S]*?Manual bank transfer/);
-  assert.match(page, /<legend[\s\S]*?SePay virtual account/);
+  assert.match(page, /<legend[\s\S]*?Chuyển khoản thủ công/);
+  assert.match(page, /<legend[\s\S]*?Tài khoản ảo SePay/);
   // Save behaviour is unchanged, so the form has to SAY what it keeps.
-  assert.match(page, /Only the selected provider/);
+  assert.match(page, /Chỉ các trường của phương thức đang chọn/);
   // The field names checkout reads must not drift.
   for (const name of ['bankName', 'bankAccountNumber', 'bankAccountHolder', 'sepayBaUuid']) {
     assert.match(page, new RegExp(`name="${name}"`), `${name} is still posted`);
@@ -664,8 +666,8 @@ test('bank-transfer provider fields are grouped per provider', () => {
 test('an all-disabled shipping list is announced as blocked too', () => {
   const lib = readCode('src/lib/shipping-availability.ts');
   assert.match(lib, /enabledShippingMethodCount/, 'derived, not assumed from length');
-  assert.match(lib, /no shipping method is configured/);
-  assert.match(lib, /all shipping methods are disabled/);
+  assert.match(lib, /chưa có phương thức vận chuyển nào/);
+  assert.match(lib, /mọi phương thức vận chuyển đều đang tắt/);
 
   const page = readCode('src/app/tenant-admin/shipping/page.tsx');
   assert.match(page, /shippingBlockedReason\(shippingMethods\)/, 'the page uses the predicate');
@@ -674,7 +676,7 @@ test('an all-disabled shipping list is announced as blocked too', () => {
 
 test('a default-but-disabled shipping method shows both states', () => {
   const src = readCode('src/app/tenant-admin/shipping/page.tsx');
-  assert.match(src, /default method but it is disabled/);
+  assert.match(src, /phương thức mặc định nhưng đang tắt/);
   assert.match(src, /method\.enabled \? 'info' : 'neutral'/, 'Default is subordinated, not hidden');
 });
 
@@ -1019,14 +1021,20 @@ test('the catalog keeps one page heading and adds no landmark', () => {
 // --- Provider switching ---
 
 test('switching a configured payment provider requires confirmation', () => {
+  // Board 29: this ONE form uses the real ConfirmDialog component instead
+  // of ConfirmActionForm's native confirm() — see BankTransferForm.tsx's
+  // own doc comment for why it is scoped to just this form.
   const page = readCode('src/app/tenant-admin/payments/page.tsx');
-  // The bank-transfer form is the confirming variant.
-  assert.match(page, /<ConfirmActionForm/);
-  assert.match(page, /confirmWhen=\{\{ field: 'provider', differsFrom: bankProvider \}\}/);
+  assert.match(page, /<BankTransferForm/);
+  assert.match(page, /bankProvider=\{bankProvider\}/);
+  assert.match(page, /hasStoredBankConfig=\{hasStoredBankConfig\}/);
+
+  const form = readCode('src/app/tenant-admin/payments/BankTransferForm.tsx');
+  assert.match(form, /confirmWhen: \{ field: 'provider', differsFrom: bankProvider \}/);
   // The copy states what is lost, not merely that something will change.
-  assert.match(page, /Switch bank transfer provider\?/);
-  assert.match(page, /is replaced by the fields of the one you picked/);
-  assert.match(page, /cannot be recovered from here/);
+  assert.match(form, /Đổi phương thức chuyển khoản\?/);
+  assert.match(form, /bị thay bằng các trường của phương thức bạn vừa chọn/);
+  assert.match(form, /[Kk]hông khôi phục lại được/);
 });
 
 test('confirmation is skipped when there is nothing to lose', () => {
@@ -1034,27 +1042,32 @@ test('confirmation is skipped when there is nothing to lose', () => {
   // Derived from the stored config, on the server.
   assert.match(page, /const hasStoredBankConfig = Object\.values\(bankConfig \?\? \{\}\)/);
   assert.match(page, /value\.trim\(\) !== ''/, 'a half-filled config still counts');
-  assert.match(page, /skipConfirmation=\{!hasStoredBankConfig\}/);
+
+  const form = readCode('src/app/tenant-admin/payments/BankTransferForm.tsx');
+  assert.match(form, /skipConfirmation: !hasStoredBankConfig/);
 });
 
 test('an unchanged provider submits without a dialog', () => {
   // confirmWhen compares the SUBMITTED value against the stored one, so an
-  // ordinary save of the same form is not gated.
+  // ordinary save of the same form is not gated. BankTransferForm reuses
+  // this exact policy function rather than a second copy of the rule.
   const policy = readCode('src/components/confirm-policy.ts');
   assert.match(policy, /if \(options\.skipConfirmation\) return false;/);
   assert.match(policy, /return options\.readField\(when\.field\) !== when\.differsFrom;/);
-  // And the component delegates rather than keeping its own copy.
-  const src = readCode('src/components/ConfirmActionForm.tsx');
+  const src = readCode('src/app/tenant-admin/payments/BankTransferForm.tsx');
   assert.match(src, /shouldRequestConfirmation\(\{/);
   assert.match(src, /if \(!needsConfirmation\) return;/);
 });
 
 test('declining a provider switch sends no request', () => {
-  // Structural: the guard is preventDefault() on the form's own submit, the
-  // same mechanism every destructive control in this admin relies on.
-  const src = readCode('src/components/ConfirmActionForm.tsx');
-  assert.match(src, /e\.preventDefault\(\);/);
-  assert.match(src, /!window\.confirm\(/);
+  // Structural: the guard is preventDefault() on the form's own submit —
+  // same mechanism every destructive control in this admin relies on,
+  // just paired with a real ConfirmDialog instead of window.confirm()
+  // for this one form.
+  const src = readCode('src/app/tenant-admin/payments/BankTransferForm.tsx');
+  assert.match(src, /event\.preventDefault\(\);/);
+  assert.match(src, /setConfirmOpen\(true\)/, 'opens the dialog instead of confirm()');
+  assert.match(src, /onCancel=\{\(\) => setConfirmOpen\(false\)\}/, 'Hủy sends no request');
 });
 
 test('confirming preserves the existing mutation and payload', () => {
@@ -1107,15 +1120,19 @@ test('no admin form is left with a bare generic Save', () => {
 
 test("each payment method's Save says which method it saves", () => {
   const page = readCode('src/app/tenant-admin/payments/page.tsx');
-  assert.doesNotMatch(page, /submitLabel="Save"/, 'no two methods share one name');
-  for (const label of ['Save cash on delivery', 'Save bank transfer', 'Save MoMo']) {
+  assert.doesNotMatch(page, /submitLabel="Lưu"$/m, 'no two methods share one bare name');
+  for (const label of ['Lưu COD', 'Lưu MoMo']) {
     assert.match(page, new RegExp(`submitLabel="${label}"`));
   }
+  // Bank transfer's Save is BankTransferForm's own hardcoded button (not
+  // ActionForm's generic submitLabel prop), and names its own method too.
+  const form = readCode('src/app/tenant-admin/payments/BankTransferForm.tsx');
+  assert.match(form, /Lưu chuyển khoản/);
 });
 
 test('repeated per-row saves are distinguished by their own data', () => {
   const shipping = readCode('src/app/tenant-admin/shipping/page.tsx');
-  assert.match(shipping, /submitAriaLabel=\{`Save shipping method \$\{method\.name\}`\}/);
+  assert.match(shipping, /submitAriaLabel=\{`Lưu phương thức giao hàng \$\{method\.name\}`\}/);
 
   // Board 10: banners moved into Giao diện's "Banner" tab.
   const banners = readCode('src/app/tenant-admin/branding/BannersSection.tsx');

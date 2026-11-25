@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { requireTenantAdmin } from '@/lib/auth/require-tenant-admin';
 import { getScopedDb } from '@/lib/db/tenant-db';
 import { isProviderConfigured } from '@/lib/payments/payment-service';
+import { countPaymentsNeedingReview } from '@/lib/payment-reconciliation';
 import { ActionForm } from '@/components/ActionForm';
-import { ConfirmActionForm } from '@/components/ConfirmActionForm';
 import { updateTenantPaymentMethodAction } from '../actions';
 import {
   adminPageClassName,
@@ -16,8 +16,13 @@ import {
 } from '../styles';
 import { AdminPageHeader } from '../AdminPageHeader';
 import { StatusBadge } from '../StatusBadge';
+import { PageGuide } from '../PageGuide';
+import { HELP_SECTIONS } from '../help/help-content';
 import { AdminTabs } from '../AdminTabs';
 import { PaymentOperationsSection } from './PaymentOperationsSection';
+import { BankTransferForm } from './BankTransferForm';
+
+const paymentsGuide = HELP_SECTIONS.find((section) => section.id === 'thanh-toan')!;
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Thanh toán' };
@@ -45,6 +50,11 @@ export default async function PaymentsPage({
   const params = await searchParams;
   const tab = typeof params.tab === 'string' ? params.tab : '';
 
+  // Board 29: the "Giao dịch" tab names its own needs-review count right
+  // in the label ("Giao dịch · cần xem 2"), so a merchant can see there is
+  // something to do without switching tabs first.
+  const needsReviewCount = await countPaymentsNeedingReview(tenantId);
+
   const tabs = [
     {
       key: 'phuong-thuc',
@@ -54,7 +64,7 @@ export default async function PaymentsPage({
     },
     {
       key: 'giao-dich',
-      label: 'Giao dịch',
+      label: needsReviewCount > 0 ? `Giao dịch · cần xem ${needsReviewCount}` : 'Giao dịch',
       href: '/tenant-admin/payments?tab=giao-dich',
       active: tab === 'giao-dich',
     },
@@ -65,7 +75,7 @@ export default async function PaymentsPage({
       <div className={adminPageClassName}>
         <AdminPageHeader
           title="Thanh toán"
-          description="A method appears at checkout only when it is both enabled and fully configured."
+          description="Một phương thức chỉ hiện ở trang thanh toán khi vừa được bật vừa cấu hình đầy đủ."
         />
         <AdminTabs tabs={tabs} ariaLabel="Chế độ xem thanh toán" />
         <PaymentOperationsSection
@@ -131,9 +141,11 @@ export default async function PaymentsPage({
           fields it governs, which is what keeps the first control high on
           a 375px screen. */}
       <AdminPageHeader
-        title="Payments"
-        description="A method appears at checkout only when it is both enabled and fully configured."
+        title="Thanh toán"
+        description="Một phương thức chỉ hiện ở trang thanh toán khi vừa được bật vừa cấu hình đầy đủ."
       />
+
+      <PageGuide pageId="thanh-toan" use={paymentsGuide.use} notUse={paymentsGuide.notUse} />
 
       <AdminTabs tabs={tabs} ariaLabel="Chế độ xem thanh toán" />
 
@@ -142,29 +154,35 @@ export default async function PaymentsPage({
         <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h3 id="pm-cod" className={adminPanelTitleClassName}>
-              Cash on delivery
+              Thanh toán khi nhận hàng (COD)
             </h3>
             <p className="text-xs text-muted-foreground">
-              The customer pays the courier. Nothing to configure, so enabling it is enough to make
-              it available.
+              Khách trả tiền cho người giao. Không cần cấu hình gì thêm — bật là dùng được ngay.
             </p>
           </div>
-          <StatusBadge
-            status={cod?.enabled ? 'Enabled' : 'Disabled'}
-            tone={cod?.enabled ? 'success' : 'neutral'}
-          />
+          <span className="flex flex-wrap items-center gap-1.5">
+            {/* "Đã bật" tách khỏi "Sẵn sàng": COD không cần cấu hình nên
+                hai câu hỏi trùng nhau ở đây, nhưng vẫn hiện cả hai để
+                nhất quán với Chuyển khoản bên dưới (nơi chúng khác nhau
+                thật). */}
+            <StatusBadge
+              status={cod?.enabled ? 'Đã bật' : 'Chưa bật'}
+              tone={cod?.enabled ? 'success' : 'neutral'}
+            />
+            <StatusBadge status="Sẵn sàng" tone="success" />
+          </span>
         </div>
         <ActionForm
           action={updateTenantPaymentMethodAction}
-          submitLabel="Save cash on delivery"
-          successMessage="Cash on delivery settings saved."
+          submitLabel="Lưu COD"
+          successMessage="Đã lưu cấu hình COD."
           className="max-w-md"
         >
           <input type="hidden" name="method" value="cod" />
           <input type="hidden" name="provider" value="cod" />
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="enabled" defaultChecked={cod?.enabled ?? false} />
-            Enabled
+            Đã bật
           </label>
         </ActionForm>
       </section>
@@ -177,63 +195,58 @@ export default async function PaymentsPage({
         <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h3 id="pm-bank" className={adminPanelTitleClassName}>
-              Bank transfer
+              Chuyển khoản ngân hàng
             </h3>
             <p className="text-xs text-muted-foreground">
               {isSepay
-                ? "SePay virtual account — confirmed automatically by SePay's webhook."
-                : 'Manual — you confirm each payment yourself from the order.'}
+                ? 'Tài khoản ảo SePay — tự động xác nhận qua webhook của SePay.'
+                : 'Thủ công — bạn tự xác nhận từng giao dịch trên trang chi tiết đơn.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
+            {/* "Đã bật" tách khỏi "Sẵn sàng/Cần thiết lập" — board 29: một
+                phương thức có thể đang bật mà vẫn thiếu trường checkout
+                cần. Khi chưa sẵn sàng, chip tự nêu thiếu gì thay vì chỉ
+                nói chung chung. */}
             <StatusBadge
-              status={bank?.enabled ? 'Enabled' : 'Disabled'}
+              status={bank?.enabled ? 'Đã bật' : 'Chưa bật'}
               tone={bank?.enabled ? 'success' : 'neutral'}
             />
-            {/* Enabled and Ready are different questions: a method can be
-                switched on and still be missing the fields checkout needs.
-                Both are words, never colour alone. */}
             <StatusBadge
-              status={bankReady ? 'Ready' : 'Needs setup'}
+              status={
+                bankReady
+                  ? 'Sẵn sàng'
+                  : `Cần thiết lập: thiếu ${(isSepay ? ['UUID tài khoản SePay'] : missingManual).join(', ')}`
+              }
               tone={bankReady ? 'success' : 'warning'}
             />
-            <StatusBadge status={isSepay ? 'SePay' : 'Manual'} tone="info" />
+            <StatusBadge status={isSepay ? 'SePay' : 'Thủ công'} tone="info" />
           </div>
         </div>
-        <ConfirmActionForm
+        <BankTransferForm
           action={updateTenantPaymentMethodAction}
-          submitLabel="Save bank transfer"
-          successMessage="Bank transfer settings saved."
+          bankProvider={bankProvider}
+          hasStoredBankConfig={hasStoredBankConfig}
           className="max-w-md"
-          // Only a provider CHANGE is guarded. Saving bank details without
-          // touching the provider, or choosing a provider while nothing is
-          // stored yet, submits with no dialog.
-          skipConfirmation={!hasStoredBankConfig}
-          confirmWhen={{ field: 'provider', differsFrom: bankProvider }}
-          confirmMessage="Switch bank transfer provider? The configuration saved for the current provider is replaced by the fields of the one you picked, and cannot be recovered from here. The other provider's details will have to be entered again."
         >
           <input type="hidden" name="method" value="bank_transfer" />
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="enabled" defaultChecked={bank?.enabled ?? false} />
-            Enabled
+            Đã bật
           </label>
           <label className={adminLabelClassName}>
-            Provider
+            Phương thức đối soát
             <select name="provider" defaultValue={bankProvider} className={adminInputClassName}>
-              <option value="bank_transfer_manual">
-                Manual (merchant confirms transfers by hand)
-              </option>
-              <option value="bank_transfer_sepay_va">
-                SePay virtual account (automatic confirmation)
-              </option>
+              <option value="bank_transfer_manual">Thủ công (tự xác nhận từng giao dịch)</option>
+              <option value="bank_transfer_sepay_va">Tài khoản ảo SePay (tự động xác nhận)</option>
             </select>
             {/* Existing save behaviour, stated rather than changed: the
                 action writes config for the SELECTED provider only, so the
                 other group's values are not kept. A merchant who switches
                 provider should know that before pressing Save, not after. */}
             <span className="text-xs text-muted-foreground">
-              Only the selected provider&apos;s fields below are saved. Switching provider replaces
-              the stored configuration with that provider&apos;s fields.
+              Chỉ các trường của phương thức đang chọn bên dưới được lưu. Đổi phương thức sẽ thay
+              toàn bộ cấu hình đã lưu bằng các trường của phương thức mới.
             </span>
           </label>
 
@@ -241,15 +254,15 @@ export default async function PaymentsPage({
               rather than five flat fields whose "(manual)" and "(SePay VA)"
               suffixes were the only clue about which ones mattered. */}
           <fieldset className="flex flex-col gap-3 border-t border-border pt-3">
-            <legend className={adminEyebrowClassName}>Manual bank transfer</legend>
+            <legend className={adminEyebrowClassName}>Chuyển khoản thủ công</legend>
             {!isSepay && missingManual.length > 0 && (
               <p className="text-xs text-amber-700 dark:text-amber-500">
-                Needs setup: add the {missingManual.join(', ')} below. All three are required before
-                manual bank transfer can be enabled.
+                Cần thiết lập: thêm {missingManual.join(', ')} bên dưới. Cả ba đều bắt buộc trước khi
+                bật chuyển khoản thủ công.
               </p>
             )}
             <label className={adminLabelClassName}>
-              Bank name
+              Tên ngân hàng
               <input
                 name="bankName"
                 defaultValue={bankConfig?.bankName ?? ''}
@@ -258,7 +271,7 @@ export default async function PaymentsPage({
               />
             </label>
             <label className={adminLabelClassName}>
-              Account number
+              Số tài khoản
               <input
                 name="bankAccountNumber"
                 defaultValue={bankConfig?.accountNumber ?? ''}
@@ -267,7 +280,7 @@ export default async function PaymentsPage({
               />
             </label>
             <label className={adminLabelClassName}>
-              Account holder
+              Chủ tài khoản
               <input
                 name="bankAccountHolder"
                 defaultValue={bankConfig?.accountHolder ?? ''}
@@ -278,28 +291,28 @@ export default async function PaymentsPage({
           </fieldset>
 
           <fieldset className="flex flex-col gap-3 border-t border-border pt-3">
-            <legend className={adminEyebrowClassName}>SePay virtual account</legend>
+            <legend className={adminEyebrowClassName}>Tài khoản ảo SePay</legend>
             {isSepay && !bankConfig?.baUuid && (
               <p className="text-xs text-amber-700 dark:text-amber-500">
-                Needs setup: add the SePay bank account UUID below. It is required before SePay
-                virtual accounts can be enabled.
+                Cần thiết lập: thêm UUID tài khoản SePay bên dưới. Bắt buộc trước khi bật tài khoản
+                ảo SePay.
               </p>
             )}
             <label className={adminLabelClassName}>
-              SePay bank account UUID
+              UUID tài khoản ngân hàng SePay
               <input
                 name="sepayBaUuid"
                 defaultValue={bankConfig?.baUuid ?? ''}
-                placeholder="From your SePay dashboard"
+                placeholder="Lấy từ trang quản trị SePay"
                 className={adminInputClassName}
               />
               <span className="text-xs text-muted-foreground">
-                Created when you register your bank account with SePay — that linking happens in
-                SePay, not here.
+                Được tạo khi bạn đăng ký tài khoản ngân hàng với SePay — việc liên kết đó diễn ra
+                bên SePay, không phải ở đây.
               </span>
             </label>
           </fieldset>
-        </ConfirmActionForm>
+        </BankTransferForm>
       </section>
 
       {/* MoMo — platform-level credentials (env vars), no per-tenant
@@ -312,32 +325,33 @@ export default async function PaymentsPage({
               MoMo
             </h3>
             <p className="text-xs text-muted-foreground">
-              Uses this platform&apos;s shared MoMo credentials — there is nothing to enter here.
+              Dùng chung thông tin MoMo của nền tảng — không cần nhập gì ở đây.
             </p>
           </div>
           <StatusBadge
-            status={momo?.enabled ? 'Enabled' : 'Disabled'}
+            status={momo?.enabled ? 'Đã bật' : 'Chưa bật'}
             tone={momo?.enabled ? 'success' : 'neutral'}
           />
         </div>
         <ActionForm
           action={updateTenantPaymentMethodAction}
-          submitLabel="Save MoMo"
-          successMessage="MoMo settings saved."
+          submitLabel="Lưu MoMo"
+          successMessage="Đã lưu cấu hình MoMo."
           className="max-w-md"
         >
           <input type="hidden" name="method" value="momo" />
           <input type="hidden" name="provider" value="momo" />
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="enabled" defaultChecked={momo?.enabled ?? false} />
-            Enabled
+            Đã bật
           </label>
           {/* No readiness badge here on purpose: MoMo's credentials are
               platform-level environment variables, which this page cannot
               read, so any Ready/Needs setup claim would be a guess. */}
           <p className={adminHelpTextClassName}>
-            Readiness is not shown for MoMo: it depends on platform credentials this page cannot
-            see. If MoMo fails at checkout while enabled, the platform operator needs to check it.
+            Không hiện trạng thái sẵn sàng cho MoMo: việc này phụ thuộc thông tin cấp nền tảng mà
+            trang này không đọc được. Nếu MoMo lỗi lúc thanh toán dù đang bật, cần người quản trị nền
+            tảng kiểm tra.
           </p>
         </ActionForm>
       </section>

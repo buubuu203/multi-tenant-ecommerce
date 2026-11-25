@@ -10,13 +10,18 @@ import { EmptyState } from '../tenant-admin/EmptyState';
 import { AdminNav } from '../tenant-admin/AdminNav';
 import { AdminTabs } from '../tenant-admin/AdminTabs';
 import { BulkOrderStatusForm } from '../tenant-admin/BulkOrderStatusForm';
+import { BankTransferForm } from '../tenant-admin/payments/BankTransferForm';
 import { HELP_SECTIONS } from '../tenant-admin/help/help-content';
-import { adminButtonSecondaryClassName, adminPanelClassName } from '../tenant-admin/styles';
+import { adminButtonSecondaryClassName, adminInputClassName, adminLabelClassName, adminPanelClassName } from '../tenant-admin/styles';
 
 /** Never actually called in this static lab — the point is the CLIENT-side
  * hide/dim logic, not a real mutation. */
 async function demoBulkAction() {
   return { success: true as const, data: { updated: 0, failed: 0 } };
+}
+
+async function demoBankTransferAction() {
+  return { success: true as const, data: undefined };
 }
 
 const overviewSection = HELP_SECTIONS.find((s) => s.id === 'tong-quan')!;
@@ -213,6 +218,31 @@ export function UiLabClient() {
             </label>
           </div>
           <BulkOrderStatusForm action={demoBulkAction} />
+        </section>
+
+        {/* Task 5 (board 29): "ConfirmDialog khi đổi Manual ↔ SePay" — the
+            one form in this admin that uses the real ConfirmDialog
+            component instead of ConfirmActionForm's window.confirm(). */}
+        <section className={adminPanelClassName}>
+          <h2 className="text-sm font-semibold tracking-tight">10. BankTransferForm (board 29)</h2>
+          <p className="text-sm text-muted-foreground">
+            Đổi &ldquo;Phương thức đối soát&rdquo; sang SePay rồi bấm Lưu — ConfirmDialog thật sẽ mở
+            ra.
+          </p>
+          <BankTransferForm
+            action={demoBankTransferAction}
+            bankProvider="bank_transfer_manual"
+            hasStoredBankConfig
+            className="max-w-md"
+          >
+            <label className={adminLabelClassName}>
+              Phương thức đối soát
+              <select name="provider" defaultValue="bank_transfer_manual" className={adminInputClassName}>
+                <option value="bank_transfer_manual">Thủ công</option>
+                <option value="bank_transfer_sepay_va">Tài khoản ảo SePay</option>
+              </select>
+            </label>
+          </BankTransferForm>
         </section>
       </div>
     </div>
