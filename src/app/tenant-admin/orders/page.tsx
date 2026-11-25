@@ -23,7 +23,16 @@ import {
 import { AdminPageHeader } from '../AdminPageHeader';
 import { StatusBadge, toneForStatus } from '../StatusBadge';
 import { AdminTabs } from '../AdminTabs';
+import { PageGuide } from '../PageGuide';
+import { HELP_SECTIONS } from '../help/help-content';
 import { FulfillmentSection } from './FulfillmentSection';
+import {
+  FULFILLMENT_CATEGORIES,
+  CATEGORY_LABEL,
+  getFulfillmentSummary,
+  isFulfillmentCategory,
+  listFulfillmentQueue,
+} from '@/lib/fulfillment-queue';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Đơn hàng' };
@@ -31,15 +40,23 @@ export const metadata: Metadata = { title: 'Đơn hàng' };
 const PAGE_SIZE = 20;
 const ORDER_STATUSES = ['pending', 'fulfilled', 'cancelled'] as const;
 
+const ordersGuide = HELP_SECTIONS.find((section) => section.id === 'don-hang')!;
+
 // Order and payment status now render through the shared StatusBadge, which
 // owns the colour mapping for every admin surface — the two local Record
 // maps that used to live here were the duplication it was built to remove.
 
 /**
- * Board 10: the old /tenant-admin/fulfillment route is now this tab.
- * Everything below the tab strip branches on it — the two tabs show
- * different data shapes (an order list vs. a blocker queue), so they are
- * not filters of one query, they are two views of the same section.
+ * Board 10 + board 28: the top-level tab row is now "Tất cả" plus the five
+ * FulfillmentCategory values (Cần chuẩn bị / Chờ thanh toán / Cần xem lại /
+ * Đã hoàn tất / Đã hủy), each carrying its own live count — this absorbs
+ * both the old /tenant-admin/fulfillment route AND what used to be a
+ * separate pending/fulfilled/cancelled status filter, into one set of
+ * tabs. "Tất cả" keeps its OWN secondary status filter beneath it
+ * (unchanged) for the cases that one isn't precise enough — a pending
+ * order can be ready_to_fulfill, needs_payment or needs_review all at
+ * once, so "Tổng quan"'s `?status=pending` link still resolves correctly
+ * there.
  */
 export default async function OrdersPage({
   searchParams,
@@ -49,35 +66,55 @@ export default async function OrdersPage({
   const { tenantId } = await requireTenantAdmin();
   const params = await searchParams;
   const tab = typeof params.tab === 'string' ? params.tab : '';
+  const activeCategory = isFulfillmentCategory(tab) ? tab : null;
+
+  // Every tab's count comes from ONE summary read regardless of which tab
+  // is active — a tab must show its own number even while a different one
+  // is selected. When a category tab IS active, listFulfillmentQueue's own
+  // Promise.all already computes this same summary alongside its rows, so
+  // that read is reused instead of running the query twice.
+  const categorySearch = typeof params.search === 'string' ? params.search : undefined;
+  const categoryPage = Number(params.page) > 0 ? Math.floor(Number(params.page)) : 1;
+
+  const fulfillmentData = activeCategory
+    ? await listFulfillmentQueue(tenantId, {
+        category: activeCategory,
+        search: categorySearch,
+        page: categoryPage,
+      })
+    : null;
+  const summary = fulfillmentData?.summary ?? (await getFulfillmentSummary(tenantId));
+  const totalOrders = Object.values(summary).reduce((sum, n) => sum + n, 0);
 
   const tabs = [
     {
       key: 'all',
-      label: 'Tất cả đơn',
+      label: 'Tất cả',
       href: '/tenant-admin/orders',
-      active: tab !== 'can-chuan-bi',
+      active: activeCategory === null,
+      count: totalOrders,
     },
-    {
-      key: 'can-chuan-bi',
-      label: 'Cần chuẩn bị',
-      href: '/tenant-admin/orders?tab=can-chuan-bi',
-      active: tab === 'can-chuan-bi',
-    },
-  ] as const;
+    ...FULFILLMENT_CATEGORIES.map((category) => ({
+      key: category,
+      label: CATEGORY_LABEL[category],
+      href: `/tenant-admin/orders?tab=${category}`,
+      active: activeCategory === category,
+      count: summary[category],
+    })),
+  ];
 
-  if (tab === 'can-chuan-bi') {
+  if (activeCategory && fulfillmentData) {
     return (
       <div className={adminPageClassName}>
-        <AdminPageHeader
-          title="Đơn hàng"
-          description="Chuẩn bị giao và chứng từ in cho từng đơn."
-        />
-        <AdminTabs tabs={tabs} ariaLabel="Chế độ xem đơn hàng" />
+        <AdminPageHeader title="Đơn hàng" description="Chuẩn bị giao và chứng từ in cho từng đơn." />
+        <PageGuide pageId="don-hang" use={ordersGuide.use} notUse={ordersGuide.notUse} />
+        <AdminTabs tabs={tabs} ariaLabel="Trạng thái đơn hàng" />
         <FulfillmentSection
-          tenantId={tenantId}
-          category={typeof params.category === 'string' ? params.category : undefined}
-          search={typeof params.search === 'string' ? params.search : undefined}
-          page={typeof params.page === 'string' ? params.page : undefined}
+          category={activeCategory}
+          search={categorySearch}
+          page={categoryPage}
+          rows={fulfillmentData.rows}
+          totalCount={fulfillmentData.totalCount}
           allParams={params}
         />
       </div>
@@ -143,17 +180,18 @@ export default async function OrdersPage({
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
-        title="Orders"
-        description="Every order placed in this store. Select orders to update several at once."
+        title="Đơn hàng"
+        description="Mọi đơn hàng đã đặt tại cửa hàng này. Chọn nhiều đơn để cập nhật cùng lúc."
         meta={
           <span className={adminEyebrowClassName}>
-            {totalCount} {totalCount === 1 ? 'order' : 'orders'}
-            {(q || status) && ' matching'}
+            {totalCount} đơn{(q || status) && ' khớp'}
           </span>
         }
       />
 
-      <AdminTabs tabs={tabs} ariaLabel="Chế độ xem đơn hàng" />
+      <PageGuide pageId="don-hang" use={ordersGuide.use} notUse={ordersGuide.notUse} />
+
+      <AdminTabs tabs={tabs} ariaLabel="Trạng thái đơn hàng" />
 
       {/* Search + status filter, plain GET form — no client JS, no state to
         lose on refresh, shareable/bookmarkable URL. Given its own toolbar
@@ -163,20 +201,20 @@ export default async function OrdersPage({
         className="flex flex-wrap items-end gap-2 rounded-2xl bg-surface p-4 shadow-sm"
         method="get"
         role="search"
-        aria-label="Search and filter orders"
+        aria-label="Tìm và lọc đơn hàng"
       >
         <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs sm:flex-none">
-          Search
+          Tìm kiếm
           <input
             type="text"
             name="q"
             defaultValue={q}
-            placeholder="Order id, customer name, or email"
+            placeholder="Mã đơn, tên khách hoặc email"
             className={`w-full sm:w-72 ${adminInputClassName}`}
           />
         </label>
         <label className="flex flex-col gap-1 text-xs">
-          Placed from
+          Đặt từ
           <input
             type="date"
             name="from"
@@ -185,7 +223,7 @@ export default async function OrdersPage({
           />
         </label>
         <label className="flex flex-col gap-1 text-xs">
-          Placed to
+          Đến
           <input
             type="date"
             name="to"
@@ -197,19 +235,18 @@ export default async function OrdersPage({
             the merchant changes a date or the search text. */}
         {status && <input type="hidden" name="status" value={status} />}
         <button type="submit" className={`${adminButtonSecondaryClassName} py-1.5`}>
-          Filter
+          Lọc
         </button>
         {dateFiltered && (
           <Link href="/tenant-admin/orders" className={`${adminButtonSecondaryClassName} py-1.5`}>
-            Clear dates
+            Xóa ngày
           </Link>
         )}
       </form>
 
       {range && (
         <p className="text-xs text-muted-foreground" role="status">
-          Showing orders placed {range.fromDate} to {range.toDate} inclusive, by{' '}
-          {ANALYTICS_TIMEZONE_LABEL}.
+          Hiện đơn đặt từ {range.fromDate} đến {range.toDate}, theo {ANALYTICS_TIMEZONE_LABEL}.
           {range.adjustment ? ` ${RANGE_ADJUSTMENT_MESSAGE[range.adjustment]}` : ''}
         </p>
       )}
@@ -221,21 +258,25 @@ export default async function OrdersPage({
           the list made a secondary action louder than the orders
           themselves. */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-        <ExportCsvButton dataset="orders" label="orders" />
+        <ExportCsvButton
+          dataset="orders"
+          label="đơn hàng"
+          confirmMessage="Xuất CSV đơn hàng? File chứa dữ liệu cá nhân của khách (tên, email, điện thoại, địa chỉ giao hàng) và không còn được bảo vệ bởi đăng nhập cửa hàng sau khi tải về."
+        />
         <p className="min-w-0 flex-1">
-          <strong className="font-semibold">Contains customer personal data</strong> — name, email,
-          phone and shipping address. A downloaded file is no longer protected by your store login.
+          <strong className="font-semibold">Chứa dữ liệu cá nhân của khách</strong> — tên, email,
+          điện thoại và địa chỉ giao hàng. File đã tải về không còn được bảo vệ bởi đăng nhập cửa
+          hàng.
         </p>
       </div>
 
-      {/* Status tabs, each carrying its own count. A dropdown hides
-          both the options and the shape of the data behind one closed
-          control; tabs put "how many are waiting" on screen without a
-          click, which is the question this page is opened to answer.
-          Plain links, so each tab is its own URL and the back button
-          works. Current tab marked with aria-current, not colour alone. */}
-      <nav aria-label="Filter orders by status" className="flex flex-wrap gap-1">
-        {[{ value: '', label: 'All', count: statusCounts.reduce((t, r) => t + r.count, 0) }]
+      {/* Secondary status filter for "Tất cả" — pending/fulfilled/cancelled
+          is the order's own lifecycle status, a coarser axis than the tabs
+          above (which also factor in payment state). Kept so links like
+          Tổng quan's "Đơn chờ xử lý" (?status=pending) keep resolving to
+          something precise. */}
+      <nav aria-label="Lọc theo trạng thái đơn" className="flex flex-wrap gap-1">
+        {[{ value: '', label: 'Tất cả trạng thái', count: statusCounts.reduce((t, r) => t + r.count, 0) }]
           .concat(
             statusCounts.map((row) => ({
               value: row.status,
@@ -243,29 +284,29 @@ export default async function OrdersPage({
               count: row.count,
             })),
           )
-          .map((tab) => {
-            const params = new URLSearchParams();
-            if (q) params.set('q', q);
+          .map((statusTab) => {
+            const qp = new URLSearchParams();
+            if (q) qp.set('q', q);
             if (range) {
-              params.set('from', range.fromDate);
-              params.set('to', range.toDate);
+              qp.set('from', range.fromDate);
+              qp.set('to', range.toDate);
             }
-            if (tab.value) params.set('status', tab.value);
-            const query = params.toString();
-            const selected = status === tab.value;
+            if (statusTab.value) qp.set('status', statusTab.value);
+            const query = qp.toString();
+            const isSelected = status === statusTab.value;
             return (
               <Link
-                key={tab.value || 'all'}
+                key={statusTab.value || 'all'}
                 href={`/tenant-admin/orders${query ? `?${query}` : ''}`}
-                aria-current={selected ? 'page' : undefined}
+                aria-current={isSelected ? 'page' : undefined}
                 className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium capitalize transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
-                  selected
+                  isSelected
                     ? 'border-transparent bg-foreground text-background'
                     : 'border-border bg-surface hover:border-foreground/30'
                 }`}
               >
-                {tab.label}
-                <span className="tabular-nums opacity-70">{tab.count}</span>
+                {statusTab.label}
+                <span className="tabular-nums opacity-70">{statusTab.count}</span>
               </Link>
             );
           })}
@@ -275,18 +316,18 @@ export default async function OrdersPage({
       {orders.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
           {q || status
-            ? 'No orders match these filters.'
-            : 'No orders yet. Orders placed on your storefront will appear here.'}
+            ? 'Không có đơn nào khớp với bộ lọc này.'
+            : 'Chưa có đơn hàng nào. Đơn đặt trên cửa hàng sẽ hiện ở đây.'}
         </p>
       ) : (
         /* ONE rendering of each order, not two.
-           
+
            This list previously existed twice: a 790px-wide table that had
            to scroll sideways on any phone, followed by a second full set
            of detail cards repeating the same orders underneath. Merging
            them removes that duplication, removes the horizontal scroll
            (WCAG 1.4.10 Reflow), and gives each order one place to live.
-           
+
            Each row is a <details> disclosure: the summary carries what an
            operator scans for — customer, status, payment, total, date —
            and everything else is one keyboard-reachable toggle away.
@@ -314,13 +355,17 @@ export default async function OrdersPage({
                     }`}
                   >
                     {/* Outside the link, so ticking an order never opens
-                        it and opening never ticks it. */}
+                        it and opening never ticks it. data-status lets
+                        BulkOrderStatusForm tell client-side whether the
+                        current selection is valid for either bulk action
+                        (only "pending" ever is) without a second fetch. */}
                     <input
                       type="checkbox"
                       name="orderIds"
                       value={order.id}
+                      data-status={order.status}
                       form="bulk-orders-form"
-                      aria-label={`Select order ${order.id}`}
+                      aria-label={`Chọn đơn ${order.id}`}
                       className="mt-1 h-4 w-4 shrink-0"
                     />
 
@@ -340,7 +385,7 @@ export default async function OrdersPage({
                         <StatusBadge status={order.status} />
                         {order.paymentStatus && (
                           <StatusBadge
-                            status={`Payment: ${order.paymentStatus}`}
+                            status={`Thanh toán: ${order.paymentStatus}`}
                             tone={toneForStatus(order.paymentStatus)}
                           />
                         )}
@@ -356,9 +401,7 @@ export default async function OrdersPage({
                           {formatOrderDateTime(order.createdAt)}
                         </time>
                         <span aria-hidden="true">·</span>
-                        <span>
-                          {order.itemCount} {order.itemCount === 1 ? 'item' : 'items'}
-                        </span>
+                        <span>{order.itemCount} sản phẩm</span>
                       </span>
                     </Link>
                   </div>
@@ -386,7 +429,7 @@ export default async function OrdersPage({
                     href={`/tenant-admin/orders/${selected.id}`}
                     className={adminButtonSecondaryClassName}
                   >
-                    Open full page
+                    Mở trang đầy đủ
                     <span aria-hidden="true"> →</span>
                   </Link>
                 </div>
@@ -395,8 +438,8 @@ export default async function OrdersPage({
             ) : (
               <p className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
                 {selectedId
-                  ? 'That order is not in this store, or no longer exists.'
-                  : 'Select an order to see its details here.'}
+                  ? 'Đơn này không thuộc cửa hàng, hoặc không còn tồn tại.'
+                  : 'Chọn một đơn để xem chi tiết ở đây.'}
               </p>
             )}
           </div>

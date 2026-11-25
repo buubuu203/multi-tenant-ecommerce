@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireTenantAdmin } from '@/lib/auth/require-tenant-admin';
+import { getScopedDb } from '@/lib/db/tenant-db';
 import { getTenantKpis } from '@/lib/tenant-kpis';
+import { getOnboardingChecklist } from '@/lib/onboarding-checklist';
+import { countPaymentsNeedingReview } from '@/lib/payment-reconciliation';
 import { LOW_STOCK_THRESHOLD } from '@/lib/inventory-availability';
 import { formatVnd } from './format';
 import {
@@ -9,16 +12,21 @@ import {
   adminPanelClassName,
   adminPanelTitleClassName,
   adminButtonSecondaryClassName,
+  adminButtonPrimaryClassName,
   adminInputClassName,
 } from './styles';
 import { AdminPageHeader } from './AdminPageHeader';
 import { TrendChart } from './TrendChart';
+import { PageGuide } from './PageGuide';
+import { HELP_SECTIONS } from './help/help-content';
 import { getDailyOrderTrend } from '@/lib/analytics/order-trend';
 import { resolvePeriod, PERIODS, PERIOD_LABEL } from '@/lib/analytics/periods';
 import { ANALYTICS_TIMEZONE_LABEL, RANGE_ADJUSTMENT_MESSAGE } from '@/lib/analytics/date-range';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Tổng quan' };
+
+const overviewGuide = HELP_SECTIONS.find((section) => section.id === 'tong-quan')!;
 
 // Phase 1 of the admin route split left this route as a bare redirect to
 // Branding, because every section had become its own route and there was
@@ -40,14 +48,18 @@ export default async function TenantAdminOverviewPage({
   // the three can never describe different periods. An unrecognised
   // period falls back to the default rather than erroring or widening.
   const { period, range } = resolvePeriod(params);
-  const [kpis, trend] = await Promise.all([
+  const db = getScopedDb(tenantId);
+  const [kpis, trend, checklist, needsReviewCount, productsMissingMedia] = await Promise.all([
     getTenantKpis(tenantId, range),
     getDailyOrderTrend(tenantId, range),
+    getOnboardingChecklist(tenantId),
+    // "5 đơn chuyển khoản QR chờ đối soát" — board 11's example maps 1:1
+    // onto the same predicate Thanh toán's "Giao dịch" tab already uses.
+    countPaymentsNeedingReview(tenantId),
+    // "17/20 sản phẩm chưa có ảnh" — products with zero ProductMedia rows.
+    db.product.count({ where: { tenantId, media: { none: {} } } }),
   ]);
 
-  // `needsAttention` drives a text note, never colour alone — a merchant
-  // scanning this row should be able to tell which number wants action
-  // from a greyscale screenshot.
   /**
    * A percent change against the previous window of equal length, as a
    * string. Null means there is nothing honest to show: either the
@@ -70,51 +82,182 @@ export default async function TenantAdminOverviewPage({
     change?: string | null;
   }[] = [
     {
-      label: 'Pending orders',
+      label: 'Đơn chờ xử lý',
       value: String(kpis.pendingOrders),
-      hint: 'Awaiting fulfilment',
+      hint: 'Đang chờ giao',
       href: '/tenant-admin/orders?status=pending',
       needsAttention: kpis.pendingOrders > 0,
     },
     {
-      label: `Orders (${kpis.windowDays}d)`,
+      label: `Đơn hàng (${kpis.windowDays} ngày)`,
       value: String(kpis.ordersInWindow),
-      hint: 'Placed in this period',
+      hint: 'Đặt trong kỳ này',
       href: '/tenant-admin/orders',
       change: delta(kpis.change.orders),
     },
     {
-      // "Order value", not "Revenue": this figure counts every order that
-      // has not been cancelled, which includes pending ones nobody has
-      // paid for yet. Calling that revenue would tell a merchant they had
-      // earned money they may never collect.
-      label: `Order value (${kpis.windowDays}d)`,
+      // "Giá trị đơn", không phải "Doanh thu": số này tính cả đơn chưa
+      // thanh toán, nên gọi là doanh thu sẽ khiến người bán tưởng đã
+      // nhận được tiền chưa chắc đã về.
+      label: `Giá trị đơn (${kpis.windowDays} ngày)`,
       value: formatVnd(kpis.revenueInWindow),
-      hint: 'Items + shipping, including unpaid orders',
+      hint: 'Gồm phí vận chuyển, kể cả đơn chưa thanh toán',
       href: '/tenant-admin/orders',
       change: delta(kpis.change.orderValue),
     },
     {
-      label: 'Active products',
+      label: 'Sản phẩm đang bán',
       value: String(kpis.activeProducts),
-      hint: 'Visible on the storefront',
+      hint: 'Hiển thị trên cửa hàng',
       href: '/tenant-admin/catalog',
     },
     {
-      label: 'Low stock',
+      label: 'Sắp hết hàng',
       value: String(kpis.lowStockVariants),
-      hint: `Variants with ${LOW_STOCK_THRESHOLD} or fewer available`,
+      hint: `Biến thể còn ${LOW_STOCK_THRESHOLD} hoặc ít hơn`,
       href: '/tenant-admin/catalog',
       needsAttention: kpis.lowStockVariants > 0,
     },
   ];
 
+  const isEmptyStore =
+    kpis.pendingOrders === 0 &&
+    kpis.ordersInWindow === 0 &&
+    kpis.activeProducts === 0 &&
+    kpis.lowStockVariants === 0;
+
+  const todos: { id: string; count: number; title: string; detail: string; href: string }[] = [
+    {
+      id: 'missing-media',
+      count: productsMissingMedia,
+      title: 'Bổ sung ảnh sản phẩm',
+      detail: `${productsMissingMedia} sản phẩm chưa có ảnh.`,
+      href: '/tenant-admin/catalog',
+    },
+    {
+      id: 'needs-review',
+      count: needsReviewCount,
+      title: 'Giao dịch cần xem lại',
+      detail:
+        'Thanh toán và đơn hàng đang mâu thuẫn nhau — ví dụ chuyển khoản chưa tự động đối soát được.',
+      href: '/tenant-admin/payments?tab=giao-dich',
+    },
+    {
+      id: 'low-stock',
+      count: kpis.lowStockVariants,
+      title: 'Biến thể sắp hết hàng',
+      detail: `Còn từ ${LOW_STOCK_THRESHOLD} trở xuống.`,
+      href: '/tenant-admin/catalog',
+    },
+  ].filter((todo) => todo.count > 0);
+
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
-        title="Overview"
-        description="A read-only snapshot of this store. Nothing on this page changes any data."
+        title="Tổng quan"
+        description="Ảnh chụp nhanh cửa hàng (chỉ đọc). Không có dữ liệu nào bị thay đổi trên trang này."
       />
+
+      <PageGuide pageId="tong-quan" use={overviewGuide.use} notUse={overviewGuide.notUse} />
+
+      {/* "Thiết lập để mở bán" — board 11. Tự ẩn khi đủ 8/8: một checklist
+          đã xong không còn là việc cần làm, chỉ còn là một trang lịch sử
+          không ai đọc. */}
+      {checklist.doneCount < checklist.total && (
+        <section aria-labelledby="checklist-heading" className={adminPanelClassName}>
+          {/* No second link to the guide here on purpose — every page
+              links to it exactly once already, from the pinned sidebar
+              item (admin-ui.test.ts's "no page adds a second help link of
+              its own"). PageGuide above already covers this page's own
+              ⓘ affordance. */}
+          <h3 id="checklist-heading" className={adminPanelTitleClassName}>
+            Thiết lập để mở bán · {checklist.doneCount}/{checklist.total}
+          </h3>
+          <div className="h-2 overflow-hidden rounded-full bg-surface-muted" role="presentation">
+            <div
+              className="h-full rounded-full bg-foreground transition-[width]"
+              style={{ width: `${(checklist.doneCount / checklist.total) * 100}%` }}
+            />
+          </div>
+          {checklist.next && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm">
+                <span className="font-medium">Tiếp theo: {checklist.next.label.toLowerCase()}</span>
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Link href={checklist.next.href} className={adminButtonPrimaryClassName}>
+                  {checklist.next.label}
+                </Link>
+                <details className="group">
+                  <summary
+                    className={`${adminButtonSecondaryClassName} cursor-pointer list-none marker:content-none`}
+                  >
+                    Xem cả {checklist.total} bước
+                  </summary>
+                </details>
+              </div>
+            </div>
+          )}
+          <ul className="flex flex-col gap-1 text-sm">
+            {checklist.steps.map((step) => (
+              <li key={step.id} className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`inline-flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] ${
+                    step.done
+                      ? 'bg-foreground text-background'
+                      : 'border border-border text-transparent'
+                  }`}
+                >
+                  ✓
+                </span>
+                {step.done ? (
+                  <span className="text-muted-foreground line-through">{step.label}</span>
+                ) : (
+                  <Link href={step.href} className="underline underline-offset-2">
+                    {step.label}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* "Việc cần làm" — board 11: biến số liệu thành hành động, thay vì
+          chỉ "chỉ đọc". Rỗng khi không có gì cần chú ý — không hiện một
+          khối trống. */}
+      {todos.length > 0 && (
+        <section aria-labelledby="todo-heading" className={adminPanelClassName}>
+          <h3 id="todo-heading" className={adminPanelTitleClassName}>
+            Việc cần làm
+          </h3>
+          <ul className="flex flex-col">
+            {todos.map((todo, index) => (
+              <li
+                key={todo.id}
+                className={`flex flex-wrap items-center gap-4 py-3 ${
+                  index > 0 ? 'border-t border-border' : ''
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground text-sm font-semibold text-background tabular-nums"
+                >
+                  {todo.count}
+                </span>
+                <p className="min-w-[220px] flex-1 text-sm">
+                  <span className="block font-medium">{todo.title}</span>
+                  <span className="text-muted-foreground">{todo.detail}</span>
+                </p>
+                <Link href={todo.href} className="text-sm underline underline-offset-2">
+                  {todo.id === 'needs-review' ? 'Mở thanh toán' : 'Mở danh mục'}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* One filter for the whole page. A plain GET form: the window
           lives in the URL, so a merchant can bookmark or share "last
@@ -122,15 +265,15 @@ export default async function TenantAdminOverviewPage({
           JavaScript. */}
       <section aria-labelledby="period-heading" className={adminPanelClassName}>
         <h3 id="period-heading" className={adminPanelTitleClassName}>
-          Period
+          Thời gian
         </h3>
         <form
           method="get"
-          aria-label="Filter the overview by period"
+          aria-label="Lọc tổng quan theo thời gian"
           className="flex flex-wrap items-end gap-3"
         >
           <label className="flex flex-col gap-1 text-xs">
-            Preset
+            Mẫu
             <select name="period" defaultValue={period} className={adminInputClassName}>
               {PERIODS.map((option) => (
                 <option key={option} value={option}>
@@ -142,7 +285,7 @@ export default async function TenantAdminOverviewPage({
           {/* Supplying either date switches the preset to "Tự chọn"
               automatically, so the two controls cannot contradict. */}
           <label className="flex flex-col gap-1 text-xs">
-            From
+            Từ
             <input
               type="date"
               name="from"
@@ -151,7 +294,7 @@ export default async function TenantAdminOverviewPage({
             />
           </label>
           <label className="flex flex-col gap-1 text-xs">
-            To
+            Đến
             <input
               type="date"
               name="to"
@@ -160,17 +303,16 @@ export default async function TenantAdminOverviewPage({
             />
           </label>
           <button type="submit" className={`${adminButtonSecondaryClassName} py-1.5`}>
-            Apply
+            Áp dụng
           </button>
           {(period !== 'last_30_days' || params.from || params.to) && (
             <Link href="/tenant-admin" className={`${adminButtonSecondaryClassName} py-1.5`}>
-              Reset
+              Đặt lại
             </Link>
           )}
         </form>
         <p className="text-xs text-muted-foreground">
-          {range.fromDate} to {range.toDate} inclusive ({range.days} days), by{' '}
-          {ANALYTICS_TIMEZONE_LABEL}.
+          Từ {range.fromDate} đến {range.toDate} ({range.days} ngày), theo {ANALYTICS_TIMEZONE_LABEL}.
           {range.adjustment ? ` ${RANGE_ADJUSTMENT_MESSAGE[range.adjustment]}` : ''}
         </p>
       </section>
@@ -180,8 +322,14 @@ export default async function TenantAdminOverviewPage({
           one slab, which is what flattened this screen. */}
       <section aria-labelledby="kpi-heading" className="flex flex-col gap-3">
         <h3 id="kpi-heading" className={adminPanelTitleClassName}>
-          This store at a glance
+          Cửa hàng hôm nay
         </h3>
+        {isEmptyStore && (
+          <p className="text-xs text-muted-foreground">
+            Cửa hàng chưa có đơn hay sản phẩm nào, nên các số dưới đây đều bằng 0 — đây không phải
+            lỗi hiển thị. Hoàn thành checklist &ldquo;Thiết lập để mở bán&rdquo; ở trên để bắt đầu.
+          </p>
+        )}
         <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {cards.map((card) => (
             <Link
@@ -212,8 +360,8 @@ export default async function TenantAdminOverviewPage({
                 {card.change && (
                   <span className="text-xs font-medium text-muted-foreground">
                     {card.change === 'no change'
-                      ? 'no change vs previous period'
-                      : `${card.change} vs previous period`}
+                      ? 'không đổi so với kỳ trước'
+                      : `${card.change} so với kỳ trước`}
                   </span>
                 )}
               </div>
@@ -222,7 +370,7 @@ export default async function TenantAdminOverviewPage({
                 // Text, not just a border colour — the attention state has
                 // to survive greyscale.
                 <span className="text-xs font-medium text-amber-700 dark:text-amber-500">
-                  Needs attention
+                  Cần chú ý
                 </span>
               )}
             </Link>
@@ -236,7 +384,7 @@ export default async function TenantAdminOverviewPage({
           figure already acts on. */}
       <section aria-labelledby="status-heading" className={adminPanelClassName}>
         <h3 id="status-heading" className={adminPanelTitleClassName}>
-          Orders by status
+          Đơn hàng theo trạng thái
         </h3>
         <dl className="grid grid-cols-3 gap-3">
           {kpis.ordersByStatus.map((row) => (
@@ -247,19 +395,19 @@ export default async function TenantAdminOverviewPage({
           ))}
         </dl>
         <p className="text-xs text-muted-foreground">
-          Cancelled orders are counted here but excluded from order value, which is why the two
-          figures can move apart.
+          Đơn đã hủy vẫn được đếm ở đây nhưng không tính vào giá trị đơn hàng, vì vậy hai con số có
+          thể lệch nhau.
         </p>
       </section>
 
       <section aria-labelledby="trend-heading" className={adminPanelClassName}>
         <h3 id="trend-heading" className="sr-only">
-          Order trend
+          Xu hướng đơn hàng
         </h3>
         <TrendChart
           series={trend}
           title={PERIOD_LABEL[period]}
-          caption={`${range.fromDate} to ${range.toDate}, by ${ANALYTICS_TIMEZONE_LABEL}`}
+          caption={`Từ ${range.fromDate} đến ${range.toDate}, theo ${ANALYTICS_TIMEZONE_LABEL}`}
         />
       </section>
 
@@ -269,22 +417,22 @@ export default async function TenantAdminOverviewPage({
       <section aria-labelledby="quick-actions-heading" className={adminPanelClassName}>
         <div className="flex flex-col gap-1">
           <h3 id="quick-actions-heading" className={adminPanelTitleClassName}>
-            Quick actions
+            Thao tác nhanh
           </h3>
-          <p className="text-xs text-muted-foreground">The tasks merchants reach for most often.</p>
+          <p className="text-xs text-muted-foreground">Những thao tác thường dùng nhất.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/tenant-admin/orders" className={adminButtonSecondaryClassName}>
-            View orders
+            Xem đơn hàng
           </Link>
           <Link href="/tenant-admin/products/new" className={adminButtonSecondaryClassName}>
-            Add a product
+            Thêm sản phẩm
           </Link>
           <Link href="/tenant-admin/shipping" className={adminButtonSecondaryClassName}>
-            Configure shipping
+            Cấu hình vận chuyển
           </Link>
           <Link href="/tenant-admin/payments" className={adminButtonSecondaryClassName}>
-            Manage payments
+            Quản lý thanh toán
           </Link>
         </div>
       </section>

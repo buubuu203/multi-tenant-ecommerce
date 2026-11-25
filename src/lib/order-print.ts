@@ -29,10 +29,14 @@ export function isPrintDocument(value: string | undefined): value is PrintDocume
   return typeof value === 'string' && (PRINT_DOCUMENTS as readonly string[]).includes(value);
 }
 
+// Board 28: the design keeps two DOCUMENTS ("Phiếu tóm tắt đơn" and the
+// merged "Phiếu giao và đóng gói"), but both old query values must keep
+// resolving — see print/page.tsx's DocumentFor(), which renders the same
+// PackingAndShippingDocument for either.
 export const DOCUMENT_TITLE: Record<PrintDocument, string> = {
-  'order-summary': 'Order summary',
-  'packing-slip': 'Packing slip',
-  'shipping-note': 'Shipping note',
+  'order-summary': 'Phiếu tóm tắt đơn',
+  'packing-slip': 'Phiếu giao và đóng gói',
+  'shipping-note': 'Phiếu giao và đóng gói',
 };
 
 export type PrintLineItem = {
@@ -44,6 +48,12 @@ export type PrintLineItem = {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  /**
+   * This line's estimated shipping weight in grams (ProductVariant's own
+   * weightGrams × quantity — the same field checkout already estimates
+   * shipping fees from, read here rather than re-derived).
+   */
+  weightGrams: number;
 };
 
 export type PrintableOrder = {
@@ -80,6 +90,10 @@ export type PrintableOrder = {
   voucher: { code: string; discount: number } | null;
   /** Sum of quantities, for the packing slip and the handoff note. */
   totalUnits: number;
+  /** Sum of each line's variant weightGrams × quantity — an ESTIMATE, the
+   * same one checkout itself uses for the shipping fee, never a scale
+   * reading. */
+  totalWeightGrams: number;
   /**
    * The amount a courier collects on delivery, or null when this order is
    * not cash on delivery. Derived from the order's own payment method and
@@ -129,7 +143,10 @@ export async function getOrderForPrint(
           productVariant: {
             select: {
               sku: true,
-              product: { select: { name: true } },
+              // weightGrams lives on Product (one estimate per product, not
+              // per variant) — the same field checkout's own shipping-fee
+              // estimate reads.
+              product: { select: { name: true, weightGrams: true } },
               optionValues: { select: { variantOptionId: true, variantOptionValueId: true } },
             },
           },
@@ -163,6 +180,7 @@ export async function getOrderForPrint(
     quantity: item.quantity,
     unitPrice: item.price,
     lineTotal: item.price * item.quantity,
+    weightGrams: item.productVariant.product.weightGrams * item.quantity,
   }));
 
   const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
@@ -201,6 +219,7 @@ export async function getOrderForPrint(
     voucher: order.voucherCode ? { code: order.voucherCode, discount: voucherDiscount } : null,
     totals: { subtotal, shipping, voucherDiscount, total, currency: 'VND' },
     totalUnits: items.reduce((sum, item) => sum + item.quantity, 0),
+    totalWeightGrams: items.reduce((sum, item) => sum + item.weightGrams, 0),
     // Only COD collects on delivery. Anything else is already paid for, or
     // settled by transfer, so printing an amount to collect would be wrong.
     codAmount: order.paymentMethod === 'cod' ? total : null,

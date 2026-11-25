@@ -5,7 +5,7 @@ import { markManualPaymentReceivedAction, updateOrderStatusAction } from '../act
 import { ActionForm } from '@/components/ActionForm';
 import { OrderStatusForm } from '../OrderStatusForm';
 import { formatVnd } from '../format';
-import { DOCUMENT_TITLE, PRINT_DOCUMENTS } from '@/lib/order-print';
+import { DOCUMENT_TITLE } from '@/lib/order-print';
 import {
   adminPanelClassName,
   adminButtonSecondaryClassName,
@@ -309,21 +309,25 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
         )}
       </section>
 
-      {/* All three documents, from wherever the order is being read —
-          the panel beside the list as well as the full page. Links, not
-          forms: printing mutates nothing. Each carries which document
-          AND which order, because "Print" alone tells a screen-reader
-          user neither. */}
+      {/* Board 28: two DOCUMENTS now, not three — PRINT_DOCUMENTS still has
+          three query values ('packing-slip' and 'shipping-note' both keep
+          working, per the brief's "route cũ vẫn chạy"), but showing both
+          here would be two identical-looking buttons for what is now one
+          merged document. 'packing-slip' is the canonical link; the old
+          'shipping-note' value stays reachable by URL only. Links, not
+          forms: printing mutates nothing. Each carries which document AND
+          which order, because "In" alone tells a screen-reader user
+          neither. */}
       <section aria-labelledby="print" className={adminPanelClassName}>
         <h3 id="print" className={adminPanelTitleClassName}>
-          Print
+          In chứng từ
         </h3>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          {PRINT_DOCUMENTS.map((documentType) => (
+          {(['order-summary', 'packing-slip'] as const).map((documentType) => (
             <Link
               key={documentType}
               href={`/tenant-admin/orders/${order.id}/print?document=${documentType}`}
-              aria-label={`Print ${DOCUMENT_TITLE[documentType].toLowerCase()} for order ${order.id}`}
+              aria-label={`In ${DOCUMENT_TITLE[documentType].toLowerCase()} cho đơn ${order.id}`}
               className={`${adminButtonSecondaryClassName} min-h-11 justify-center sm:w-auto lg:min-h-9`}
             >
               {DOCUMENT_TITLE[documentType]}
@@ -331,7 +335,8 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          Opens the browser print dialog. None of these is a tax invoice or a carrier label.
+          Mở hộp thoại in của trình duyệt. Không chứng từ nào là hoá đơn VAT hay vận đơn chính thức
+          của hãng vận chuyển.
         </p>
       </section>
 

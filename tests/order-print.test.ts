@@ -296,41 +296,44 @@ test('the projection is plain serializable data, not Prisma rows', async () => {
 
 // ---------- document structure ----------
 
+// Board 28: PackingSlipDocument + ShippingNoteDocument merged into one —
+// PackingAndShippingDocument — while PRINT_DOCUMENTS (above) keeps all
+// three query values working. Two files now, not three.
 const DOCS = [
   ['OrderSummaryDocument', 'order-summary'],
-  ['PackingSlipDocument', 'packing-slip'],
-  ['ShippingNoteDocument', 'shipping-note'],
+  ['PackingAndShippingDocument', 'packing-slip'],
 ] as const;
 
-test('all three documents exist and declare their own label', () => {
+test('both documents exist and declare their own label', () => {
   for (const [file] of DOCS) {
     const src = source(`../src/app/tenant-admin/orders/[orderId]/print/${file}.tsx`);
-    assert.match(src, /aria-label="(Order summary|Packing slip|Shipping note)"/);
+    assert.match(src, /aria-label="(Phiếu tóm tắt đơn|Phiếu giao và đóng gói)"/);
   }
 });
 
-test('the packing slip shows no prices at all', () => {
-  const src = source('../src/app/tenant-admin/orders/[orderId]/print/PackingSlipDocument.tsx');
-  assert.doesNotMatch(src, /formatVnd/, 'no money is rendered on a packing slip');
+test('the merged packing-and-shipping document shows no per-item prices', () => {
+  // Board 28 keeps the previous packing slip's reason for omitting money:
+  // the person packing/handling the box does not need it, and a sheet
+  // that travels on the parcel is one more place money can be read by the
+  // wrong eyes — only the COD total (an instruction to COLLECT, not a
+  // price list) is shown, same as the old shipping note already did.
+  const src = source('../src/app/tenant-admin/orders/[orderId]/print/PackingAndShippingDocument.tsx');
   assert.doesNotMatch(src, /unitPrice|lineTotal|subtotal/);
-  assert.match(src, /quantity/, 'quantities are the point of it');
-  assert.match(src, /sku/);
+  assert.match(src, /quantity/, 'quantities are the point of the checklist');
+  assert.match(src, /\bsku\b/i);
 });
 
 test('each document carries its required disclaimer', () => {
   const summary = source('../src/app/tenant-admin/orders/[orderId]/print/OrderSummaryDocument.tsx');
-  assert.match(summary, /not an electronic VAT invoice/);
+  assert.match(summary, /không phải hoá đơn điện tử\/hoá đơn VAT/);
 
-  const packing = source('../src/app/tenant-admin/orders/[orderId]/print/PackingSlipDocument.tsx');
-  assert.match(packing, /not a tax invoice/);
-
-  const note = source('../src/app/tenant-admin/orders/[orderId]/print/ShippingNoteDocument.tsx');
-  assert.match(note, /not an official carrier label/);
+  const merged = source('../src/app/tenant-admin/orders/[orderId]/print/PackingAndShippingDocument.tsx');
+  assert.match(merged, /không phải vận đơn chính thức/);
 });
 
-test('the shipping note invents no tracking number or carrier', () => {
-  const src = source('../src/app/tenant-admin/orders/[orderId]/print/ShippingNoteDocument.tsx');
-  assert.match(src, /No tracking number is[\s\S]{0,20}issued/, 'it says so explicitly');
+test('the merged document invents no tracking number or carrier', () => {
+  const src = source('../src/app/tenant-admin/orders/[orderId]/print/PackingAndShippingDocument.tsx');
+  assert.match(src, /không có mã vận đơn hay mã vạch/i, 'it says so explicitly');
 
   // Comments stripped: the module EXPLAINS that it emits none of these,
   // so the prose legitimately names them. What matters is the rendered code.
@@ -351,6 +354,23 @@ test('documents add no second main landmark and no second h1', () => {
     assert.doesNotMatch(src, /<h1/, `${file} must not add an h1`);
     assert.match(src, /<h2/, 'it still has real headings');
   }
+});
+
+test('the print sheet forces a white background even in dark mode', () => {
+  // Board 28: "In nền trắng kể cả dark mode" — globals.css's @media print
+  // rule covers the page background, but the sheet's own bg-surface /
+  // text-foreground are CSS-variable-driven and would otherwise still
+  // resolve to the admin's dark theme when printed from a dark session.
+  const chrome = source('../src/app/tenant-admin/orders/[orderId]/print/DocumentChrome.tsx');
+  assert.match(chrome, /print:bg-white/);
+  assert.match(chrome, /print:text-black/);
+});
+
+test('the merged document carries the weight and COD fields board 28 asks for', () => {
+  const src = source('../src/app/tenant-admin/orders/[orderId]/print/PackingAndShippingDocument.tsx');
+  assert.match(src, /order\.totalWeightGrams/, 'weight total is shown');
+  assert.match(src, /Thu hộ \(COD\)/, 'the COD block is prominent');
+  assert.match(src, /Mã đơn/i, 'the order id is shown large');
 });
 
 // ---------- print CSS and screen-only controls ----------
@@ -379,24 +399,26 @@ test('print CSS handles pagination, wrapping and monochrome', () => {
 // ---------- the admin actions ----------
 
 test('print actions have specific accessible names, never a bare Print', () => {
-  // Moved from the orders list into the shared detail view, so the same
-  // guarantee now covers the panel AND the full order page.
+  // Board 28: two DOCUMENTS are offered now, not three — showing all
+  // three PRINT_DOCUMENTS query values would put two identical-looking
+  // "Phiếu giao và đóng gói" buttons side by side for what is now one
+  // merged document ('packing-slip' is the canonical link; the old
+  // 'shipping-note' value stays reachable by URL only, see
+  // admin-ui.test.ts's redirect-compatibility coverage).
   const src = source('../src/app/tenant-admin/orders/OrderDetailView.tsx');
   assert.match(
     src,
-    /aria-label=\{`Print \$\{DOCUMENT_TITLE\[documentType\]\.toLowerCase\(\)\} for order/,
+    /aria-label=\{`In \$\{DOCUMENT_TITLE\[documentType\]\.toLowerCase\(\)\} cho đơn/,
   );
-  assert.match(src, /PRINT_DOCUMENTS\.map/, 'all three are offered');
+  assert.match(src, /\(\['order-summary', 'packing-slip'\] as const\)\.map/, 'both are offered');
   // They are links, not forms: printing mutates nothing.
   assert.doesNotMatch(src, /ConfirmActionForm[\s\S]{0,200}print/i);
 });
 
 test('print actions stack before they wrap, and keep usable touch targets', () => {
   const src = source('../src/app/tenant-admin/orders/OrderDetailView.tsx');
-  const block = src.slice(
-    src.indexOf('PRINT_DOCUMENTS.map') - 700,
-    src.indexOf('PRINT_DOCUMENTS.map') + 600,
-  );
+  const anchor = "(['order-summary', 'packing-slip'] as const).map";
+  const block = src.slice(src.indexOf(anchor) - 700, src.indexOf(anchor) + 600);
   assert.match(block, /flex-col gap-2 sm:flex-row/, 'stacked on narrow screens');
   assert.match(block, /min-h-11/, '44px targets on mobile');
   assert.match(block, /lg:min-h-9/, 'compact on desktop, matching the admin');

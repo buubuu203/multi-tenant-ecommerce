@@ -17,5 +17,9 @@ import { requireTenantAdmin } from '@/lib/auth/require-tenant-admin';
  */
 export default async function FulfillmentRedirect() {
   await requireTenantAdmin();
-  redirect('/tenant-admin/orders?tab=can-chuan-bi');
+  // Board 28: the destination tab's key is now the FulfillmentCategory
+  // value itself ("ready_to_fulfill"), not an ad-hoc string — the top-level
+  // tab row grew from one "Cần chuẩn bị" tab (Task 3) into all five
+  // categories once Task 4 wired in real counts (see orders/page.tsx).
+  redirect('/tenant-admin/orders?tab=ready_to_fulfill');
 }

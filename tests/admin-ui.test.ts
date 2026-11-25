@@ -232,9 +232,13 @@ test('each order is rendered once, beside a detail panel', () => {
 
 test('the selection checkbox keeps its accessible name and bulk-form wiring', () => {
   const src = readCode('src/app/tenant-admin/orders/page.tsx');
-  assert.match(src, /aria-label=\{`Select order \$\{order\.id\}`\}/);
+  assert.match(src, /aria-label=\{`Chọn đơn \$\{order\.id\}`\}/);
   assert.match(src, /form="bulk-orders-form"/);
   assert.match(src, /name="orderIds"/);
+  // Board 10/28: each checkbox also carries its own order status, so
+  // BulkOrderStatusForm can tell a valid selection from an invalid one
+  // without a second fetch.
+  assert.match(src, /data-status=\{order\.status\}/);
 });
 
 test('money uses .money and identifiers use monospace, not the reverse', () => {
@@ -254,8 +258,8 @@ test('dates are machine-readable and unambiguous', () => {
 
 test("the orders list distinguishes 'none yet' from 'none matching'", () => {
   const src = readCode('src/app/tenant-admin/orders/page.tsx');
-  assert.match(src, /No orders match these filters/);
-  assert.match(src, /No orders yet/);
+  assert.match(src, /Không có đơn nào khớp với bộ lọc này/);
+  assert.match(src, /Chưa có đơn hàng nào/);
 });
 
 // ---------- catalog ----------
@@ -278,13 +282,19 @@ test("the catalog distinguishes 'none yet' from 'none matching'", () => {
 
 // ---------- regressions the redesign must not undo ----------
 
-test('the orders export keeps its personal-data warning verbatim', () => {
+test('the orders export keeps its personal-data warning, translated', () => {
+  // Board 10 requires every admin label be Vietnamese — the GUARANTEE
+  // (customer personal data is named before export) is what must survive
+  // the redesign, not the literal English sentence.
   const src = readFileSync(join(root, 'src/app/tenant-admin/orders/page.tsx'), 'utf8');
-  assert.match(src, /Contains customer personal data/);
-  for (const field of ['name', 'email', 'phone', 'shipping address']) {
+  assert.match(src, /Chứa dữ liệu cá nhân của khách/);
+  for (const field of ['tên', 'email', 'điện thoại', 'địa chỉ giao hàng']) {
     assert.ok(src.includes(field), `the warning must still name ${field}`);
   }
-  assert.match(src, /no longer protected by/);
+  assert.match(src, /không còn được bảo vệ bởi đăng nhập/);
+  // Board 10: "xác nhận xuất CSV nêu dữ liệu cá nhân" — a confirm(), not
+  // just adjacent static text, now gates the export itself.
+  assert.match(src, /confirmMessage=/);
 });
 
 test('bulk confirmation from 664bac2 survives the redesign', () => {
@@ -293,7 +303,9 @@ test('bulk confirmation from 664bac2 survives the redesign', () => {
   assert.match(src, /window\.confirm\(/);
   assert.match(src, /bulkOrderStatusConfirmMessage\(/);
   assert.match(src, /NO_SELECTION_ERROR/);
-  assert.equal((src.match(/disabled=\{pending\}/g) ?? []).length, 2);
+  // Board 10/28 adds a second disable condition (an invalid order in the
+  // selection) alongside `pending` — see bulk-order-status.test.ts.
+  assert.equal((src.match(/disabled=\{pending \|\| blocked\}/g) ?? []).length, 2);
 });
 
 test('the destructive bulk action is styled differently from the safe one', () => {
@@ -784,7 +796,7 @@ test('import and export are secondary tools, not competing primaries', () => {
   assert.match(importForm, /function confirmLabel/);
   assert.match(importForm, /Apply \$\{update\} update/);
   assert.match(importForm, /Import \$\{create\} product/);
-  assert.match(exportButton, /Export \$\{label\}/);
+  assert.match(exportButton, /Xuất \$\{label\}/);
   // And both live behind the CSV disclosure rather than beside Add product.
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
   assert.ok(
@@ -1188,12 +1200,14 @@ test('at most one option-less variant can exist per product', () => {
 
 test('print routes stay reachable even though they are not in the nav', () => {
   // The exemptions above must not let a print route become unreachable.
-  // Every document type is linked from the order it belongs to — now in
-  // the shared detail view, so both the panel beside the list and the
-  // full page offer all three.
+  // Board 28 merges packing-slip + shipping-note into one document, so
+  // the detail view now offers two links, not three (see
+  // tests/order-print.test.ts for why showing both old query values
+  // would be two identical-looking buttons) — both remain reachable by
+  // URL regardless, via the redirect-compatible 'shipping-note' value.
   const view = readCode('src/app/tenant-admin/orders/OrderDetailView.tsx');
   assert.match(view, /\/tenant-admin\/orders\/\$\{order\.id\}\/print\?document=/);
-  assert.match(view, /PRINT_DOCUMENTS\.map/, 'all three types are offered');
+  assert.match(view, /\(\['order-summary', 'packing-slip'\] as const\)\.map/, 'both are offered');
 });
 
 test('the customer detail route stays reachable from the list', () => {

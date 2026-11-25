@@ -9,8 +9,15 @@ import { ConfirmDialog } from '../tenant-admin/ConfirmDialog';
 import { EmptyState } from '../tenant-admin/EmptyState';
 import { AdminNav } from '../tenant-admin/AdminNav';
 import { AdminTabs } from '../tenant-admin/AdminTabs';
+import { BulkOrderStatusForm } from '../tenant-admin/BulkOrderStatusForm';
 import { HELP_SECTIONS } from '../tenant-admin/help/help-content';
 import { adminButtonSecondaryClassName, adminPanelClassName } from '../tenant-admin/styles';
+
+/** Never actually called in this static lab — the point is the CLIENT-side
+ * hide/dim logic, not a real mutation. */
+async function demoBulkAction() {
+  return { success: true as const, data: { updated: 0, failed: 0 } };
+}
 
 const overviewSection = HELP_SECTIONS.find((s) => s.id === 'tong-quan')!;
 
@@ -165,18 +172,47 @@ export function UiLabClient() {
         </section>
 
         <section className={adminPanelClassName}>
-          <h2 className="text-sm font-semibold tracking-tight">8. AdminTabs (board 10)</h2>
+          <h2 className="text-sm font-semibold tracking-tight">8. AdminTabs (board 10 + 28)</h2>
           <p className="text-sm text-muted-foreground">
-            Dùng trong Đơn hàng (Tất cả đơn / Cần chuẩn bị), Thanh toán (Phương thức / Giao dịch) và
-            Giao diện (4 tab).
+            Hàng tab thật của Đơn hàng: Tất cả + 5 nhóm FulfillmentCategory, mỗi tab có số đếm riêng.
           </p>
           <AdminTabs
             ariaLabel="Ví dụ"
             tabs={[
-              { key: 'all', label: 'Tất cả đơn', href: '#', active: true },
-              { key: 'can-chuan-bi', label: 'Cần chuẩn bị', href: '#', active: false },
+              { key: 'all', label: 'Tất cả', href: '#', active: true, count: 48 },
+              { key: 'ready_to_fulfill', label: 'Cần chuẩn bị', href: '#', active: false, count: 5 },
+              { key: 'needs_payment', label: 'Chờ thanh toán', href: '#', active: false, count: 4 },
+              { key: 'needs_review', label: 'Cần xem lại', href: '#', active: false, count: 1 },
+              { key: 'fulfilled', label: 'Đã hoàn tất', href: '#', active: false, count: 36 },
+              { key: 'cancelled', label: 'Đã hủy', href: '#', active: false, count: 3 },
             ]}
           />
+        </section>
+
+        {/* Task 4 (board 11/28): the bulk toolbar now hides itself with
+            nothing ticked ("thanh chọn nhiều chỉ hiện khi có chọn") and
+            dims + explains itself when the selection includes a
+            non-"pending" order. Real component, fake checkboxes standing
+            in for real order rows (which would need real tenant data). */}
+        <section className={adminPanelClassName}>
+          <h2 className="text-sm font-semibold tracking-tight">
+            9. BulkOrderStatusForm (board 10 + 28)
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Tích ô &ldquo;pending&rdquo; → thanh hiện ra. Tích thêm ô &ldquo;cancelled&rdquo; → hai
+            nút mờ đi kèm lý do.
+          </p>
+          <div className="flex flex-col gap-2">
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="orderIds" value="demo-1" data-status="pending" form="bulk-orders-form" />
+              Đơn mẫu #1 · pending
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="orderIds" value="demo-2" data-status="cancelled" form="bulk-orders-form" />
+              Đơn mẫu #2 · cancelled
+            </label>
+          </div>
+          <BulkOrderStatusForm action={demoBulkAction} />
         </section>
       </div>
     </div>

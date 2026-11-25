@@ -1,13 +1,11 @@
 import Link from 'next/link';
 import {
-  listFulfillmentQueue,
-  FULFILLMENT_CATEGORIES,
-  FULFILLMENT_PAGE_SIZE,
   CATEGORY_LABEL,
   BLOCKER_LABEL,
   BLOCKER_ACTION,
-  isFulfillmentCategory,
+  FULFILLMENT_PAGE_SIZE,
   type FulfillmentCategory,
+  type FulfillmentRow,
 } from '@/lib/fulfillment-queue';
 import { StatusBadge, toneForStatus, type BadgeTone } from '../StatusBadge';
 import { formatVnd } from '../format';
@@ -35,81 +33,39 @@ function formatDate(value: Date): string {
 }
 
 /**
- * The "Cần chuẩn bị" tab inside Đơn hàng — board 10 + board 28.
+ * The status-tab body inside Đơn hàng — board 10 + board 28.
  *
- * Moved here from the now-redirect-only /tenant-admin/fulfillment route
- * (see that file). Behaviour is unchanged: a read-only queue of which
- * orders need attention before they can be prepared, grouped by the same
- * blocker categories as before. The parent Orders page now owns
- * authorization, the page heading and `searchParams` resolution — this
- * component receives already-resolved values and the FULL current query
- * (via `allParams`) so Pagination can carry `tab=can-chuan-bi` forward.
+ * Moved here from the now-redirect-only /tenant-admin/fulfillment route.
+ * This is now a PURE presentational component: the parent Orders page
+ * fetches listFulfillmentQueue() once (it needs `summary` for every tab's
+ * count regardless of which one is selected) and passes the slice this
+ * tab needs — no second query for the same data.
  */
-export async function FulfillmentSection({
-  tenantId,
-  category: rawCategory,
+export function FulfillmentSection({
+  category,
   search,
-  page: rawPage,
+  page,
+  rows,
+  totalCount,
   allParams,
 }: {
-  tenantId: string;
-  category?: string;
+  /** The active tab's category — undefined only for "Tất cả", which does
+   * not use this component at all (see orders/page.tsx). */
+  category: FulfillmentCategory;
   search?: string;
-  page?: string;
+  page: number;
+  rows: FulfillmentRow[];
+  totalCount: number;
   allParams: Record<string, string | string[] | undefined>;
 }) {
-  const rawPageNum = Number(rawPage ?? '1');
-  const page = Number.isFinite(rawPageNum) && rawPageNum > 0 ? Math.floor(rawPageNum) : 1;
-  // An unknown category falls back to "all" rather than erroring or
-  // widening anything.
-  const category = isFulfillmentCategory(rawCategory) ? rawCategory : undefined;
-
-  const { rows, totalCount, summary } = await listFulfillmentQueue(tenantId, {
-    category,
-    search,
-    page,
-  });
-
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby="queue-summary" className="flex flex-col gap-3">
-        <h3 id="queue-summary" className={adminPanelTitleClassName}>
-          Trên toàn bộ đơn hàng
-        </h3>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {FULFILLMENT_CATEGORIES.map((key) => (
-            <Link
-              key={key}
-              href={`/tenant-admin/orders?tab=can-chuan-bi&category=${key}`}
-              aria-label={`Hiện đơn ${CATEGORY_LABEL[key].toLowerCase()}`}
-              className="flex flex-col gap-1 rounded-2xl bg-surface p-5 shadow-sm transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-            >
-              <span className="text-xs font-medium text-muted-foreground">
-                {CATEGORY_LABEL[key]}
-              </span>
-              <span className="money text-2xl font-semibold tabular-nums">{summary[key]}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <form
         method="get"
         className={`${adminPanelClassName} sm:flex-row sm:flex-wrap sm:items-end`}
-        aria-label="Lọc hàng đợi chuẩn bị"
+        aria-label="Tìm trong hàng đợi chuẩn bị"
       >
-        <input type="hidden" name="tab" value="can-chuan-bi" />
-        <label className={adminLabelClassName}>
-          Nhóm
-          <select name="category" defaultValue={category ?? ''} className={adminInputClassName}>
-            <option value="">Tất cả đơn</option>
-            {FULFILLMENT_CATEGORIES.map((key) => (
-              <option key={key} value={key}>
-                {CATEGORY_LABEL[key]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <input type="hidden" name="tab" value={category} />
         <label className={adminLabelClassName}>
           Tìm kiếm
           <input
@@ -128,7 +84,7 @@ export async function FulfillmentSection({
         <div className={adminSubtleClassName}>
           <p className={adminPanelTitleClassName}>Không có gì trong mục này</p>
           <p className="text-xs text-muted-foreground">
-            {category || search
+            {search
               ? 'Không có đơn nào trên trang này khớp. Bỏ bớt bộ lọc để xem nhiều hơn.'
               : 'Đơn hàng xuất hiện ở đây ngay khi khách đặt hàng.'}
           </p>
@@ -207,16 +163,6 @@ export async function FulfillmentSection({
                       className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}
                     >
                       In phiếu giao và đóng gói
-                    </Link>
-                    {/* Task 4 (board 28) merges packing-slip + shipping-note
-                        into one document; until then both query values are
-                        kept reachable, matching the original route. */}
-                    <Link
-                      href={`/tenant-admin/orders/${row.reference}/print?document=shipping-note`}
-                      aria-label={`In phiếu giao và đóng gói (bản vận chuyển) cho đơn ${row.reference}`}
-                      className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}
-                    >
-                      In phiếu vận chuyển
                     </Link>
                   </div>
                 </div>

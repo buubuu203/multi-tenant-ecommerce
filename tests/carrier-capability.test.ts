@@ -200,8 +200,9 @@ test('no code claims COD cash was collected', () => {
 // ---------- 7-8. print documents ----------
 
 test('the shipping note is not called an official carrier waybill', () => {
-  const note = source('src/app/tenant-admin/orders/[orderId]/print/ShippingNoteDocument.tsx');
-  assert.match(note, /not an official carrier label/, 'it must say what it is not');
+  // Board 28: merged into PackingAndShippingDocument.tsx.
+  const note = source('src/app/tenant-admin/orders/[orderId]/print/PackingAndShippingDocument.tsx');
+  assert.match(note, /không phải vận đơn chính thức/, 'it must say what it is not');
   assert.ok(!/\bwaybill\b/i.test(note), 'it must not call itself a waybill');
 });
 
@@ -243,9 +244,9 @@ test('the printed COD amount is an instruction to collect, never a record of col
   const print = code('src/lib/order-print.ts');
   // Derived from the order's own payment method and total, nothing else.
   assert.match(print, /paymentMethod === 'cod' \? total : null/);
-  const note = source('src/app/tenant-admin/orders/[orderId]/print/ShippingNoteDocument.tsx');
-  assert.match(note, /Collect on delivery/, 'the heading states an instruction');
-  assert.ok(!/\bcollected\b/i.test(note), 'the note must never say the amount was collected');
+  const note = source('src/app/tenant-admin/orders/[orderId]/print/PackingAndShippingDocument.tsx');
+  assert.match(note, /Thu hộ \(COD\)/, 'the heading states an instruction, not a settled fact');
+  assert.ok(!/đã thu\b/i.test(note), 'the note must never say the amount was already collected');
 });
 
 // ---------- 9-10. no carrier call, no carrier dependency ----------

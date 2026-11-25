@@ -12,7 +12,6 @@ import {
   adminEyebrowClassName,
   adminButtonSecondaryClassName,
 } from './styles';
-import Link from 'next/link';
 import { AdminAccountBar } from '@/components/AdminAccountBar';
 import { AdminDenied } from '@/components/AdminDenied';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';

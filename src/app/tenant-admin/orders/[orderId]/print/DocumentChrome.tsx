@@ -41,9 +41,9 @@ export function DocumentHeader({
         </div>
       </div>
       <dl className="text-right text-xs">
-        <dt className="text-muted-foreground">Order reference</dt>
+        <dt className="text-muted-foreground">Mã đơn</dt>
         <dd className="font-mono text-sm font-medium break-all">{order.reference}</dd>
-        <dt className="mt-1 text-muted-foreground">Placed</dt>
+        <dt className="mt-1 text-muted-foreground">Đặt lúc</dt>
         <dd className="tabular-nums">{formatPlacedAt(order.placedAt)}</dd>
       </dl>
     </header>
@@ -54,14 +54,14 @@ export function RecipientBlock({ order }: { order: PrintableOrder }) {
   return (
     <section aria-labelledby="recipient" className="flex flex-col gap-1">
       <h2 id="recipient" className="text-xs font-semibold tracking-wide uppercase">
-        Deliver to
+        Giao đến
       </h2>
       <p className="font-medium break-words">{order.customer.name}</p>
       <p className="break-words">{order.customer.phone}</p>
       <p className="break-words">{formatAddress(order.shipping)}</p>
       {order.shipping.note && (
         <p className="break-words">
-          <span className="font-medium">Note: </span>
+          <span className="font-medium">Ghi chú khách: </span>
           {order.shipping.note}
         </p>
       )}
@@ -69,6 +69,16 @@ export function RecipientBlock({ order }: { order: PrintableOrder }) {
   );
 }
 
-/** The sheet a document is printed on. */
+/**
+ * The sheet a document is printed on.
+ *
+ * print:bg-white/print:text-black is explicit rather than relying only on
+ * globals.css's `@media print { html, body { background: #fff } }` — that
+ * rule covers the PAGE background, but this element's own `bg-surface` /
+ * `text-foreground` are CSS-variable-driven and resolve to the admin's
+ * DARK theme colours when printed from a dark-mode session, which would
+ * put light text on a near-black sheet. Explicit per the brief's "Nền
+ * trắng khi in kể cả dark mode".
+ */
 export const documentSheetClassName =
-  'order-print-sheet mx-auto flex w-full max-w-[21cm] flex-col gap-5 rounded-lg border border-border bg-surface p-6 text-sm text-foreground print:max-w-none print:rounded-none print:border-0 print:p-0';
+  'order-print-sheet mx-auto flex w-full max-w-[21cm] flex-col gap-5 rounded-lg border border-border bg-surface p-6 text-sm text-foreground print:max-w-none print:rounded-none print:border-0 print:p-0 print:bg-white print:text-black';
