@@ -35,15 +35,15 @@ export function Pagination({
   const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
 
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+    <nav aria-label="Phân trang" className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
       <span>
-        Page {page} of {totalPages} · {totalCount} total
+        Trang {page} / {totalPages} · {totalCount} kết quả
       </span>
       <div className="flex gap-1">
         <Link
           href={hrefFor(Math.max(1, page - 1))}
           aria-disabled={isFirstPage}
-          aria-label="Previous page"
+          aria-label="Trang trước"
           // aria-disabled alone doesn't stop keyboard focus/activation —
           // tabIndex removes it from the tab order entirely when disabled,
           // matching what pointer-events-none already does for a mouse.
@@ -52,18 +52,18 @@ export function Pagination({
             isFirstPage ? "pointer-events-none opacity-40" : "hover:bg-surface-muted hover:text-foreground"
           }`}
         >
-          ‹ Prev
+          ‹ Trước
         </Link>
         <Link
           href={hrefFor(Math.min(totalPages, page + 1))}
           aria-disabled={isLastPage}
-          aria-label="Next page"
+          aria-label="Trang sau"
           tabIndex={isLastPage ? -1 : undefined}
           className={`rounded-md border border-border px-2.5 py-1 transition-colors ${focusRing} ${
             isLastPage ? "pointer-events-none opacity-40" : "hover:bg-surface-muted hover:text-foreground"
           }`}
         >
-          Next ›
+          Sau ›
         </Link>
       </div>
     </nav>

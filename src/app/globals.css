@@ -214,6 +214,25 @@ body {
   background-color: var(--background);
 }
 
+/*
+ * Catalog bulk-delete toolbar.
+ *
+ * Board 30 (design review note): "Đề xuất thanh thao tác chỉ hiện khi có
+ * chọn" — the bar should not sit on screen, armed, the entire time a
+ * merchant is just browsing the product list. `:has()` already has a
+ * precedent in this file (the storefront focus-ring rule below) — same
+ * zero-JS approach, scoped to the one checkbox name this toolbar cares
+ * about so ticking an unrelated checkbox elsewhere in a product's own
+ * editor (e.g. a discount's "Bật") can never show it by accident.
+ */
+.catalog-bulk-toolbar {
+  display: none;
+}
+
+.catalog-products:has(input[name='productIds']:checked) .catalog-bulk-toolbar {
+  display: flex;
+}
+
 /* ---------------------------------------------------------------------
    Order Print Center.
 

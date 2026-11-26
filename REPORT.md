@@ -107,4 +107,99 @@ sẵn sàng để làm ở một lượt kế tiếp, với đầy đủ ADMIN_I
   phiếu in còn 2, in gộp nhiều đơn.
 - `BLOCKERS.md` — giới hạn môi trường (không Postgres, không Clerk thật) và lỗi/test có sẵn từ
   trước, không do lượt này.
+
+---
+
+# Task 3 → Task 6 — chạy liên tục theo đúng brief gốc (không dừng ở checkpoint)
+
+Khác với P0/P1 ở trên (cố ý dừng chờ PO sau Checkpoint 1), lượt làm việc này nhận brief gốc nói rõ
+"checkpoint-free continuous scope... from the start" — tức Task 3 trở đi chạy liên tục, không dừng
+hỏi giữa chừng, tự chọn mặc định an toàn khi không chắc (ghi vào OPEN_QUESTIONS.md) và tự revert sau
+2 lần thử fail (ghi vào BLOCKERS.md nếu xảy ra — chưa phase nào phải revert). Task 3, 4, 5 đã commit
+xong trước khi phần tóm tắt này được viết (`faaae4f`, `0a23b4d`, `963bf49`); phần dưới đây tóm lại
+kết quả của chúng từ ảnh/log đã có sẵn trên đĩa (không làm lại, không tự xác minh lại — theo đúng chỉ
+dẫn không re-verify việc đã commit), rồi đi sâu vào Task 6 — phần việc thật sự thực hiện trong lượt
+viết báo cáo này.
+
+## Task 3 — Điều hướng (board 10) — PASS
+
+10 mục nav + Hướng dẫn ghim cuối, các route cũ gộp vào tab + redirect, test nav sửa lại cho khớp cấu
+trúc mới. Ảnh thật: `/tmp/admin-qa/task3/full-{1440,390}-{light,dark}.png`,
+`nav-drawer-390-{light,dark}.png` (drawer mobile mở thật). `tsc`/lint sạch, test không phát sinh fail
+mới so với baseline tại thời điểm đó.
+
+## Task 4 — Tổng quan + Đơn hàng + In (board 11, 28) — PASS
+
+Checklist 8 bước, tab trạng thái có đếm số, 2 phiếu in (gộp packing-slip + shipping-note theo đúng
+mục 5/OPEN_QUESTIONS.md), thanh bulk-action ẩn/hiện theo lựa chọn hợp lệ. Ảnh thật:
+`/tmp/admin-qa/task4/full-{1440,390}-{light,dark}.png`, `bulk-bar-{hidden,one-selected,
+invalid-selected}-1440-light.png`, `bulk-bar-reason-text.png`.
+
+## Task 5 — Thanh toán + Vận chuyển (board 29, 21-23) — PASS
+
+"Đã bật"/"Sẵn sàng" tách bạch rõ nghĩa, `ConfirmDialog` thật cho chuyển đổi Thủ công ↔ SePay (không
+còn `window.confirm()`), sắp lại thứ tự tab Giao dịch, cảnh báo + công thức phí vận chuyển hiện ngay
+trên trang. Ảnh thật: `/tmp/admin-qa/task5/full-{1440,390}-{light,dark}.png`,
+`confirmdialog-bank-transfer-{light,dark}.png` (dialog thật, không phải mô tả).
+
+## Task 6 — Danh mục + Thêm sản phẩm + CSV (board 30, 31, 14, 17)
+
+### Bảng PASS/FAIL theo board
+
+| Board | Nội dung | Kết quả | Ảnh |
+|---|---|---|---|
+| 31 — Admin-ProductCreate | FieldHint thật cho Giá/Trọng lượng; khối thông tin (không phải field giả) cho SKU/tồn kho/biến thể/giảm giá, trỏ sang trang sửa sau khi tạo; thanh Lưu không dính đáy do form một-trang (đã thử, không cần sticky vì trang ngắn) | PASS | `full-1440-light.png`, `full-1440-dark.png` (phần CreateProductForm) |
+| 30 — Admin-CSV | 4 bước (Tải mẫu → Chọn file → Kiểm tra → Xác nhận), bảng lỗi Dòng/Cột/Lý do luôn hiện (không ẩn sau disclosure) khi có dòng chặn, nhãn nút nêu rõ số lượng tạo/cập nhật | PASS | `import-preview-errors-1440-light.png` |
+| 30 — menu "Thêm" | Gộp Thêm sản phẩm/Nhập CSV/Xuất CSV/Thêm phân loại vào một menu (giữ nguyên nút "Thêm sản phẩm" độc lập làm CTA chính — đúng "một primary" đã kiểm bằng test) | PASS | `add-menu-open-1440-light.png` |
+| 30 — xóa hàng loạt | `ConfirmDialog` thật thay `window.confirm()`, có "Chuyển sang Lưu trữ" làm phương án nhẹ hơn — xác nhận ĐÃ KHÔNG khả thi nối với mutation thật (xem OPEN_QUESTIONS.md mục 14: "archived" không tồn tại trong `ProductStatus`), nên bấm vào chỉ hiện toast giải thích trung thực thay vì giả vờ hoặc âm thầm bỏ qua | PASS (giới hạn đã ghi rõ) | `confirm-dialog-1440-light.png`, `confirm-dialog-archive-toast-1440-light.png` |
+| 30 — bộ lọc nhanh | Chip Tất cả/Đang bán/Bản nháp/Thiếu ảnh · N (thay Status `<select>`), thanh bulk chỉ hiện khi có chọn (CSS `:has()`, không JS) | PASS | `full-1440-light.png`, `catalog-bulk-bar-visible-1440-light.png` |
+| 30 — "Thêm ảnh" tại dòng | Link nhảy thẳng vào mục ảnh của đúng sản phẩm đó, tự mở `<details>` đang đóng (HTML "details revealing algorithm", không JS) | PASS (xác minh bằng đọc code theo đặc tả HTML; rig tĩnh không mô phỏng điều hướng theo hash) | — |
+| 14 — Admin-Catalog | Toàn bộ trang dịch sang tiếng Việt; "Quản lý phân loại" đặt cạnh bộ lọc phân loại | PASS | `full-1440-{light,dark}.png`, `full-390-{light,dark}.png` |
+| 17 — Admin-ProductEdit | "Kiểm tra nhanh" tính từ dữ liệu sẵn có (không gọi API); "Hủy thay đổi" dùng `<button type="reset">` thật, kể cả với ô Mô tả (Markdown, đã thêm lắng nghe sự kiện `reset`); KHÔNG tách thành trang riêng — giữ disclosure hiện có (xem mục 18, lý do: nhiều sản phẩm có thể mở cùng lúc, sticky-footer sẽ chồng nhau) | PASS (một phần, đã ghi rõ lý do) | `full-1440-light.png` (thẻ "Kiểm tra nhanh" ở sản phẩm thứ 2, đang mở) |
+
+### Lệch so với thiết kế — đã biết, lý do (chi tiết đầy đủ ở OPEN_QUESTIONS.md mục 13-19)
+
+- Trang sửa sản phẩm vẫn là disclosure trong Danh mục, không tách trang riêng có breadcrumb (mục 18).
+- "Chuyển sang Lưu trữ" không gọi mutation thật — `archived` không tồn tại trong `ProductStatus`
+  (mục 14).
+- `StatusBadge`'s `capitalize` làm sai chính tả nhãn tiếng Việt nhiều từ ("Đang Bán") — đã thấy, cố ý
+  chưa sửa vì ảnh hưởng xuyên nhiều trang đã chốt ở Task 3-5 (mục 15-16).
+- `DescriptionEditor` chưa theo dark mode (mục 17) — có từ trước Task 6, chỉ phát hiện ở lượt này.
+- Dấu ₫ hiện như "đ" trong ảnh chụp — nghi lỗi font của RIG chụp ảnh (không nạp `next/font`), đã xác
+  nhận mã nguồn đúng U+20AB (mục 19).
+
+### Phát hiện và tự sửa thêm trong lúc tự xem ảnh chụp (không chỉ đọc code)
+
+- `CreateProductForm` có 2 heading "Ảnh và video" xếp chồng gần như trùng nhau sau khi dịch
+  `ProductMediaGallery` sang tiếng Việt — bỏ heading thừa (mục 13).
+- Dòng sản phẩm trên Danh mục vỡ bố cục ở 390px (tên sản phẩm bị cắt còn 1 chữ cái) khi thêm link
+  "Thêm ảnh" + badge trạng thái vào hàng vốn đã chật — sửa bằng `flex-wrap` + `basis-full` cho khối
+  tên/mô tả, xác nhận lại bằng ảnh chụp sau khi sửa (`full-390-light.png`).
+- `PRODUCT_STATUSES` chỉ có `['draft','active']` nhưng `<select>` hiển thị đúng chữ tiếng Anh làm
+  nhãn — thêm `PRODUCT_STATUS_LABELS` (value gửi đi vẫn là enum gốc, không đổi backend).
+
+### Xác minh (tsc / lint / test)
+
+- `tsc --noEmit`: 0 lỗi (đã tự generate lại Next.js route types bằng `next typegen` — gap môi trường
+  có từ trước, không phải do Task 6, xem BLOCKERS.md).
+- `npm run lint`: 0 lỗi mới, đúng 1 cảnh báo cũ (biến `toDatetimeLocalValue` chưa dùng, có từ trước
+  Task 6 — xác nhận bằng `git show HEAD:...`).
+- `npm test`: suite đầy đủ không chạy hết nổi trong sandbox này ở cả 2 lần thử (dừng cùng một điểm,
+  ~40% số file — xem BLOCKERS.md mục 5, phát hiện MỚI ở Task 6, không phải do code Task 6). Đã xác
+  minh đầy đủ bằng cách khác: chạy riêng từng file test có khả năng bị ảnh hưởng
+  (`admin-ui.test.ts`, `storefront-buying-flow.test.ts`, `product-csv-preview.test.ts`,
+  `payment-reconciliation.test.ts`) — **0 test fail mới**, và so khớp tên 2 lần chạy toàn-suite-đến-
+  điểm-dừng với baseline cuối Task 5: khớp 100% trừ đúng 1 test đã tự sửa thành PASS ("media commits
+  on upload, so it has no Save of its own").
+
+### Cách chụp ảnh — rig riêng cho Task 6, không dùng lại rig P1
+
+Trang Danh mục (`catalog/page.tsx`) là Server Component gọi Prisma thật — không thể mount trực tiếp
+vào rig tĩnh như 6 component P1. Đã dựng rig mới (`task6-screens/`, cùng cách làm với `OPEN_QUESTIONS.
+md` mục 4: esbuild + Tailwind thật + Playwright thật, không qua `next dev`): mount thẳng
+`CreateProductForm`/`ImportProductsForm`/`BulkDeleteProductsForm` thật (action thật bị chặn qua một
+esbuild plugin nhỏ đổi hướng `./actions` sang stub không-làm-gì — form không bao giờ thật sự submit
+trong một ảnh chụp tĩnh, nên thân hàm không bao giờ chạy), cộng một khối tái dựng CHÍNH XÁC markup
+thật của header/chip/dòng sản phẩm Danh mục (copy nguyên văn class + cấu trúc, không viết lại) vì
+bản thân trang không mount được. Toàn bộ ảnh ở `/tmp/admin-qa/task6/`.
 - Ảnh: `/tmp/admin-qa/P1/*.png` (20 file).

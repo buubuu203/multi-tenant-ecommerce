@@ -270,14 +270,18 @@ test('the catalog has no horizontally-scrolling product table', () => {
 });
 
 test('the catalog keeps its export copy and its no-customer-data note', () => {
+  // Board 14 requires every admin label be Vietnamese — the GUARANTEE (no
+  // customer data in the export) is what must survive translation, not
+  // the literal English sentence. See the orders-export test below for
+  // the same pattern.
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  assert.match(src, /Contains no\s+customer data/);
+  assert.match(src, /Không chứa dữ liệu khách hàng/);
 });
 
 test("the catalog distinguishes 'none yet' from 'none matching'", () => {
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  assert.match(src, /No products match these filters/);
-  assert.match(src, /No products yet/);
+  assert.match(src, /Không có sản phẩm khớp với bộ lọc này/);
+  assert.match(src, /Chưa có sản phẩm nào/);
 });
 
 // ---------- regressions the redesign must not undo ----------
@@ -507,9 +511,12 @@ test('enabled, default and stock states are words, not only colour', () => {
   const payments = readCode('src/app/tenant-admin/payments/page.tsx');
   assert.match(payments, /StatusBadge/, 'payment methods use the shared badge');
 
+  // Board 14: translated per the 100%-Vietnamese rule — the guarantee
+  // (stock state is a word, not only colour) is what must survive, not
+  // the literal English words.
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
-  assert.match(catalog, /Low stock/, 'low stock is labelled, not inferred from a figure');
-  assert.match(catalog, /Out of stock/);
+  assert.match(catalog, /Sắp hết hàng/, 'low stock is labelled, not inferred from a figure');
+  assert.match(catalog, /Hết hàng/);
   assert.match(catalog, /LOW_STOCK_THRESHOLD/, 'the threshold is shared, not re-typed here');
 });
 
@@ -545,8 +552,11 @@ test('destructive controls stay confirmation-protected and set apart', () => {
 
 test('the catalog leads with products and keeps options subordinate', () => {
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  const products = src.indexOf('title="Products"');
-  const options = src.indexOf('Variant options');
+  // Board 14: translated — title="Sản phẩm" / "Tùy chọn biến thể" are the
+  // Vietnamese equivalents of the English strings this test used to
+  // check; the ordering guarantee is unchanged.
+  const products = src.indexOf('title="Sản phẩm"');
+  const options = src.indexOf('Tùy chọn biến thể');
   assert.ok(products > 0 && options > 0);
   assert.ok(products < options, 'products must come before the store-wide option settings');
 });
@@ -557,8 +567,9 @@ test('empty states say what to do next, not only that nothing is there', () => {
   assert.match(banners, /No banners yet/);
   assert.match(banners, /default welcome banner/, 'it says what the storefront shows meanwhile');
 
+  // Board 14: translated per the 100%-Vietnamese rule.
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
-  assert.match(catalog, /No variant options yet/);
+  assert.match(catalog, /Chưa có tùy chọn biến thể nào/);
 });
 
 test('storefront banners and admin crops use a consistent 16:5 ratio', () => {
@@ -765,51 +776,64 @@ test('the catalog has exactly one dominant Add product action', () => {
     1,
     'exactly one primary CTA on the catalog page',
   );
-  assert.match(src, /Add a product/);
+  // Board 14: translated — "Thêm sản phẩm" is the Vietnamese equivalent.
+  assert.match(src, /Thêm sản phẩm/);
 });
 
 test('import and export are secondary tools, not competing primaries', () => {
+  // Board 30: translated to Vietnamese, plus a 4-step indicator added
+  // over the same state machine — both are reflected below without
+  // changing what's actually being guaranteed.
   const importForm = readCode('src/app/tenant-admin/ImportProductsForm.tsx');
   const exportButton = readCode('src/app/tenant-admin/ExportCsvButton.tsx');
   assert.doesNotMatch(exportButton, /bg-foreground/, 'export is not a filled primary');
 
-  // The ENTRY POINT must not compete with "Add a product". "Preview
-  // import" is the first action and is secondary; the filled primary
-  // appears only on the confirm step, which exists solely after a valid
-  // preview and is that workflow's one primary action.
+  // The ENTRY POINT must not compete with "Thêm sản phẩm". "Kiểm tra file"
+  // is the first action and is secondary; the filled primary appears only
+  // on the confirm step, which exists solely after a valid preview and is
+  // that workflow's one primary action.
   const previewButton = importForm.slice(
-    importForm.indexOf('Preview import') - 900,
-    importForm.indexOf('Preview import'),
+    importForm.indexOf("'Đang kiểm tra…' : 'Kiểm tra file'") - 900,
+    importForm.indexOf("'Đang kiểm tra…' : 'Kiểm tra file'"),
   );
-  assert.doesNotMatch(previewButton, /bg-foreground/, 'Preview import is secondary');
+  assert.doesNotMatch(previewButton, /bg-foreground/, 'Kiểm tra file is secondary');
   assert.match(previewButton, /border border-border/);
 
   const confirmButton = importForm.slice(
-    importForm.indexOf('Importing…') - 700,
-    importForm.indexOf('Importing…'),
+    importForm.indexOf("'Đang nhập…' : confirmLabel(preview)") - 700,
+    importForm.indexOf("'Đang nhập…' : confirmLabel(preview)"),
   );
   assert.match(confirmButton, /bg-foreground/, 'confirm is the primary of its own step');
-  // Exactly one filled primary in the whole component.
-  assert.equal((importForm.match(/bg-foreground/g) ?? []).length, 1);
-  // Both are scoped by name. The confirm label also states the count, so a
-  // merchant sees how many rows they are about to create.
-  assert.match(importForm, /Preview import/);
-  // The confirm label states the scope and the count rather than "Import".
+  // Exactly one filled-primary BUTTON. StepIndicator's own completed-step
+  // circles also use bg-foreground now (added by this pass), but as a
+  // progress indicator, not a second competing action — so the count
+  // moves from "once in the whole file" to "once as a <button>". A
+  // bounded [\s\S]{0,400} (not [^>]*, which an arrow function's `=>`
+  // would immediately break) spans the attrs without assuming the tag
+  // closes before its className does.
+  assert.equal((importForm.match(/<button[\s\S]{0,400}?bg-foreground/g) ?? []).length, 1);
+  assert.match(importForm, /Kiểm tra file/);
+  // The confirm label states the scope and the count rather than a bare
+  // "Nhập".
   assert.match(importForm, /function confirmLabel/);
-  assert.match(importForm, /Apply \$\{update\} update/);
-  assert.match(importForm, /Import \$\{create\} product/);
+  assert.match(importForm, /Áp dụng \$\{update\} cập nhật/);
+  assert.match(importForm, /Nhập \$\{create\} sản phẩm/);
   assert.match(exportButton, /Xuất \$\{label\}/);
-  // And both live behind the CSV disclosure rather than beside Add product.
+  // And both live behind the CSV disclosure rather than beside Thêm sản phẩm.
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
   assert.ok(
-    catalog.indexOf('CSV import and export') < catalog.indexOf('<ImportProductsForm'),
+    catalog.indexOf('Nhập, xuất CSV') < catalog.indexOf('<ImportProductsForm'),
     'import sits inside the CSV disclosure',
   );
 });
 
 test('no catalog action is labelled with a bare generic verb', () => {
+  // Board 14: translated — the generic-verb list moves to its Vietnamese
+  // equivalents so the guarantee (no bare, un-scoped verb) still holds
+  // post-translation rather than passing vacuously just because the
+  // English words no longer appear anywhere in a Vietnamese page.
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  for (const generic of ['Save', 'Update', 'Submit', 'Remove', 'Delete']) {
+  for (const generic of ['Lưu', 'Cập nhật', 'Gửi', 'Bỏ', 'Xóa']) {
     assert.doesNotMatch(
       src,
       new RegExp(`submitLabel="${generic}"`),
@@ -819,18 +843,19 @@ test('no catalog action is labelled with a bare generic verb', () => {
 });
 
 test('each catalog Server Action has its own scoped label', () => {
+  // Board 14: translated — same scoped labels, in Vietnamese.
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
   for (const label of [
-    'Save product',
-    'Save variant',
-    'Adjust',
-    'Generate variants',
-    'Assign option',
-    'Add option',
-    'Add value',
-    'Remove option',
-    'Delete value',
-    'Remove discount',
+    'Lưu sản phẩm',
+    'Lưu biến thể',
+    'Điều chỉnh',
+    'Tạo biến thể',
+    'Gán tùy chọn',
+    'Thêm tùy chọn',
+    'Thêm giá trị',
+    'Bỏ tùy chọn',
+    'Xóa giá trị',
+    'Bỏ giảm giá',
   ]) {
     assert.match(src, new RegExp(`submitLabel=(\\{)?["']${label}["']`), `${label} is used`);
   }
@@ -861,30 +886,36 @@ test("the product form's single Save matches its single transaction", () => {
 });
 
 test('independent resources keep their own actions rather than being merged', () => {
+  // Board 14: translated — "Lưu sản phẩm" is this page's Save product.
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
   // A variant is a separate resource with a separate action, so it keeps a
-  // separate scoped save instead of being folded into Save product.
+  // separate scoped save instead of being folded into Lưu sản phẩm.
   assert.match(catalog, /action=\{updateProductVariantAction\}/);
-  assert.match(catalog, /submitLabel="Save variant"/);
+  assert.match(catalog, /submitLabel="Lưu biến thể"/);
   // Inventory stays an operational adjustment, never a "Save".
   assert.match(catalog, /action=\{adjustInventoryOnHandAction\}/);
-  assert.match(catalog, /submitLabel="Adjust"/);
-  assert.match(catalog, /Adjust by/, 'the field states what the number does');
+  assert.match(catalog, /submitLabel="Điều chỉnh"/);
+  assert.match(catalog, /Điều chỉnh theo/, 'the field states what the number does');
 });
 
 test('media commits on upload, so it has no Save of its own', () => {
+  // Board 14: translated — same guarantees, Vietnamese copy.
   const gallery = readCode('src/app/tenant-admin/ProductMediaGallery.tsx');
   assert.doesNotMatch(gallery, /submitLabel="Save"/);
-  assert.match(gallery, /Upload media/);
-  assert.match(gallery, /aria-label="Remove media"/);
+  assert.doesNotMatch(gallery, /submitLabel="Lưu"/);
+  assert.match(gallery, /Thêm ảnh\/video/);
+  assert.match(gallery, /aria-label="Xóa ảnh\/video này"/);
   // The WebP wording added by the media pipeline work is still shown here.
-  assert.match(gallery, /stored as WebP/);
+  assert.match(gallery, /lưu trữ dưới dạng WebP/);
 });
 
 test('a collapsed product summarises its own state', () => {
+  // Board 14: translated. Vietnamese has no plural form, so the old
+  // singular/singular-plural ternary for the media count is gone — the
+  // count is still in the summary, just without a ternary to match on.
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  assert.match(src, /image\{product\.media\.length === 1/, 'media count is in the summary');
-  assert.match(src, /'Discounted' : 'No discount'/, 'discount state is in the summary');
+  assert.match(src, /\{product\.media\.length\} ảnh\/video/, 'media count is in the summary');
+  assert.match(src, /'Có giảm giá' : 'Không giảm giá'/, 'discount state is in the summary');
 });
 
 test('destructive catalog actions stay confirmation-protected', () => {
@@ -911,11 +942,12 @@ test('removing a discount requires confirmation, like every other destructive ca
   assert.match(after, /<\/ConfirmActionForm>/, 'it closes as a ConfirmActionForm');
   assert.doesNotMatch(after, /<\/ActionForm>/, 'it is no longer a plain ActionForm');
 
-  assert.match(after, /submitLabel="Remove discount"/, 'the scoped label is kept');
+  // Board 14: translated — "Bỏ giảm giá" is the Vietnamese scoped label.
+  assert.match(after, /submitLabel="Bỏ giảm giá"/, 'the scoped label is kept');
   assert.match(after, /variant="danger"/, 'it still reads as destructive');
   // The confirmation says what will happen, in plain terms.
-  assert.match(after, /confirmMessage="Remove this discount/);
-  assert.match(after, /full price/, 'the consequence is stated');
+  assert.match(after, /confirmMessage="Bỏ giảm giá/);
+  assert.match(after, /giá gốc/, 'the consequence is stated');
   // The payload is untouched.
   assert.match(after, /name="productId"/);
 });
@@ -942,24 +974,26 @@ test('the danger variant is additive, so default callers are unaffected', () => 
 });
 
 test("each variant Save button gets the row's own accessible name", () => {
+  // Board 14: translated — "Lưu biến thể" is the Vietnamese "Save variant".
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
   // Visible text is unchanged...
-  assert.match(src, /submitLabel="Save variant"/);
+  assert.match(src, /submitLabel="Lưu biến thể"/);
   // ...while the accessible name carries the row context.
-  assert.match(src, /submitAriaLabel=\{`Save variant \$\{variantContextLabel\(/);
+  assert.match(src, /submitAriaLabel=\{`Lưu biến thể \$\{variantContextLabel\(/);
   // Built from the human-readable combination, never an id.
   assert.match(src, /return formatCombination\(variant, optionNameById, valueLabelById\);/);
-  assert.doesNotMatch(src, /submitAriaLabel=\{`Save variant \$\{variant\.id/);
+  assert.doesNotMatch(src, /submitAriaLabel=\{`Lưu biến thể \$\{variant\.id/);
 });
 
 test('the variant context label falls back safely on every edge case', () => {
+  // Board 14: translated — 'không có tùy chọn' is "without options".
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
   const fn = src.slice(src.indexOf('function variantContextLabel'));
   const body = fn.slice(0, fn.indexOf('\n}') + 2);
   // No options -> SKU (already user-facing) -> a generic phrase.
   assert.match(body, /variant\.optionValues\.length > 0/);
   assert.match(body, /variant\.sku/);
-  assert.match(body, /'without options'/);
+  assert.match(body, /'không có tùy chọn'/);
   // formatCombination already handles a missing option or value label.
   const formatter = src.slice(src.indexOf('function formatCombination'));
   assert.match(formatter.slice(0, 700), /\?\?\s*'\?'/, 'unknown labels degrade, never throw');
@@ -983,9 +1017,12 @@ test('the danger variant is additive, so default callers are unaffected', () => 
 });
 
 test('import reports pending, success and failure accessibly', () => {
+  // Board 30: translated, plus the 4-step indicator — the accessibility
+  // guarantees below are unchanged, just checked against the Vietnamese
+  // copy that now carries them.
   const src = readCode('src/app/tenant-admin/ImportProductsForm.tsx');
-  assert.match(src, /Checking…/, 'the preview pass shows a pending state');
-  assert.match(src, /Importing…/, 'so does the import pass');
+  assert.match(src, /Đang kiểm tra/, 'the preview pass shows a pending state');
+  assert.match(src, /Đang nhập…/, 'so does the import pass');
   // Every actionable button is disabled while either pass is in flight.
   assert.match(src, /const busy =/);
   assert.equal(
@@ -998,9 +1035,9 @@ test('import reports pending, success and failure accessibly', () => {
   // The import is now one transaction, so there is no partial failure to
   // report — and the UI must say that rather than implying rows can land
   // independently.
-  assert.match(src, /one transaction: if any row fails, nothing is saved/);
+  assert.match(src, /cả file nằm trong một giao dịch/);
   assert.doesNotMatch(src, /summary\.failures/, 'there is no per-row failure list any more');
-  assert.match(src, /blocking|block this import/i, 'blocking rows are announced');
+  assert.match(src, /chặn nhập|đang bị chặn/, 'blocking rows are announced');
 });
 
 test('catalog save feedback uses the shared accessible status conventions', () => {
@@ -1205,12 +1242,13 @@ test('at most one option-less variant can exist per product', () => {
   assert.match(schema, /@@unique\(\[tenantId, productId, combinationKey\]\)/);
 
   // And the fallback chain the label relies on is still in place.
+  // (Board 14: translated — 'không có tùy chọn' is "without options".)
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
   const fn = catalog.slice(catalog.indexOf('function variantContextLabel'));
   const body = fn.slice(0, fn.indexOf('\n}') + 2);
   assert.match(body, /variant\.optionValues\.length > 0/);
   assert.match(body, /variant\.sku/);
-  assert.match(body, /'without options'/);
+  assert.match(body, /'không có tùy chọn'/);
   // Never a database id.
   assert.doesNotMatch(body, /variant\.id/);
 });

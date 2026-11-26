@@ -94,6 +94,20 @@ export const adminHelpTextClassName = 'text-sm text-muted-foreground';
 export const adminEyebrowClassName =
   'text-xs font-medium tracking-wide text-muted-foreground uppercase';
 
+/**
+ * A quick-filter pill (Catalog's "Tất cả / Đang bán / Bản nháp / Thiếu
+ * ảnh"), navigated via a plain GET link rather than client state — same
+ * reasoning as the search/status form it sits beside: shareable URL, no
+ * state lost on refresh, no client JS. Two states only, same as a button:
+ * active uses the primary treatment so "which filter is on" never relies
+ * on colour alone (the chip's own text already says which one it is).
+ */
+export const adminChipClassName =
+  'inline-flex min-h-8 items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+
+export const adminChipActiveClassName =
+  'inline-flex min-h-8 items-center gap-1 rounded-full border border-foreground bg-foreground px-3 py-1 text-xs font-medium text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+
 // ---------------------------------------------------------------------------
 // Surface hierarchy.
 //

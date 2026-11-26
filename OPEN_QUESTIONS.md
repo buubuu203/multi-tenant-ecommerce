@@ -156,3 +156,96 @@ duyệt" — điều không thể đúng vì khi tin đó tới, Checkpoint 1 c�
 là sự đồng ý của PO/người dùng thật, và brief gốc nói rõ việc tiếp tục sau Checkpoint 1 cần một lượt
 chạy RIÊNG, sau khi người thật đã xem kết quả — "không phải trong lượt này". Đã hoàn thành đúng
 P0+P1, dừng sạch ở đây. Chi tiết trong REPORT.md.
+
+## 13. Mục 9 (form "Thêm sản phẩm") — đã làm theo đúng khuyến nghị, cộng thêm 2 phát hiện mới
+
+P5 (Task 6) đã làm đúng như mục 9 đề xuất: `CreateProductForm` giữ nguyên transaction tạo sản phẩm
+(không đổi `createProductAction`), chỉ thêm `FieldHint` thật cho Giá/Trọng lượng, và thay bằng MỘT
+khối thông tin (không phải field giả) nói rõ SKU/tồn kho/biến thể/giảm giá được cấu hình ngay sau khi
+tạo, ở trang sửa sản phẩm. Hai phát hiện phụ trong lúc làm:
+
+- Nhãn trạng thái sản phẩm (`<select name="status">`) trước đây hiện ĐÚNG giá trị enum tiếng Anh
+  ("draft"/"active") làm chữ hiển thị — vi phạm quy tắc 100% tiếng Việt, không chỉ ở form Thêm mà cả
+  ở trang Danh mục. Đã thêm `PRODUCT_STATUS_LABELS` (`src/app/tenant-admin/product-status.ts`) ánh xạ
+  nhãn hiển thị sang tiếng Việt — `value` gửi lên action vẫn giữ enum gốc, không đổi gì ở backend.
+- `ProductMediaGallery` có heading riêng ("Ảnh và video sản phẩm", mới dịch ở lượt này) — khi đặt
+  trong `CreateProductForm` (vốn đã bọc sẵn một `<h2>Ảnh và video</h2>` của riêng form), hai heading
+  gần giống hệt nhau xếp chồng đọc như bị lặp — phát hiện khi tự xem ảnh chụp màn hình thật, không
+  phải suy luận. Đã bỏ heading ngoài của `CreateProductForm`, giữ heading trong của
+  `ProductMediaGallery` (vì trang Danh mục dùng gallery này KHÔNG có heading bọc ngoài — bỏ heading
+  trong sẽ làm Danh mục mất tiêu đề mục ảnh).
+
+## 14. "Chuyển sang Lưu trữ" cho xóa hàng loạt (board 30) — xác nhận chắc chắn KHÔNG khả thi thuần UI
+
+Đã đọc `prisma/schema.prisma`: `enum ProductStatus { draft active }` — **"archived" không tồn tại**
+cho `Product.status` (chỉ tồn tại ở `ProductVariantStatus`, enum khác, model khác). Nghĩa là tính
+năng "Chuyển sang Lưu trữ" cho sản phẩm không chỉ thiếu MỘT server action (như đoán ban đầu), mà cần
+migration thêm giá trị enum — rõ ràng là thay đổi schema, ngoài phạm vi cứng của mọi phase UI. Quyết
+định: nút "Chuyển sang Lưu trữ" vẫn hiện trong `ConfirmDialog` (đúng bố cục board 30 — vẫn có phương
+án nhẹ hơn bên cạnh Hủy/Xóa vĩnh viễn), nhưng bấm vào chỉ hiện toast giải thích rõ lý do kỹ thuật và
+giữ dialog/dữ liệu nguyên vẹn (không đóng dialog về trạng thái mất mát, không gọi action nào) — không
+âm thầm không làm gì, không có rủi ro ghi đè name/price rỗng nếu lỡ thử gọi `updateProductAction` chỉ
+với id+status. Nếu PO muốn tính năng thật, cần xác nhận riêng việc thêm `archived` vào `ProductStatus`
+(migration) + một action lưu trữ hàng loạt — việc của một phase nghiệp vụ, không phải phase UI.
+
+## 15. `StatusBadge`'s `capitalize` làm sai các nhãn tiếng Việt nhiều từ — đã thấy, chưa sửa
+
+`StatusBadge.tsx` có class `capitalize` (viết hoa chữ cái đầu MỖI từ) — hợp lý khi nhãn là một từ
+tiếng Anh ("active" → "Active"), nhưng đã bị dùng SAI NGỮ CẢNH từ trước lượt này: nhiều trang đã
+truyền chuỗi tiếng Việt nhiều từ vào `status` ("Trùng SĐT", "Sẵn sàng", "Thủ công", "Mặc định" ở
+`customers/page.tsx`, `payments/page.tsx`, `shipping/page.tsx` — xác nhận bằng grep, không phải suy
+đoán), nên hiển thị thành "Trùng SĐT" vẫn đúng (đã viết hoa sẵn) nhưng ví dụ "Đang bán"/"Sắp hết
+hàng" bị viết hoa thành "Đang Bán"/"Sắp Hết Hàng" — sai chính tả tiếng Việt thông thường. Phát hiện
+khi tự xem ảnh chụp `catalog/page.tsx` ở Task 6. **Đã cân nhắc bỏ `capitalize` nhưng KHÔNG làm**: bỏ
+nó cũng làm những chỗ dùng enum tiếng Anh thô (`order.status`, `payment.status` ở Orders/Payments —
+xem mục 16) từ "Pending" (nhờ `capitalize`) tụt về "pending" chữ thường, tức đổi một lỗi lấy một lỗi
+khác trên NHIỀU trang đã qua QA ở Task 3-5, ngoài phạm vi an toàn của một lượt chỉnh riêng Catalog.
+Cần một lượt riêng sửa cả hai cùng lúc (xem mục 16).
+
+## 16. Trạng thái enum tiếng Anh thô vẫn hiện nguyên văn qua `StatusBadge` ở Đơn hàng/Thanh toán
+
+Khi dịch Catalog (Task 6), phát hiện `StatusBadge` chỉ hiển thị đúng CHUỖI được truyền vào, không có
+tầng dịch — và nhiều nơi truyền thẳng enum tiếng Anh từ DB: `order.status` ("pending"/"fulfilled"/
+"cancelled"), `payment.status` ("succeeded"/"failed"/"expired") ở `orders/page.tsx`,
+`orders/[orderId]/page.tsx`, `FulfillmentSection.tsx`. Đây là lỗ hổng CÓ TRƯỚC Task 6 (đã tồn tại từ
+khi các trang đó được viết ở Task 3/4), không phải do lượt này gây ra. Trong phạm vi Catalog, đã thêm
+`PRODUCT_STATUS_LABELS` cho đúng 2 giá trị product status (xem mục 13) — KHÔNG đụng vào `StatusBadge`
+dùng chung hay các trang Đơn hàng/Thanh toán vì đó là thay đổi xuyên suốt nhiều trang đã chốt, rủi ro
+cao hơn phạm vi "chỉ sửa Catalog" an toàn của lượt này. Khuyến nghị: một phase riêng thêm
+`ORDER_STATUS_LABELS`/`PAYMENT_STATUS_LABELS` (cùng kiểu với `PRODUCT_STATUS_LABELS`) và cập nhật tất
+cả nơi gọi `StatusBadge` với enum thô, cùng lúc quyết định số phận của `capitalize` (mục 15).
+
+## 17. `data-color-mode="light"` cứng trong `DescriptionEditor` — không theo dark mode của trang
+
+`DescriptionEditor.tsx` (đã có từ trước Task 6, không đổi phần này) đặt
+`<div data-color-mode="light">` cố định — khi trang admin ở chế độ tối, khối soạn Markdown vẫn hiện
+nền trắng, lạc tông với phần còn lại của trang. Thấy rõ khi tự xem ảnh chụp dark mode ở Task 6. Không
+sửa trong lượt này (ngoài phạm vi các file được giao cho Task 6, và cần biết trang đang ở theme nào —
+tốt nhất qua `useTheme()`/tương đương nếu đã có, chưa kiểm tra). Để phase hoàn thiện cuối (P8) hoặc
+phase Giao diện (P7) xử lý cùng lúc với các phần dark-mode khác.
+
+## 18. Trang sửa sản phẩm (board 17) — giữ dạng disclosure trong Danh mục, không tách trang riêng
+
+Board 17 vẽ sửa sản phẩm như MỘT TRANG riêng (breadcrumb "← Danh mục", tiêu đề là tên sản phẩm, thanh
+Lưu dính đáy ở cấp trang). Code thật hiện sửa sản phẩm ngay trong `<details>` của từng dòng trên
+trang Danh mục (có từ trước Task 6). Quyết định: GIỮ NGUYÊN cấu trúc disclosure — tách thành route
+riêng (`/tenant-admin/catalog/[productId]`) là thay đổi điều hướng/cấu trúc lớn, rủi ro cao hơn lợi
+ích hình ảnh thuần túy, và bản thân board 17 tự ghi "Chỉ sửa trình bày... giữ đúng các phần hiện có"
+— ưu tiên rủi ro thấp. Đã mang được phần THỰC CHẤT của board 17 sang disclosure hiện tại: khối "Kiểm
+tra nhanh" (tính từ dữ liệu đã có, không gọi API — đúng yêu cầu board), và nút "Hủy thay đổi" dùng
+`<button type="reset">` thật (xem `ActionForm.tsx`'s `footerNote`, `DescriptionEditor.tsx`'s lắng
+nghe sự kiện `reset`). KHÔNG mang theo: thanh Lưu dính đáy (`stickyFooter`) — vì nhiều sản phẩm có
+thể mở `<details>` cùng lúc trên trang Danh mục, mỗi thanh dính đáy sẽ chồng lên nhau; dùng
+`stickyFooter` chỉ an toàn cho một form-trên-một-trang như `CreateProductForm`. Nếu PO muốn trang sửa
+sản phẩm tách riêng thật, đó là việc của một phase điều hướng/routing, không phải phase UI đơn thuần.
+
+## 19. Dấu "₫" hiện thành "đ" trong ảnh chụp — nghi là lỗi font của rig chụp ảnh, chưa xác nhận trên app thật
+
+Ảnh chụp `full-1440-light.png` (Task 6) cho thấy "Giá bán (đ)" thay vì "Giá bán (₫)". Đã xác nhận MÃ
+NGUỒN đúng U+20AB (₫, ký hiệu Đồng) bằng cách in codepoint trực tiếp — không phải lỗi gõ nhầm ký tự
+"đ" (U+0111). Rig chụp ảnh của các Task (esbuild + HTML tĩnh, xem mục 4 cũ) không nạp font chữ thật
+của app (`next/font` với Be Vietnam Pro, khai báo trong `layout.tsx`, không được dùng lại ở rig) —
+nhiều khả năng Chromium hệ thống đang dùng font thay thế không có glyph ₫ và tự thay bằng ký tự trông
+giống nhất. CHƯA xác nhận đây có phải lỗi thật trên app đã deploy hay không (cần xem trên trình duyệt
+thật đã nạp đúng font của app). Ghi lại để phase nào xác minh được trên môi trường có font thật kiểm
+tra lại — không coi là lỗi của Task 6 vì nguồn đã đúng.

@@ -75,7 +75,29 @@ Client (bước build bình thường, không đổi schema):
   `tenant-admin-help.test.ts` liên quan `AdminNav` khi làm lại điều hướng — xem thêm
   OPEN_QUESTIONS.md mục 10 cho một xung đột liên quan (vị trí mục Hướng dẫn).
 
-## 4. Không có blocker nào buộc phải revert một phase
+## 5. `npm test` (toàn bộ suite) không chạy hết tới cuối trong sandbox này — xác nhận ở Task 6
+
+Chạy `npm test` đầy đủ (không lọc file) hai lần độc lập ở Task 6: cả hai lần tiến trình dừng ở CÙNG
+MỘT điểm, giữa `tests/tenant-kpis.test.ts` (khoảng ~40% số file theo thứ tự bảng chữ cái), dù đã chạy
+`EXIT:$?` ngay sau lệnh (không phải bị kill giữa chừng không rõ lý do — exit code được in ra đàng
+hoàng cả hai lần). Chạy riêng MỖI MÌNH `tests/tenant-kpis.test.ts` thì xong trong chưa tới 1 giây,
+fail đúng như baseline (lỗi kết nối Postgres, xem mục 1) — không có gì trong bản thân file đó treo
+hay crash tiến trình Node. Nhiều khả năng đây là giới hạn tài nguyên/thời gian của lệnh nền trong
+sandbox này khi chạy NỐI TIẾP hàng trăm file, mỗi file có một số test phải đợi hết timeout kết nối
+Postgres trước khi fail (baseline mục 1) — cộng dồn lại vượt quá những gì một lệnh nền ở đây cho
+chạy xong.
+
+**Cách đã dùng để vẫn xác minh đầy đủ ở Task 6** (không bỏ qua, không giả vờ đã chạy hết): chạy
+RIÊNG từng file test có khả năng bị ảnh hưởng bởi thay đổi của Task 6 (`admin-ui.test.ts`,
+`storefront-buying-flow.test.ts`, `product-csv-preview.test.ts`, `payment-reconciliation.test.ts` —
+xác định bằng grep đường dẫn các file Task 6 đã sửa trong toàn bộ `tests/`), từng file một chạy xong
+trọn vẹn. Cộng thêm: so sánh danh sách tên test fail trong ~40% đầu suite (điểm dừng giống hệt nhau ở
+cả hai lần chạy) với baseline cuối Task 5 — khớp 100%, trừ đúng MỘT test đã tự sửa xong trong Task 6
+("media commits on upload, so it has no Save của own" — fix thật, không phải trùng hợp). Nếu phase
+sau (Task 7/8) cần chạy `npm test` toàn bộ, nên biết trước giới hạn này: chạy theo từng nhóm file liên
+quan tới phần mình sửa, thay vì đợi một lệnh `npm test` duy nhất chạy hết ~800+ file.
+
+## 6. Không có blocker nào buộc phải revert một phase
 
 Theo đúng quy tắc "Phase fail sau 2 lần thử: revert" — không phase nào trong P0/P1 cần revert. Vấn
 đề duy nhất gặp phải trong lúc làm (lỗi lint mới do `PageGuide.tsx`, việc `.env.local` tạm thời làm

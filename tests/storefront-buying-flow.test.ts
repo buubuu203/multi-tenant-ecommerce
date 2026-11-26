@@ -151,7 +151,13 @@ test('the catalog flags a product with no media', () => {
   assert.match(catalog, /Thiếu ảnh/, 'and label it');
   // A warning, not an error: CSV import allows zero media by design, so
   // such a product is incomplete rather than invalid.
-  const index = catalog.indexOf('Thiếu ảnh');
+  //
+  // Board 30 added a quick-filter chip reading "Thiếu ảnh" too (so a
+  // merchant can filter the whole list down to these, not only see the
+  // flag per row), which now textually precedes the per-row badge this
+  // test actually cares about — lastIndexOf finds that later, per-row
+  // occurrence instead.
+  const index = catalog.lastIndexOf('Thiếu ảnh');
   const block = catalog.slice(Math.max(0, index - 200), index + 80);
   assert.match(block, /tone="warning"/);
 });
