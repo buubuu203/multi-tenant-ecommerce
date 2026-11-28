@@ -42,23 +42,23 @@ export const metadata: Metadata = { title: 'Phân tích' };
  */
 
 const ORDER_STATUS_LABEL: Record<string, string> = {
-  pending: 'Pending',
-  fulfilled: 'Fulfilled',
-  cancelled: 'Cancelled',
+  pending: 'Chờ xử lý',
+  fulfilled: 'Đã hoàn tất',
+  cancelled: 'Đã hủy',
 };
 
 const PAYMENT_STATUS_LABEL: Record<string, string> = {
-  pending: 'Pending',
-  succeeded: 'Succeeded',
-  failed: 'Failed',
-  expired: 'Expired',
-  cancelled: 'Cancelled',
+  pending: 'Chờ xử lý',
+  succeeded: 'Thành công',
+  failed: 'Thất bại',
+  expired: 'Hết hạn',
+  cancelled: 'Đã hủy',
 };
 
 const REJECTION_REASON_LABEL: Record<string, string> = {
-  amount_mismatch: 'Amount mismatch',
-  unknown_payment: 'Unknown payment',
-  invalid_payload: 'Invalid payload',
+  amount_mismatch: 'Sai lệch số tiền',
+  unknown_payment: 'Thanh toán không xác định',
+  invalid_payload: 'Payload không hợp lệ',
 };
 
 /** One figure with its own definition attached, never a bare number. */
@@ -109,10 +109,10 @@ function Breakdown({
       <thead>
         <tr className="border-b border-border text-left">
           <th scope="col" className="py-1.5 font-medium">
-            Status
+            Trạng thái
           </th>
           <th scope="col" className="py-1.5 text-right font-medium">
-            Count
+            Số lượng
           </th>
         </tr>
       </thead>
@@ -129,7 +129,7 @@ function Breakdown({
       <tfoot>
         <tr className="border-t border-border">
           <th scope="row" className="py-1.5 font-medium">
-            Total
+            Tổng
           </th>
           <td className="py-1.5 text-right font-medium tabular-nums">{total}</td>
         </tr>
@@ -184,18 +184,9 @@ export default async function AnalyticsPage({
 
   return (
     <div className={adminPageClassName}>
-      {/* Title/description deliberately left in English for now — see
-          OPEN_QUESTIONS.md: this page carries unusually dense test
-          coverage specifically about honest wording (forbidding
-          revenue/profit/margin/conversion-style claims and requiring
-          exact denial phrasing), and was never in any Task 3-7's
-          explicit scope. Translating the surrounding prose is safe
-          either way; translating the METRIC NAMES and DENIALS needs a
-          dedicated pass that re-verifies every one of those regexes
-          against the new Vietnamese wording, not a tail-end sweep. */}
       <AdminPageHeader
-        title="Analytics"
-        description="Exact counts over the orders, payments, customers and stock this store has already recorded. Every figure is defined on this page."
+        title="Phân tích"
+        description="Số liệu đếm chính xác từ đơn hàng, thanh toán, khách hàng và tồn kho mà cửa hàng này đã ghi nhận. Mỗi con số đều được định nghĩa ngay trên trang."
         helpSectionId="phan-tich"
         meta={
           <span className={adminEyebrowClassName}>
@@ -206,17 +197,17 @@ export default async function AnalyticsPage({
 
       <section aria-labelledby="range" className={adminPanelClassName}>
         <h3 id="range" className={adminPanelTitleClassName}>
-          Date range
+          Khoảng thời gian
         </h3>
         {/* A plain GET form: no JavaScript needed, the range lives in the
             URL, and the page is shareable and reloadable. */}
         <form
           method="get"
-          aria-label="Filter analytics by date range"
+          aria-label="Lọc phân tích theo khoảng thời gian"
           className="flex flex-wrap items-end gap-3"
         >
           <label className={adminLabelClassName}>
-            <span className="font-medium">From</span>
+            <span className="font-medium">Từ ngày</span>
             <input
               type="date"
               name="from"
@@ -225,7 +216,7 @@ export default async function AnalyticsPage({
             />
           </label>
           <label className={adminLabelClassName}>
-            <span className="font-medium">To</span>
+            <span className="font-medium">Đến ngày</span>
             <input
               type="date"
               name="to"
@@ -234,16 +225,15 @@ export default async function AnalyticsPage({
             />
           </label>
           <button type="submit" className={adminButtonPrimaryClassName}>
-            Apply
+            Áp dụng
           </button>
           <Link href="/tenant-admin/analytics" className={adminButtonQuietClassName}>
-            Reset
+            Đặt lại
           </Link>
         </form>
         <p className="text-xs text-muted-foreground">
-          Both dates are included. Day boundaries use {ANALYTICS_TIMEZONE_LABEL}, which is fixed for
-          every store rather than configured per store. A range may cover at most {MAX_RANGE_DAYS}{' '}
-          days.
+          Tính cả hai ngày đầu và cuối. Ranh giới ngày theo {ANALYTICS_TIMEZONE_LABEL}, cố định cho
+          mọi cửa hàng, không cấu hình riêng từng cửa hàng. Một khoảng tối đa {MAX_RANGE_DAYS} ngày.
         </p>
         {range.adjustment && (
           // Never silently show a different window from the one asked
@@ -256,109 +246,110 @@ export default async function AnalyticsPage({
 
       <Panel
         id="orders"
-        title="Orders in range"
-        note="Orders by the date they were placed. Status is this application's own order lifecycle."
+        title="Đơn hàng trong kỳ"
+        note="Đơn theo ngày đặt. Trạng thái là vòng đời đơn hàng của chính ứng dụng này."
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Metric
-            label="Orders placed"
+            label="Đơn đã đặt"
             value={String(metrics.ordersTotal)}
-            definition="Every order created in the range, cancelled ones included."
+            definition="Mọi đơn được tạo trong kỳ, gồm cả đơn đã hủy."
           />
           <Metric
-            label="Order value"
+            label="Giá trị đơn hàng"
             value={formatVnd(metrics.orderValue)}
-            definition="Items plus shipping, excluding cancelled orders. Not revenue — see below."
+            definition="Tiền hàng cộng phí vận chuyển, không tính đơn đã hủy. Không phải doanh thu — xem bên dưới."
           />
           <Metric
-            label="Average order value"
+            label="Giá trị đơn trung bình"
             value={formatVnd(averageOrderValue)}
-            definition={`Order value divided by the ${metrics.orderValueOrderCount} order(s) it covers.`}
+            definition={`Giá trị đơn hàng chia cho ${metrics.orderValueOrderCount} đơn được tính.`}
           />
         </div>
 
         <Breakdown
-          caption="Orders by status"
+          caption="Đơn theo trạng thái"
           rows={metrics.ordersByStatus}
           labels={ORDER_STATUS_LABEL}
           total={metrics.ordersTotal}
-          emptyNote="No orders were placed in this range."
+          emptyNote="Không có đơn nào được đặt trong kỳ này."
         />
 
         <div className={adminSubtleClassName}>
-          <h4 className={adminPanelTitleClassName}>What order value is</h4>
+          <h4 className={adminPanelTitleClassName}>Giá trị đơn hàng là gì</h4>
           <ul className="flex list-disc flex-col gap-1 pl-5 text-xs text-muted-foreground">
-            <li>Shipping is included, using the amount stored on each order.</li>
-            <li>Cancelled orders are excluded. Pending and fulfilled are both included.</li>
-            <li>Unpaid orders are included — nothing here depends on payment state.</li>
-            <li>Discounts are already reflected: each line stores the price actually charged.</li>
+            <li>Đã gồm phí vận chuyển, theo số tiền lưu trên từng đơn.</li>
+            <li>Không tính đơn đã hủy. Đơn chờ xử lý và đã hoàn tất đều được tính.</li>
+            <li>Đơn chưa thanh toán vẫn được tính — không số liệu nào ở đây phụ thuộc trạng thái thanh toán.</li>
+            <li>Giảm giá đã được phản ánh: mỗi dòng lưu giá thực sự đã tính.</li>
             <li>
-              It is recalculated from stored line snapshots on every view, so it never drifts from
-              the orders it describes.
+              Được tính lại từ ảnh chụp từng dòng hàng mỗi lần xem, nên không bao giờ lệch so với
+              các đơn mà nó mô tả.
             </li>
             <li className="font-medium text-foreground">
-              It is not revenue, net sales, cash received or profit. This application never observes
-              a bank account, so no figure here can mean money arrived.
+              Đây không phải doanh thu, doanh số ròng, tiền đã nhận hay lợi nhuận. Ứng dụng này
+              không bao giờ nhìn thấy tài khoản ngân hàng, nên không con số nào ở đây có nghĩa là
+              tiền đã về.
             </li>
           </ul>
         </div>
 
         <p className={adminHelpTextClassName}>
           <Link href="/tenant-admin/orders" className="underline">
-            Open Orders
+            Mở Đơn hàng
           </Link>{' '}
-          to act on any of these, or{' '}
+          để xử lý các đơn này, hoặc{' '}
           <Link href="/tenant-admin/fulfillment" className="underline">
-            Fulfillment
+            Chuẩn bị giao hàng
           </Link>{' '}
-          for what needs preparing.
+          để xem đơn cần chuẩn bị.
         </p>
       </Panel>
 
       <Panel
         id="payments"
-        title="Payments in range"
-        note="Payment records by the date they were opened. A payment's state is separate from its order's state."
+        title="Thanh toán trong kỳ"
+        note="Bản ghi thanh toán theo ngày được mở. Trạng thái thanh toán tách biệt với trạng thái đơn hàng."
       >
         <Breakdown
-          caption="Payments by status"
+          caption="Thanh toán theo trạng thái"
           rows={metrics.paymentsByStatus}
           labels={PAYMENT_STATUS_LABEL}
           total={metrics.paymentsTotal}
-          emptyNote="No payments were opened in this range."
+          emptyNote="Không có thanh toán nào được mở trong kỳ này."
         />
 
         <div className={adminSubtleClassName}>
-          <h4 className={adminPanelTitleClassName}>What these statuses mean</h4>
+          <h4 className={adminPanelTitleClassName}>Ý nghĩa các trạng thái</h4>
           <ul className="flex list-disc flex-col gap-1 pl-5 text-xs text-muted-foreground">
             <li>
-              <span className="font-medium text-foreground">Succeeded</span> means this application
-              accepted a provider confirmation and the reported amount matched. It does not prove
-              the money reached a bank account — no settlement is ever observed.
+              <span className="font-medium text-foreground">Thành công</span> nghĩa là ứng dụng đã
+              nhận xác nhận từ nhà cung cấp và số tiền báo về khớp. Điều đó không chứng minh tiền đã
+              về tài khoản ngân hàng — việc quyết toán không bao giờ được ghi nhận.
             </li>
             <li>
-              <span className="font-medium text-foreground">Pending on a COD order is normal</span>,
-              not a failure. Cash is settled with the courier, and nothing records whether it was
-              collected, so a COD payment stays pending permanently.
+              <span className="font-medium text-foreground">Chờ xử lý trên đơn COD là bình thường</span>
+              , không phải lỗi. Tiền mặt được thanh toán với bên giao hàng và không có gì ghi lại
+              việc đã thu hay chưa, nên thanh toán COD luôn ở trạng thái chờ xử lý.
             </li>
-            <li>Expired and cancelled describe the payment attempt, not the order.</li>
+            <li>Hết hạn và đã hủy mô tả lần thanh toán, không phải đơn hàng.</li>
           </ul>
         </div>
 
         <Breakdown
-          caption="Rejected webhook evidence by reason"
+          caption="Bằng chứng webhook bị từ chối theo lý do"
           rows={metrics.rejectionsByReason}
           labels={REJECTION_REASON_LABEL}
           total={metrics.rejectionsTotal}
-          emptyNote="No rejected provider webhooks were first seen in this range."
+          emptyNote="Không có webhook nào của nhà cung cấp bị từ chối lần đầu trong kỳ này."
         />
         <p className="text-xs text-muted-foreground">
-          Distinct rejections first seen in the range, counted once each however many times the
-          provider retried. This is evidence that a webhook was refused — it is not reconciliation,
-          and nothing here has been recovered or resolved. Rejections that could not be attributed
-          to a store are platform-level and never appear here.{' '}
+          Các lần từ chối riêng biệt lần đầu xuất hiện trong kỳ, mỗi lần chỉ đếm một lần dù nhà cung
+          cấp gửi lại bao nhiêu lần. Đây là bằng chứng một webhook đã bị từ chối — không phải đối
+          soát, và chưa có gì được khôi phục hay giải quyết. Các lần từ chối không gắn được với cửa
+          hàng nào thuộc cấp nền tảng và không bao giờ hiện ở đây.{' '}
           <Link href="/tenant-admin/payment-operations" className="underline">
-            Open Payment operations
+            Mở Vận hành thanh toán
           </Link>
           .
         </p>
@@ -366,97 +357,97 @@ export default async function AnalyticsPage({
 
       <Panel
         id="customers"
-        title="Customers"
-        note="Customer identity is one row per email address in this store. Counts only — no scoring, tiers or segments."
+        title="Khách hàng"
+        note="Mỗi khách hàng là một địa chỉ email trong cửa hàng này. Chỉ là số đếm — không chấm điểm, phân hạng hay phân nhóm."
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Metric
-            label="New in range"
+            label="Mới trong kỳ"
             value={String(metrics.customersCreated)}
-            definition="Customers first stored in the range."
+            definition="Khách hàng được lưu lần đầu trong kỳ."
           />
           <Metric
-            label="Total customers"
+            label="Tổng khách hàng"
             value={String(snapshot.customersTotal)}
-            definition="As of now, not limited to the range."
+            definition="Tính đến hiện tại, không giới hạn trong kỳ."
           />
           <Metric
-            label="With an order"
+            label="Đã có đơn"
             value={String(snapshot.customersWithOrders)}
-            definition="At least one stored order, as of now."
+            definition="Có ít nhất một đơn đã lưu, tính đến hiện tại."
           />
           <Metric
-            label="With two or more orders"
+            label="Có từ hai đơn trở lên"
             value={String(snapshot.customersWithRepeatOrders)}
-            definition="A count of stored orders, not a loyalty or value judgement."
+            definition="Chỉ là số đơn đã lưu, không phải đánh giá mức độ gắn bó hay giá trị."
           />
         </div>
         <p className={adminHelpTextClassName}>
           <Link href="/tenant-admin/customers" className="underline">
-            Open Customers
+            Mở Khách hàng
           </Link>
         </p>
       </Panel>
 
       <Panel
         id="catalog"
-        title="Catalog and stock"
-        note="Counted as of now. These are current totals, so the date range above does not apply to them."
+        title="Danh mục và tồn kho"
+        note="Tính đến hiện tại. Đây là tổng hiện có nên khoảng thời gian ở trên không áp dụng."
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Metric
-            label="Active products"
+            label="Sản phẩm đang bán"
             value={String(snapshot.activeProducts)}
-            definition="Products customers can currently see."
+            definition="Sản phẩm khách hàng đang thấy được."
           />
           <Metric
-            label="Draft products"
+            label="Sản phẩm nháp"
             value={String(snapshot.draftProducts)}
-            definition="Not visible on the storefront."
+            definition="Không hiển thị trên cửa hàng."
           />
           <Metric
-            label="Active variants"
+            label="Biến thể đang bán"
             value={String(snapshot.activeVariants)}
-            definition="Sellable units across all active and draft products."
+            definition="Đơn vị có thể bán của mọi sản phẩm đang bán và bản nháp."
           />
           <Metric
-            label="Out of stock"
+            label="Hết hàng"
             value={String(snapshot.variantsOutOfStock)}
-            definition="Variants with nothing available (on hand minus reserved is zero or less)."
+            definition="Biến thể không còn gì để bán (tồn kho trừ đã giữ chỗ bằng hoặc nhỏ hơn 0)."
           />
           <Metric
-            label="Low stock"
+            label="Sắp hết hàng"
             value={String(snapshot.variantsLowStock)}
-            definition={`Variants with between 1 and ${snapshot.lowStockThreshold} available.`}
+            definition={`Biến thể còn từ 1 đến ${snapshot.lowStockThreshold} có thể bán.`}
           />
           <Metric
-            label="Units on hand"
+            label="Tồn kho thực tế"
             value={String(snapshot.onHandUnits)}
-            definition={`Physically counted stock, of which ${snapshot.reservedUnits} is reserved for placed orders.`}
+            definition={`Số lượng đã kiểm đếm thực tế, trong đó ${snapshot.reservedUnits} đã giữ chỗ cho các đơn đã đặt.`}
           />
         </div>
         <p className="text-xs text-muted-foreground">
-          Available means on hand minus reserved. Reserved stock is held by orders that have been
-          placed but not yet fulfilled or cancelled. These are the stock levels this system records;
-          they are not a physical audit, and nothing here forecasts or recommends replenishment.
+          Có thể bán là tồn kho trừ đã giữ chỗ. Hàng giữ chỗ nằm ở các đơn đã đặt nhưng chưa hoàn
+          tất hoặc hủy. Đây là mức tồn kho hệ thống ghi nhận; không phải kiểm kê thực tế, và ở đây
+          không dự báo hay đề xuất nhập thêm hàng.
         </p>
         <p className={adminHelpTextClassName}>
           <Link href="/tenant-admin/catalog" className="underline">
-            Open Catalog
+            Mở Danh mục
           </Link>
         </p>
       </Panel>
 
       <section aria-labelledby="not-measured" className={adminSubtleClassName}>
         <h3 id="not-measured" className={adminPanelTitleClassName}>
-          What this page cannot tell you
+          Trang này không thể cho bạn biết điều gì
         </h3>
         <p className="text-xs text-muted-foreground">
-          These are not missing screens — the application does not record the underlying facts, so
-          no figure could be honest: bank settlement, COD cash collection, delivery or shipment
-          progress, carrier fees, returns, refunds, profit, margin, tax, marketing attribution,
-          conversion rate, and customer consent. Nothing here is an accounting, VAT or banking
-          record.
+          Đây không phải các màn hình còn thiếu — ứng dụng không ghi nhận dữ kiện nền, nên không
+          con số nào có thể trung thực: quyết toán ngân hàng, thu tiền mặt COD, tiến độ giao hàng
+          hoặc vận chuyển, phí của đơn vị vận chuyển, đổi trả, hoàn tiền, lợi nhuận,
+          biên lợi nhuận, thuế, attribution marketing, tỷ lệ chuyển đổi và sự đồng ý của khách
+          hàng. Không có gì ở đây là chứng từ kế toán, VAT hay ngân hàng.
         </p>
       </section>
     </div>

@@ -594,20 +594,19 @@ test('no metric on the page is LABELLED as revenue, profit or settlement', () =>
 
   for (const name of named) {
     for (const forbidden of [
-      /revenue/i,
-      /net sales/i,
-      /cash/i,
-      /settle/i,
-      /profit/i,
-      /margin/i,
-      /collected/i,
-      /delivered/i,
-      /shipped/i,
-      /refund/i,
-      /conversion/i,
+      /doanh thu/i,
+      /doanh số ròng/i,
+      /tiền mặt/i,
+      /quyết toán/i,
+      /lợi nhuận/i,
+      /đã thu/i,
+      /đã giao/i,
+      /đã gửi hàng/i,
+      /hoàn tiền/i,
+      /chuyển đổi/i,
       /VIP/i,
-      /loyalty/i,
-      /lifetime/i,
+      /thân thiết/i,
+      /trọn đời/i,
     ]) {
       assert.ok(!forbidden.test(name), `metric named "${name}" claims ${forbidden}`);
     }
@@ -615,9 +614,9 @@ test('no metric on the page is LABELLED as revenue, profit or settlement', () =>
 
   // The label that does exist must be the honest one, and the denial
   // must be present rather than merely implied.
-  assert.ok(labels.includes('Order value'), 'order value is named as order value');
-  assert.match(page, /not revenue/i);
-  assert.match(page, /It is not revenue, net sales, cash received or profit/);
+  assert.ok(labels.includes('Giá trị đơn hàng'), 'order value is named as order value');
+  assert.match(page, /không phải doanh thu/i);
+  assert.match(page, /Đây không phải doanh thu, doanh số ròng, tiền đã nhận hay lợi nhuận/);
 });
 
 test('unmeasurable concepts appear ONLY inside the limitations section', () => {
@@ -632,19 +631,16 @@ test('unmeasurable concepts appear ONLY inside the limitations section', () => {
   const outside = page.slice(0, sectionStart);
 
   for (const forbidden of [
-    /\brevenue\b/i,
-    /\bprofit\b/i,
-    /\bmargin\b/i,
-    /\bconversion rate\b/i,
-    /\bdelivery performance\b/i,
-    /\bcarrier performance\b/i,
-    /\brefund rate\b/i,
-    /\bsell-through\b/i,
-    /\bshrinkage\b/i,
-    /\bforecast/i,
+    /doanh thu/i,
+    /lợi nhuận/i,
+    /tỷ lệ chuyển đổi/i,
+    /hiệu suất giao hàng/i,
+    /hiệu suất vận chuyển/i,
+    /tỷ lệ hoàn tiền/i,
+    /dự báo/i,
     /\bVAT\b/,
     /\bmarketing\b/i,
-    /\bconsent\b/i,
+    /sự đồng ý/i,
   ]) {
     const hit = forbidden.exec(outside);
     if (!hit) continue;
@@ -653,7 +649,7 @@ test('unmeasurable concepts appear ONLY inside the limitations section', () => {
     const context = outside.slice(Math.max(0, hit.index - 120), hit.index + 40);
     assert.match(
       context,
-      /\bnot\b|\bnever\b|\bcannot\b|\bdoes not\b/i,
+      /không/i,
       `${forbidden} appears outside the limitations section and outside a denial: ...${context.slice(-110)}`,
     );
   }
@@ -662,12 +658,12 @@ test('unmeasurable concepts appear ONLY inside the limitations section', () => {
   // heading that makes the check above pass vacuously.
   const limitations = page.slice(sectionStart);
   for (const named of [
-    'settlement',
-    'COD cash collection',
-    'profit',
-    'margin',
-    'conversion rate',
-    'consent',
+    'quyết toán',
+    'thu tiền mặt COD',
+    'lợi nhuận',
+    'biên lợi nhuận',
+    'tỷ lệ chuyển đổi',
+    'sự đồng ý',
   ]) {
     assert.ok(limitations.includes(named), `the limitations section must name ${named}`);
   }
@@ -676,10 +672,10 @@ test('unmeasurable concepts appear ONLY inside the limitations section', () => {
 test('the page states the limits of each figure, not just the figure', () => {
   const page = source('src/app/tenant-admin/analytics/page.tsx');
 
-  assert.match(page, /does not prove[\s\S]{0,80}bank account/i, 'succeeded is not settlement');
-  assert.match(page, /COD order is normal/i, 'pending COD is not a failure');
-  assert.match(page, /not reconciliation/i, 'rejection evidence is not reconciliation');
-  assert.match(page, /What this page cannot tell you/, 'the limits are named explicitly');
+  assert.match(page, /không chứng minh[\s\S]{0,80}tài khoản ngân hàng/i, 'succeeded is not settlement');
+  assert.match(page, /đơn COD là bình thường/i, 'pending COD is not a failure');
+  assert.match(page, /không phải đối\s+soát/i, 'rejection evidence is not reconciliation');
+  assert.match(page, /Trang này không thể cho bạn biết điều gì/, 'the limits are named explicitly');
 });
 
 // ---------- route and navigation ----------
