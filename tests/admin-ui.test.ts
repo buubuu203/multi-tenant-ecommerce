@@ -286,12 +286,12 @@ test("the catalog distinguishes 'none yet' from 'none matching'", () => {
 
 // ---------- regressions the redesign must not undo ----------
 
-test('the orders export keeps its personal-data warning, translated', () => {
+test('the orders export keeps its personal-data warning (in the confirm step), translated', () => {
   // Board 10 requires every admin label be Vietnamese — the GUARANTEE
   // (customer personal data is named before export) is what must survive
   // the redesign, not the literal English sentence.
   const src = readFileSync(join(root, 'src/app/tenant-admin/orders/page.tsx'), 'utf8');
-  assert.match(src, /Chứa dữ liệu cá nhân của khách/);
+  assert.match(src, /File chứa dữ liệu cá nhân của khách/);
   for (const field of ['tên', 'email', 'điện thoại', 'địa chỉ giao hàng']) {
     assert.ok(src.includes(field), `the warning must still name ${field}`);
   }
