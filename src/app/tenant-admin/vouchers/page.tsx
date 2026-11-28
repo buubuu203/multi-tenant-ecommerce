@@ -33,6 +33,7 @@ export default async function VouchersPage() {
       <AdminPageHeader
         title="Khuyến mãi"
         description="Mã giảm giá và khuyến mãi tự động cho cửa hàng. Không có giảm giá theo từng sản phẩm ở đây — cấu hình đó nằm ở trang sửa sản phẩm (Danh mục)."
+        helpSectionId="khuyen-mai"
         meta={
           <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
             {vouchers.length}

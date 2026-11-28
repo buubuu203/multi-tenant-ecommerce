@@ -53,14 +53,14 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
       {(canTransition || canConfirmTransfer) && (
         <section aria-labelledby="actions" className={adminPanelClassName}>
           <h3 id="actions" className={adminPanelTitleClassName}>
-            Actions
+            Thao tác
           </h3>
           <div className="flex flex-wrap items-center gap-2">
             {canConfirmTransfer && (
               <ActionForm
                 action={markManualPaymentReceivedAction}
-                submitLabel="Mark as paid"
-                successMessage="Payment marked as received."
+                submitLabel="Đánh dấu đã nhận tiền"
+                successMessage="Đã đánh dấu thanh toán nhận được."
                 className="inline-flex"
               >
                 <input type="hidden" name="orderId" value={order.id} />
@@ -72,20 +72,20 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
                   action={updateOrderStatusAction}
                   orderId={order.id}
                   nextStatus="fulfilled"
-                  label="Mark fulfilled"
+                  label="Đánh dấu hoàn tất"
                 />
                 <OrderStatusForm
                   action={updateOrderStatusAction}
                   orderId={order.id}
                   nextStatus="cancelled"
-                  label="Cancel"
+                  label="Hủy đơn"
                 />
               </>
             )}
           </div>
           <p className="text-xs text-muted-foreground">
-            Fulfilling an order consumes its reserved stock. It does not mean the order was shipped
-            or delivered, and it does not confirm that any money was received.
+            Đánh dấu hoàn tất sẽ trừ số lượng tồn kho đã giữ cho đơn này. Việc này không có nghĩa là
+            đơn đã được gửi đi hay đã giao tới khách, và cũng không xác nhận đã nhận được tiền.
           </p>
         </section>
       )}
@@ -97,13 +97,13 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
       <section aria-labelledby="recipient" className={adminPanelClassName}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h3 id="recipient" className={adminPanelTitleClassName}>
-            Recipient
+            Người nhận
           </h3>
           <Link
             href={`/tenant-admin/customers/${order.customer.id}`}
             className={`${adminHelpTextClassName} underline`}
           >
-            View this customer&apos;s history
+            Xem lịch sử khách hàng này
           </Link>
         </div>
 
@@ -132,46 +132,46 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
             answered "how is it going and what did that cost". */}
         <dl className="flex flex-wrap gap-x-6 gap-y-1 border-t border-border pt-3 text-sm">
           <div className="flex gap-2">
-            <dt className="text-muted-foreground">Shipping</dt>
+            <dt className="text-muted-foreground">Vận chuyển</dt>
             <dd className="font-medium">
-              {order.shipping.methodName ?? 'not recorded'} · {formatVnd(order.shipping.amount)}
+              {order.shipping.methodName ?? 'chưa ghi nhận'} · {formatVnd(order.shipping.amount)}
             </dd>
           </div>
         </dl>
 
         {order.shipping.note && (
           <p className="rounded-md bg-surface-muted p-3 text-sm break-words">
-            <span className="text-muted-foreground">Customer note: </span>
+            <span className="text-muted-foreground">Ghi chú của khách: </span>
             {order.shipping.note}
           </p>
         )}
 
         <p className="text-xs text-muted-foreground">
-          A snapshot taken at checkout. It is what the customer typed, never validated against an
-          address service, and it never changes after the order is placed.
+          Chụp lại đúng lúc khách đặt hàng. Đây là những gì khách tự gõ, chưa từng được xác thực
+          qua dịch vụ địa chỉ, và không đổi sau khi đơn đã đặt.
         </p>
       </section>
 
       <section aria-labelledby="items" className={adminPanelClassName}>
         <h3 id="items" className={adminPanelTitleClassName}>
-          Items
+          Sản phẩm
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <caption className="sr-only">Items in this order</caption>
+            <caption className="sr-only">Sản phẩm trong đơn này</caption>
             <thead>
               <tr className="border-b border-border text-left">
                 <th scope="col" className="py-1.5 font-medium">
-                  Product
+                  Sản phẩm
                 </th>
                 <th scope="col" className="py-1.5 text-right font-medium">
-                  Qty
+                  SL
                 </th>
                 <th scope="col" className="py-1.5 text-right font-medium">
-                  Unit price
+                  Đơn giá
                 </th>
                 <th scope="col" className="py-1.5 text-right font-medium">
-                  Line total
+                  Thành tiền
                 </th>
               </tr>
             </thead>
@@ -206,7 +206,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
             <tfoot className="border-t border-border">
               <tr>
                 <th scope="row" colSpan={3} className="py-1.5 text-right font-normal">
-                  Subtotal
+                  Tạm tính
                 </th>
                 <td className="py-1.5 text-right tabular-nums">
                   {formatVnd(order.totals.subtotal)}
@@ -214,7 +214,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
               </tr>
               <tr>
                 <th scope="row" colSpan={3} className="py-1.5 text-right font-normal">
-                  Shipping
+                  Vận chuyển
                 </th>
                 <td className="py-1.5 text-right tabular-nums">
                   {formatVnd(order.totals.shipping)}
@@ -223,7 +223,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
               {order.voucher && (
                 <tr>
                   <th scope="row" colSpan={3} className="py-1.5 text-right font-normal text-green-700">
-                    Voucher ({order.voucher.code})
+                    Khuyến mãi ({order.voucher.code})
                   </th>
                   <td className="py-1.5 text-right tabular-nums text-green-700">
                     −{formatVnd(order.voucher.discount)}
@@ -232,7 +232,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
               )}
               <tr>
                 <th scope="row" colSpan={3} className="py-1.5 text-right font-semibold">
-                  Total
+                  Tổng cộng
                 </th>
                 <td className="py-1.5 text-right font-semibold tabular-nums">
                   {formatVnd(order.totals.total)}
@@ -242,18 +242,18 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
           </table>
         </div>
         <p className="text-xs text-muted-foreground">
-          Prices are snapshots taken when the order was placed, with any discount already applied. A
-          later catalog price change never alters this order.
+          Giá được chụp lại tại thời điểm đặt hàng, đã gồm giảm giá (nếu có). Giá trong catalog đổi
+          sau đó không bao giờ làm thay đổi đơn này.
         </p>
       </section>
 
       <section aria-labelledby="payment" className={adminPanelClassName}>
         <h3 id="payment" className={adminPanelTitleClassName}>
-          Payment
+          Thanh toán
         </h3>
         {order.payment ? (
           <dl className="flex flex-col gap-2 text-sm">
-            <Row label="Method">{order.paymentMethod}</Row>
+            <Row label="Phương thức">{order.paymentMethod}</Row>
             {/* Status and the order total are already in the header and
                 the totals table. Repeating them here filled the card
                 with things the reader had just passed. What is left is
@@ -262,36 +262,39 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
               // Shown ONLY when it disagrees with the order total, which
               // is a real discrepancy worth surfacing rather than a
               // second copy of a number already on the page.
-              <Row label="Amount charged">
+              <Row label="Số tiền đã thu">
                 {formatVnd(order.payment.amount)}{' '}
                 <span className="font-normal text-amber-700 dark:text-amber-500">
-                  — differs from the order total of {formatVnd(order.totals.total)}
+                  — khác với tổng đơn là {formatVnd(order.totals.total)}
                 </span>
               </Row>
             )}
             {order.payment.expiresAt && (
-              <Row label="Expires">{formatOrderDateTime(order.payment.expiresAt)}</Row>
+              <Row label="Hết hạn">{formatOrderDateTime(order.payment.expiresAt)}</Row>
             )}
-            {order.payment.failureReason && <Row label="Reason">{order.payment.failureReason}</Row>}
+            {order.payment.failureReason && (
+              <Row label="Lý do">{order.payment.failureReason}</Row>
+            )}
           </dl>
         ) : (
           <p className={adminHelpTextClassName}>
-            No payment record. This order predates the current payment model.
+            Không có bản ghi thanh toán. Đơn này có từ trước khi hệ thống thanh toán hiện tại ra
+            đời.
           </p>
         )}
         <p className="text-xs text-muted-foreground">
           {order.paymentMethod === 'cod'
-            ? 'A cash-on-delivery payment stays pending permanently: cash is settled with the courier and this system never learns the outcome.'
-            : 'A succeeded payment means this application accepted a provider confirmation and the amount matched. It does not prove the money reached a bank account.'}
+            ? 'Thanh toán COD luôn ở trạng thái chờ vĩnh viễn: tiền mặt được tất toán với đơn vị giao hàng và hệ thống này không bao giờ biết kết quả.'
+            : 'Thanh toán thành công nghĩa là ứng dụng đã nhận được xác nhận từ nhà cung cấp và số tiền khớp. Điều này không chứng minh tiền đã về tới tài khoản ngân hàng.'}
         </p>
       </section>
 
       <section aria-labelledby="timeline" className={adminPanelClassName}>
         <h3 id="timeline" className={adminPanelTitleClassName}>
-          History
+          Lịch sử
         </h3>
         {order.timeline.length === 0 ? (
-          <p className={adminHelpTextClassName}>No recorded activity for this order.</p>
+          <p className={adminHelpTextClassName}>Chưa có hoạt động nào được ghi nhận cho đơn này.</p>
         ) : (
           <ol className="flex flex-col gap-3">
             {order.timeline.map((entry) => (
@@ -342,12 +345,12 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
 
       <section aria-labelledby="scope" className={adminSubtleClassName}>
         <h3 id="scope" className={adminPanelTitleClassName}>
-          What this page does not show
+          Trang này không hiển thị gì
         </h3>
         <p className="text-xs text-muted-foreground">
-          There is no carrier, tracking number, delivery confirmation, return or refund in this
-          system, so none appears here. &ldquo;Fulfilled&rdquo; is an internal stock movement, not a
-          shipment.
+          Hệ thống này không có đơn vị vận chuyển, mã vận đơn, xác nhận giao hàng, trả hàng hay
+          hoàn tiền, nên không mục nào trong số đó xuất hiện ở đây. &ldquo;Đã hoàn tất&rdquo; là một
+          thao tác trừ tồn kho nội bộ, không phải việc đã gửi hàng.
         </p>
       </section>
     </>

@@ -106,7 +106,11 @@ export default async function OrdersPage({
   if (activeCategory && fulfillmentData) {
     return (
       <div className={adminPageClassName}>
-        <AdminPageHeader title="Đơn hàng" description="Chuẩn bị giao và chứng từ in cho từng đơn." />
+        <AdminPageHeader
+          title="Đơn hàng"
+          description="Chuẩn bị giao và chứng từ in cho từng đơn."
+          helpSectionId="don-hang"
+        />
         <PageGuide pageId="don-hang" use={ordersGuide.use} notUse={ordersGuide.notUse} />
         <AdminTabs tabs={tabs} ariaLabel="Trạng thái đơn hàng" />
         <FulfillmentSection
@@ -182,6 +186,7 @@ export default async function OrdersPage({
       <AdminPageHeader
         title="Đơn hàng"
         description="Mọi đơn hàng đã đặt tại cửa hàng này. Chọn nhiều đơn để cập nhật cùng lúc."
+        helpSectionId="don-hang"
         meta={
           <span className={adminEyebrowClassName}>
             {totalCount} đơn{(q || status) && ' khớp'}

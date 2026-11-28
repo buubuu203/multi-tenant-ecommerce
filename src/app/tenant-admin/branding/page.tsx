@@ -72,6 +72,7 @@ export default async function BrandingPage({
         <AdminPageHeader
           title="Giao diện"
           description="Thương hiệu, banner, chân trang và thông báo của cửa hàng."
+          helpSectionId="thuong-hieu"
         />
         <AdminTabs tabs={tabs} ariaLabel="Các mục trong Giao diện" />
         <BannersSection tenantId={tenantId} dict={dict} />
@@ -90,6 +91,7 @@ export default async function BrandingPage({
       <AdminPageHeader
         title="Giao diện"
         description="Thương hiệu, banner, chân trang và thông báo của cửa hàng."
+        helpSectionId="thuong-hieu"
       />
       <AdminTabs tabs={tabs} ariaLabel="Các mục trong Giao diện" />
 

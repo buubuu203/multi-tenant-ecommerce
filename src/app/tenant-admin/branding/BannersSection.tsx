@@ -9,9 +9,9 @@ import {
   adminPanelClassName,
   adminPanelFlushClassName,
   adminPanelTitleClassName,
-  adminSubtleClassName,
 } from '../styles';
 import { StatusBadge } from '../StatusBadge';
+import { EmptyState } from '../EmptyState';
 import type { Dictionary } from '@/lib/i18n';
 
 // QA round (2026-11-23): recommended ratio moved to 16:5 — this is still
@@ -235,13 +235,10 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
           </details>
         ))}
         {banners.length === 0 && (
-          <div className={adminSubtleClassName}>
-            <p className={adminPanelTitleClassName}>Chưa có banner nào</p>
-            <p className="text-xs text-muted-foreground">
-              Cửa hàng đang hiện banner chào mừng mặc định. Dùng &ldquo;Thêm banner&rdquo; ở trên để
-              thay bằng ảnh của riêng bạn.
-            </p>
-          </div>
+          <EmptyState
+            title="Chưa có banner nào"
+            reason='Cửa hàng đang hiện banner chào mừng mặc định. Dùng "Thêm banner" ở trên để thay bằng ảnh của riêng bạn.'
+          />
         )}
       </div>
     </div>

@@ -72,6 +72,7 @@ export default async function CustomerDetailPage({
       <AdminPageHeader
         title={customer.anonymizedAt ? dict.customerDetail.anonymizedCustomer : customer.name}
         description={dict.customerDetail.description}
+        helpSectionId="khach-hang"
         actions={
           <Link
             href="/tenant-admin/customers"

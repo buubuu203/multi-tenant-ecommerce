@@ -235,4 +235,61 @@ code. Ảnh ở `/tmp/admin-qa/task7/full-{1440,390}-{light,dark}.png`.
 Nhân tiện xác nhận bằng mắt: cảnh báo trùng thứ tự hiện thành "Trùng Thứ Tự Với Banner Khác" (viết
 hoa từng chữ) — đúng như đã ghi ở OPEN_QUESTIONS mục 15 (`capitalize` của `StatusBadge` áp cho nhãn
 tiếng Việt nhiều từ), không phải lỗi mới, cố ý chưa sửa vì lý do đã nêu ở đó.
-- Ảnh: `/tmp/admin-qa/P1/*.png` (20 file).
+
+## Task 8 — Hướng dẫn + Mobile + Hoàn thiện (board 27, 34, 35)
+
+### Bảng PASS/FAIL theo board
+
+| Board | Nội dung | Kết quả | Ảnh |
+|---|---|---|---|
+| 27, mục 1 (dải giới thiệu trang) | `PageGuide` đã có sẵn ở Tổng quan/Đơn hàng/Thanh toán (trước Task 8) — KHÔNG mở rộng thêm, quy mô tương đương việc vừa làm cho HelpDrawer, cần lượt riêng (OPEN_QUESTIONS mục 21) | FAIL một phần (đã ghi rõ) | — |
+| 27, mục 2 (gợi ý cạnh ô nhập) | `FieldHint` đã có từ Task 6 | PASS (từ trước) | `/tmp/admin-qa/task6/` |
+| 27, mục 3 (trạng thái có định nghĩa) | `StatusChip` gắn vào `FulfillmentSection.tsx`: "Cần xem lại" và "COD · chờ thanh toán" (khi `paymentMethod==='cod'` và `paymentStatus==='pending'`, thay enum thô "cod — pending") | PASS | `/tmp/admin-qa/task8/full-{1440,390}-{light,dark}.png` |
+| 27, mục 4 (xác nhận nói rõ hậu quả) | `ConfirmDialog` đã có từ Task 5/6 | PASS (từ trước) | `/tmp/admin-qa/task6,7/` |
+| 27, mục 5 (trạng thái rỗng có việc tiếp theo) | `EmptyState` gắn vào Danh mục (2 chỗ) và Banner, thay `<div className={adminSubtleClassName}>` viết tay cùng cấu trúc | PASS | ảnh trên |
+| 27, mục 6 (checklist Tổng quan) | Sửa `getOnboardingChecklist` cho khớp đúng 8 mục board 27 liệt kê (trước đó cũng 8 mục nhưng khác bộ: thiếu Telegram, thừa một bước sản phẩm tách rời khỏi "có ảnh") | PASS | — |
+| 27, mục 7 (ngăn trợ giúp theo ngữ cảnh) | `HelpDrawer` xây xong từ P1 nhưng CHƯA từng gắn vào trang thật — thêm `PageHelpButton` + prop `helpSectionId` cho mọi `AdminPageHeader`; thêm 2 mục `help-content.ts` còn thiếu (Khuyến mãi, Quyền riêng tư) | PASS | `/tmp/admin-qa/task8/help-drawer-{1440,390}-light.png` (desktop: panel phải; mobile: bottom sheet — cùng một component, đã tự xem cả hai) |
+| 34/35 (mobile) | Xem mục Mobile bên dưới | PASS | nhiều thư mục |
+
+### Hướng dẫn (board 27) — chi tiết
+
+`tenant-admin-help.test.ts`: 34/34 pass sau Task 8 (32/34 trước đó — 2 fail từ baseline do thiếu 2
+mục help-content và một câu chữ không khớp cụm test đòi; cả hai đã sửa thật). Đã xoá hẳn route tạm
+`/tenant-admin-ui-lab` sau khi xác nhận cả 6 component P1 (PageGuide, HelpDrawer, FieldHint,
+StatusChip, ConfirmDialog, EmptyState) đều có ít nhất một chỗ dùng thật ngoài route đó.
+
+### Mobile (board 34/35)
+
+Ảnh 390px đã chụp và tự xem cho: Task 6 (phát hiện + tự sửa một lỗi vỡ bố cục dòng sản phẩm khi
+thêm link "Thêm ảnh" vào hàng vốn đã chật), Task 7 (sạch), Task 8's `AdminPageHeader`/`StatusChip`/
+`EmptyState`/`HelpDrawer` (sạch — `HelpDrawer` tự đổi từ panel bên phải sang bottom sheet đúng
+breakpoint `lg`, đã tự xem ảnh xác nhận chứ không chỉ đọc code). Không chụp lại các trang Task 3-5
+đã tự chụp và xác nhận trong chính lượt làm việc của các task đó.
+
+### Quét dọn cuối (Hoàn thiện)
+
+Phát hiện và dịch thêm các trang/thành phần KHÔNG nằm trong phạm vi khai báo rõ của Task 3-7 (tìm
+thấy khi gắn `helpSectionId` vào mọi `AdminPageHeader`, và khi quét rộng chuỗi tiếng Anh còn sót):
+
+- `products/new/page.tsx`, `orders/[orderId]/page.tsx`, `customers/page.tsx`, `OrderDetailView.tsx`
+  (dùng chung giữa trang đơn hàng độc lập VÀ panel chi tiết bên cạnh danh sách đơn — trước Task 8
+  chỉ phần "In chứng từ" được dịch, phần còn lại — Thao tác, Người nhận, Sản phẩm, Thanh toán, Lịch
+  sử, giới hạn hệ thống — vẫn tiếng Anh), `error.tsx` (màn lỗi của toàn bộ `/tenant-admin/*`, chưa
+  từng được ai chạm tới).
+- `customers/[customerId]/page.tsx` đã sẵn dùng `dict.customerDetail.*` — chỉ thêm `helpSectionId`.
+- CỐ Ý loại trừ `analytics/page.tsx` — xem OPEN_QUESTIONS mục 22 (mật độ test honesty-wording quá
+  cao, rủi ro dịch sai một từ cao hơn lợi ích của việc dịch trong một lượt quét tổng quát).
+- Mọi câu honesty-sensitive (COD, "đã hoàn tất ≠ đã gửi hàng", "thành công ≠ tiền đã về ngân hàng"…)
+  được viết lại cẩn thận giữ đúng nghĩa phủ định gốc, không rút gọn thành câu khẳng định mạnh hơn
+  thực tế.
+
+### Xác minh (tsc / lint / test) — toàn bộ Task 8
+
+`tsc --noEmit`: 0 lỗi (kể cả sau khi xoá `/tenant-admin-ui-lab` — đã chạy lại `next typegen` vì
+`.next/types/validator.ts` còn tham chiếu route cũ). `npm run lint` toàn repo: đúng 3 lỗi cũ của
+baseline, 11 cảnh báo (giảm từ 13 — mất cảnh báo riêng của route đã xoá, không phải lỗi mới). Test:
+chạy có chủ đích từng nhóm file liên quan mỗi thay đổi (`admin-ui.test.ts`, `tenant-admin-help.test.
+ts`, `customer-operations.test.ts`, `customer-sorting.test.ts`, `fulfillment-queue.test.ts`,
+`carrier-capability.test.ts`, `returns-refunds-capability.test.ts`, `order-print.test.ts`,
+`storefront-buying-flow.test.ts`, `analytics-metrics.test.ts`) và so khớp TOÀN BỘ tên test fail với
+baseline Task 6 bằng `comm -23` — **0 fail mới trên mọi lượt**, cộng 2 fail cũ nay đã sửa thật.

@@ -38,29 +38,30 @@ export default async function OrderDetailPage({
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
-        title="Order"
+        title="Đơn hàng"
         description={
           <>
-            Placed {formatOrderDateTime(order.placedAt)} ·{' '}
+            Đặt lúc {formatOrderDateTime(order.placedAt)} ·{' '}
             <span className="font-mono text-xs break-all">{order.id}</span>
           </>
         }
+        helpSectionId="don-hang"
         meta={
           <span className="flex flex-wrap items-center gap-1.5">
             <StatusBadge status={order.status} />
-            {order.payment && <StatusBadge status={`payment: ${order.payment.status}`} />}
+            {order.payment && <StatusBadge status={`Thanh toán: ${order.payment.status}`} />}
           </span>
         }
         actions={
           <>
             <Link href="/tenant-admin/orders" className={adminButtonSecondaryClassName}>
-              ← All orders
+              ← Tất cả đơn hàng
             </Link>
             <Link
               href={`/tenant-admin/orders/${order.id}/print?document=packing-slip`}
               className={adminButtonSecondaryClassName}
             >
-              Print
+              In
             </Link>
           </>
         }

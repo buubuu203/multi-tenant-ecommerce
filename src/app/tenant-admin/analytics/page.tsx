@@ -184,9 +184,19 @@ export default async function AnalyticsPage({
 
   return (
     <div className={adminPageClassName}>
+      {/* Title/description deliberately left in English for now — see
+          OPEN_QUESTIONS.md: this page carries unusually dense test
+          coverage specifically about honest wording (forbidding
+          revenue/profit/margin/conversion-style claims and requiring
+          exact denial phrasing), and was never in any Task 3-7's
+          explicit scope. Translating the surrounding prose is safe
+          either way; translating the METRIC NAMES and DENIALS needs a
+          dedicated pass that re-verifies every one of those regexes
+          against the new Vietnamese wording, not a tail-end sweep. */}
       <AdminPageHeader
         title="Analytics"
         description="Exact counts over the orders, payments, customers and stock this store has already recorded. Every figure is defined on this page."
+        helpSectionId="phan-tich"
         meta={
           <span className={adminEyebrowClassName}>
             {range.fromDate} → {range.toDate}

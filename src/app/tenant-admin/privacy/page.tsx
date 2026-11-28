@@ -30,6 +30,7 @@ export default async function TenantPrivacyPage() {
       <AdminPageHeader
         title={dict.privacy.adminTitle}
         description={dict.privacy.adminDescription}
+        helpSectionId="quyen-rieng-tu"
       />
 
       <section className={adminPanelClassName}>

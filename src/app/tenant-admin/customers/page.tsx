@@ -60,31 +60,28 @@ export default async function CustomersPage({
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
-        title="Customers"
-        description="Everyone who has ordered from this store, built from their order history. Read-only."
-        meta={
-          <span className={adminEyebrowClassName}>
-            {totalCount} {totalCount === 1 ? 'customer' : 'customers'}
-          </span>
-        }
+        title="Khách hàng"
+        description="Tất cả khách đã từng đặt hàng ở cửa hàng này, dựng từ lịch sử đơn hàng. Chỉ đọc."
+        helpSectionId="khach-hang"
+        meta={<span className={adminEyebrowClassName}>{totalCount} khách hàng</span>}
       />
 
       <form
         method="get"
         className={`${adminPanelClassName} sm:flex-row sm:flex-wrap sm:items-end`}
-        aria-label="Search customers"
+        aria-label="Tìm khách hàng"
       >
         <label className={adminLabelClassName}>
-          Search
+          Tìm kiếm
           <input
             name="search"
             defaultValue={params.search ?? ''}
-            placeholder="Name, phone or email"
+            placeholder="Tên, số điện thoại hoặc email"
             className={`${adminInputClassName} sm:w-80`}
           />
         </label>
         <label className={adminLabelClassName}>
-          Sort customers by
+          Sắp xếp theo
           <select name="sort" defaultValue={sort} className={adminInputClassName}>
             {CUSTOMER_SORTS.map((option) => (
               <option key={option} value={option}>
@@ -97,14 +94,14 @@ export default async function CustomersPage({
             search always lands on the first page — the same behaviour the
             other admin filter forms have. */}
         <button type="submit" className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}>
-          Search customers
+          Tìm khách hàng
         </button>
         {params.search && (
           <Link
             href="/tenant-admin/customers"
             className="pb-2 text-xs font-medium text-muted-foreground underline transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
-            Clear search
+            Xóa tìm kiếm
           </Link>
         )}
       </form>
@@ -114,10 +111,10 @@ export default async function CustomersPage({
           growing, which the paged list cannot answer. */}
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: 'Total customers', value: stats.total, hint: 'as of now' },
-          { label: 'New in 7 days', value: stats.last7Days, hint: 'by Asia/Ho_Chi_Minh days' },
-          { label: 'New in 30 days', value: stats.last30Days, hint: 'by Asia/Ho_Chi_Minh days' },
-          { label: 'Have ordered', value: stats.withOrders, hint: 'at least one order' },
+          { label: 'Tổng số khách', value: stats.total, hint: 'tính tới hiện tại' },
+          { label: 'Mới trong 7 ngày', value: stats.last7Days, hint: 'theo ngày giờ Việt Nam' },
+          { label: 'Mới trong 30 ngày', value: stats.last30Days, hint: 'theo ngày giờ Việt Nam' },
+          { label: 'Đã từng đặt hàng', value: stats.withOrders, hint: 'ít nhất một đơn' },
         ].map((stat) => (
           <div key={stat.label} className={adminCardClassName}>
             <dt className="text-xs text-muted-foreground">{stat.label}</dt>
@@ -128,27 +125,27 @@ export default async function CustomersPage({
       </dl>
 
       <p className="text-xs text-muted-foreground">
-        <strong className="font-semibold text-foreground">A customer is one email address.</strong>{' '}
-        That is what identifies them in this store, so the same person using a second email counts
-        as a second customer, and two customers may share a phone number. Nothing is ever merged.
+        <strong className="font-semibold text-foreground">Một khách hàng là một địa chỉ email.</strong>{' '}
+        Đó là thứ xác định họ trong cửa hàng này, nên cùng một người dùng email thứ hai sẽ tính là
+        khách hàng thứ hai, và hai khách hàng có thể trùng số điện thoại. Không có gì bị gộp lại.
       </p>
 
       <p className="text-xs text-muted-foreground">
-        Phone search matches both <code>0912…</code> and <code>+84912…</code> forms. Order value
-        means items plus shipping for orders that were not cancelled — it is not settled revenue.
-        Sorting by last order puts customers who have never ordered at the end, rather than
-        pretending they ordered long ago.
+        Tìm theo số điện thoại khớp cả dạng <code>0912…</code> và <code>+84912…</code>. Giá trị đơn
+        hàng là tiền hàng cộng phí vận chuyển của các đơn chưa bị huỷ — không phải doanh thu đã
+        quyết toán. Sắp xếp theo đơn gần nhất sẽ đặt khách chưa từng đặt hàng xuống cuối danh sách,
+        thay vì giả định họ đã đặt hàng từ lâu.
       </p>
 
       {rows.length === 0 ? (
         <div className={adminSubtleClassName}>
           <p className={adminPanelTitleClassName}>
-            {params.search ? 'No customer matches that search' : 'No customers yet'}
+            {params.search ? 'Không có khách hàng khớp với tìm kiếm này' : 'Chưa có khách hàng nào'}
           </p>
           <p className="text-xs text-muted-foreground">
             {params.search
-              ? 'Try a phone number, an email address, or part of a name.'
-              : 'A customer appears here once they place their first order.'}
+              ? 'Thử số điện thoại, địa chỉ email, hoặc một phần tên.'
+              : 'Khách hàng sẽ xuất hiện ở đây ngay khi họ đặt đơn đầu tiên.'}
           </p>
         </div>
       ) : (
@@ -176,7 +173,7 @@ export default async function CustomersPage({
                   </span>
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="text-xs text-muted-foreground tabular-nums">
-                      {customer.orderCount} {customer.orderCount === 1 ? 'order' : 'orders'}
+                      {customer.orderCount} đơn
                     </span>
                     <span className="money text-sm font-medium whitespace-nowrap">
                       {formatVnd(customer.orderValue)}
@@ -200,38 +197,38 @@ export default async function CustomersPage({
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                     <dt className="text-muted-foreground">Email</dt>
                     <dd className="break-all">{customer.email}</dd>
-                    <dt className="text-muted-foreground">First order</dt>
+                    <dt className="text-muted-foreground">Đơn đầu tiên</dt>
                     <dd className="tabular-nums">{formatDate(customer.firstOrderAt)}</dd>
-                    <dt className="text-muted-foreground">Last order</dt>
+                    <dt className="text-muted-foreground">Đơn gần nhất</dt>
                     <dd className="tabular-nums">{formatDate(customer.lastOrderAt)}</dd>
-                    <dt className="text-muted-foreground">Cancelled orders</dt>
+                    <dt className="text-muted-foreground">Đơn đã huỷ</dt>
                     <dd className="tabular-nums">{customer.cancelledCount}</dd>
-                    <dt className="text-muted-foreground">Latest payment</dt>
-                    <dd>{customer.latestPaymentStatus ?? 'not recorded'}</dd>
+                    <dt className="text-muted-foreground">Thanh toán gần nhất</dt>
+                    <dd>{customer.latestPaymentStatus ?? 'chưa ghi nhận'}</dd>
                   </dl>
 
                   {customer.possibleDuplicatePhone && (
                     <p className="text-xs text-amber-700 dark:text-amber-500">
-                      Another customer in this store has the same phone number. They are kept
-                      separate because each has its own email address — this store does not merge
-                      customer records.
+                      Một khách hàng khác trong cửa hàng này có cùng số điện thoại. Hai khách vẫn
+                      được giữ riêng vì mỗi người có địa chỉ email riêng — cửa hàng này không gộp
+                      hồ sơ khách hàng.
                     </p>
                   )}
 
                   <div className="flex flex-wrap gap-2">
                     <Link
                       href={`/tenant-admin/customers/${customer.id}`}
-                      aria-label={`View order history for ${customer.name}`}
+                      aria-label={`Lịch sử đơn hàng của ${customer.name}`}
                       className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}
                     >
-                      Order history
+                      Lịch sử đơn hàng
                     </Link>
                     <Link
                       href={`/tenant-admin/orders?search=${encodeURIComponent(customer.phone)}`}
-                      aria-label={`Open orders for ${customer.name}`}
+                      aria-label={`Xem đơn hàng của ${customer.name}`}
                       className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}
                     >
-                      Open in orders
+                      Xem trong Đơn hàng
                     </Link>
                   </div>
                 </div>
@@ -251,16 +248,16 @@ export default async function CustomersPage({
 
       <section aria-labelledby="customer-export" className={adminPanelClassName}>
         <h3 id="customer-export" className={adminPanelTitleClassName}>
-          Export customers (CSV)
+          Xuất khách hàng (CSV)
         </h3>
         <p className="text-xs text-muted-foreground">
-          One row per customer: name, phone, email, order count, order value, first and last order
-          dates, and latest statuses.
+          Mỗi dòng là một khách hàng: tên, điện thoại, email, số đơn, giá trị đơn, ngày đặt đầu tiên
+          và gần nhất, cùng trạng thái mới nhất.
         </p>
         <p role="note" className="text-xs text-amber-700 dark:text-amber-500">
-          <strong className="font-semibold">This file contains personal data.</strong> Names, phone
-          numbers and email addresses leave the app&apos;s access controls as soon as it is
-          downloaded. Store it somewhere you would be comfortable storing a customer list.
+          <strong className="font-semibold">Tệp này chứa dữ liệu cá nhân.</strong> Tên, số điện
+          thoại và địa chỉ email không còn được bảo vệ bởi quyền truy cập của ứng dụng ngay khi tải
+          xuống. Hãy lưu trữ ở nơi bạn an tâm lưu một danh sách khách hàng.
         </p>
         <div>
           <ExportCsvButton dataset="customers" label="customers" />

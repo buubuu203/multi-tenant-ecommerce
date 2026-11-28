@@ -8,6 +8,7 @@ import {
   type FulfillmentRow,
 } from '@/lib/fulfillment-queue';
 import { StatusBadge, toneForStatus, type BadgeTone } from '../StatusBadge';
+import { StatusChip } from '../StatusChip';
 import { formatVnd } from '../format';
 import { Pagination } from '../Pagination';
 import {
@@ -25,6 +26,28 @@ const CATEGORY_TONE: Record<FulfillmentCategory, BadgeTone> = {
   needs_review: 'danger',
   fulfilled: 'info',
   cancelled: 'neutral',
+};
+
+// Board 27, section 3: "Trạng thái có định nghĩa" — these two are the
+// states a merchant is most likely to misread as a problem, so they
+// carry a real explanation rather than only a label.
+const NEEDS_REVIEW_DEFINITION =
+  'Đơn có một chi tiết không khớp bình thường — ví dụ thanh toán thất bại/hết hạn/đã hủy nhưng đơn vẫn đang mở, hoặc chưa ghi nhận phương thức giao hàng. Mở đơn ra để xem lý do cụ thể và quyết định hướng xử lý.';
+const COD_PENDING_DEFINITION =
+  'COD luôn ở trạng thái chờ đến khi bạn tự xác nhận đã nhận tiền từ đơn vị giao hàng. Hệ thống không biết việc thu tiền mặt — đây là bình thường, không phải lỗi.';
+
+const PAYMENT_METHOD_LABEL: Record<string, string> = {
+  cod: 'COD',
+  momo: 'MoMo',
+  bank_transfer: 'Chuyển khoản',
+};
+
+const PAYMENT_STATUS_LABEL: Record<string, string> = {
+  pending: 'Đang chờ',
+  succeeded: 'Đã thanh toán',
+  failed: 'Thất bại',
+  expired: 'Hết hạn',
+  cancelled: 'Đã hủy',
 };
 
 function formatDate(value: Date): string {
@@ -110,10 +133,18 @@ export function FulfillmentSection({
                     <span className="money text-sm font-medium whitespace-nowrap">
                       {formatVnd(row.total)}
                     </span>
-                    <StatusBadge
-                      status={CATEGORY_LABEL[row.category]}
-                      tone={CATEGORY_TONE[row.category]}
-                    />
+                    {row.category === 'needs_review' ? (
+                      <StatusChip
+                        label={CATEGORY_LABEL[row.category]}
+                        definition={NEEDS_REVIEW_DEFINITION}
+                        tone={CATEGORY_TONE[row.category]}
+                      />
+                    ) : (
+                      <StatusBadge
+                        status={CATEGORY_LABEL[row.category]}
+                        tone={CATEGORY_TONE[row.category]}
+                      />
+                    )}
                   </span>
                 </summary>
 
@@ -138,8 +169,20 @@ export function FulfillmentSection({
                     </dd>
                     <dt className="text-muted-foreground">Thanh toán</dt>
                     <dd>
-                      {row.paymentMethod}
-                      {row.paymentStatus ? ` — ${row.paymentStatus}` : ' — chưa ghi nhận'}
+                      {row.paymentMethod === 'cod' && row.paymentStatus === 'pending' ? (
+                        <StatusChip
+                          label="COD · chờ thanh toán"
+                          definition={COD_PENDING_DEFINITION}
+                          tone="neutral"
+                        />
+                      ) : (
+                        <>
+                          {PAYMENT_METHOD_LABEL[row.paymentMethod] ?? row.paymentMethod}
+                          {row.paymentStatus
+                            ? ` — ${PAYMENT_STATUS_LABEL[row.paymentStatus] ?? row.paymentStatus}`
+                            : ' — chưa ghi nhận'}
+                        </>
+                      )}
                     </dd>
                     <dt className="text-muted-foreground">Phương thức giao</dt>
                     <dd>{row.shippingMethodName ?? 'chưa ghi nhận'}</dd>

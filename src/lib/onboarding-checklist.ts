@@ -13,14 +13,14 @@ import { getScopedDb } from './db/tenant-db';
  * gate).
  */
 export type OnboardingStepId =
-  | 'product'
   | 'product_media'
   | 'payment_method'
   | 'shipping_method'
   | 'banner'
   | 'branding'
   | 'footer_contact'
-  | 'privacy';
+  | 'privacy'
+  | 'telegram';
 
 export type OnboardingStep = {
   id: OnboardingStepId;
@@ -41,7 +41,6 @@ export async function getOnboardingChecklist(tenantId: string): Promise<Onboardi
   const db = getScopedDb(tenantId);
 
   const [
-    productCount,
     productMediaCount,
     enabledPaymentMethodCount,
     enabledShippingMethodCount,
@@ -49,7 +48,6 @@ export async function getOnboardingChecklist(tenantId: string): Promise<Onboardi
     branding,
     privacyNotice,
   ] = await Promise.all([
-    db.product.count({ where: { tenantId } }),
     db.productMedia.count({ where: { tenantId } }),
     db.tenantPaymentMethod.count({ where: { tenantId, enabled: true } }),
     db.tenantShippingMethod.count({ where: { tenantId, enabled: true } }),
@@ -59,9 +57,12 @@ export async function getOnboardingChecklist(tenantId: string): Promise<Onboardi
       select: {
         storeName: true,
         logoUrl: true,
+        faviconUrl: true,
         address: true,
         phone: true,
         contactEmail: true,
+        telegramBotToken: true,
+        telegramChatId: true,
       },
     }),
     db.privacyNoticeVersion.findFirst({ where: { tenantId }, select: { id: true } }),
@@ -71,30 +72,22 @@ export async function getOnboardingChecklist(tenantId: string): Promise<Onboardi
     branding?.address?.trim() || branding?.phone?.trim() || branding?.contactEmail?.trim(),
   );
 
+  // Board 27, section 6 — the same 8-step list board 11 originally
+  // specified, restated with one correction this pass makes: a single
+  // "has at least one product with a photo" step (not two separate
+  // product/product-media steps — in practice media can't exist without
+  // a product, so the pair always completed together anyway), freeing a
+  // slot for the 8th item board 27 adds: an explicit, clearly-optional
+  // Telegram step, so the list matches what's actually checked here one
+  // to one with what a merchant reads on screen.
   const steps: OnboardingStep[] = [
     {
-      id: 'product',
-      label: 'Thêm sản phẩm đầu tiên',
-      done: productCount > 0,
-      href: '/tenant-admin/products/new',
-    },
-    {
-      id: 'product_media',
-      label: 'Thêm ảnh cho ít nhất một sản phẩm',
-      done: productMediaCount > 0,
-      href: '/tenant-admin/catalog',
-    },
-    {
-      id: 'payment_method',
-      label: 'Bật ít nhất một phương thức thanh toán',
-      done: enabledPaymentMethodCount > 0,
-      href: '/tenant-admin/payments',
-    },
-    {
-      id: 'shipping_method',
-      label: 'Thêm phương thức giao hàng',
-      done: enabledShippingMethodCount > 0,
-      href: '/tenant-admin/shipping',
+      id: 'branding',
+      label: 'Điền tên, logo và favicon cửa hàng',
+      done: Boolean(
+        branding?.storeName?.trim() || branding?.logoUrl?.trim() || branding?.faviconUrl?.trim(),
+      ),
+      href: '/tenant-admin/branding',
     },
     {
       id: 'banner',
@@ -103,22 +96,40 @@ export async function getOnboardingChecklist(tenantId: string): Promise<Onboardi
       href: '/tenant-admin/branding?tab=banner',
     },
     {
-      id: 'branding',
-      label: 'Điền tên cửa hàng hoặc logo',
-      done: Boolean(branding?.storeName?.trim() || branding?.logoUrl?.trim()),
-      href: '/tenant-admin/branding',
-    },
-    {
       id: 'footer_contact',
       label: 'Điền thông tin liên hệ ở chân trang',
       done: hasFooterContact,
       href: '/tenant-admin/branding?tab=chan-trang',
     },
     {
+      id: 'product_media',
+      label: 'Thêm ảnh cho ít nhất một sản phẩm',
+      done: productMediaCount > 0,
+      href: '/tenant-admin/catalog',
+    },
+    {
+      id: 'shipping_method',
+      label: 'Bật ít nhất một phương thức giao hàng',
+      done: enabledShippingMethodCount > 0,
+      href: '/tenant-admin/shipping',
+    },
+    {
+      id: 'payment_method',
+      label: 'Bật ít nhất một phương thức thanh toán',
+      done: enabledPaymentMethodCount > 0,
+      href: '/tenant-admin/payments',
+    },
+    {
       id: 'privacy',
       label: 'Công bố chính sách quyền riêng tư',
       done: Boolean(privacyNotice),
       href: '/tenant-admin/privacy',
+    },
+    {
+      id: 'telegram',
+      label: 'Bật thông báo đơn hàng qua Telegram (tùy chọn)',
+      done: Boolean(branding?.telegramBotToken?.trim() && branding?.telegramChatId?.trim()),
+      href: '/tenant-admin/branding?tab=thong-bao',
     },
   ];
 

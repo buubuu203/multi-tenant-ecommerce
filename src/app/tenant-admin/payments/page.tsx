@@ -76,6 +76,7 @@ export default async function PaymentsPage({
         <AdminPageHeader
           title="Thanh toán"
           description="Một phương thức chỉ hiện ở trang thanh toán khi vừa được bật vừa cấu hình đầy đủ."
+          helpSectionId="van-hanh-thanh-toan"
         />
         <AdminTabs tabs={tabs} ariaLabel="Chế độ xem thanh toán" />
         <PaymentOperationsSection
@@ -143,6 +144,7 @@ export default async function PaymentsPage({
       <AdminPageHeader
         title="Thanh toán"
         description="Một phương thức chỉ hiện ở trang thanh toán khi vừa được bật vừa cấu hình đầy đủ."
+        helpSectionId="thanh-toan"
       />
 
       <PageGuide pageId="thanh-toan" use={paymentsGuide.use} notUse={paymentsGuide.notUse} />

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { adminHelpTextClassName } from "./styles";
+import { PageHelpButton } from "./PageHelpButton";
 
 /**
  * The top of every admin page: what this screen is, what it is for, and
@@ -21,11 +22,22 @@ export function AdminPageHeader({
   actions,
   /** Small count or status shown beside the title, e.g. "3 orders". */
   meta,
+  /**
+   * The current page's own help-content.ts section id — board 27,
+   * section 7. Renders the shared ⓘ button (opens HelpDrawer scoped to
+   * this section) as the FIRST action, before whatever the page itself
+   * passes in `actions`, matching every board's own header layout.
+   * Omitted entirely by pages that genuinely have none yet (see
+   * OPEN_QUESTIONS.md) and by the guide page itself, which does not
+   * document itself.
+   */
+  helpSectionId,
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
   meta?: ReactNode;
+  helpSectionId?: string;
 }) {
   return (
     <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
@@ -38,7 +50,12 @@ export function AdminPageHeader({
         </div>
         {description && <p className={adminHelpTextClassName}>{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {(helpSectionId || actions) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {helpSectionId && <PageHelpButton sectionId={helpSectionId} />}
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

@@ -393,6 +393,45 @@ export const HELP_SECTIONS: HelpSection[] = [
     ],
   },
   {
+    id: 'khuyen-mai',
+    title: 'Khuyến mãi',
+    route: '/tenant-admin/vouchers',
+    purpose:
+      'Tạo và quản lý mã giảm giá (nhập tay) hoặc khuyến mãi tự động, áp dụng cho toàn đơn hoặc một số sản phẩm chọn trước, với điều kiện về đơn tối thiểu, số lần dùng và thời gian chạy.',
+    use: 'Tạo mã giảm giá hoặc khuyến mãi tự động, theo dõi trạng thái và số lần đã dùng.',
+    notUse:
+      'Không dùng để giảm giá riêng, cố định cho một sản phẩm — việc đó nằm ở trang sửa sản phẩm (Danh mục), và không cộng dồn với khuyến mãi ở đây.',
+    canDo: [
+      'Tạo mã nhập tay (khách tự gõ ở giỏ hàng) hoặc khuyến mãi tự động (không cần nhập).',
+      'Giới hạn theo đơn tối thiểu, mức giảm tối đa và số lần dùng tối đa.',
+      'Giới hạn theo thời gian bắt đầu/kết thúc.',
+      'Áp dụng cho toàn đơn hoặc chỉ một số sản phẩm chọn trước.',
+      'Sửa hoặc xóa khuyến mãi bất kỳ lúc nào.',
+    ],
+    workflow: [
+      'Chọn Mã nhập tay hoặc Tự động, rồi đặt loại giảm (% hoặc số tiền) và giá trị.',
+      'Đặt điều kiện nếu cần: đơn tối thiểu, giảm tối đa, số lần dùng, ngày bắt đầu/kết thúc.',
+      'Bấm Tạo khuyến mãi.',
+    ],
+    concepts: [
+      {
+        term: 'Đang chạy / Đã lên lịch / Hết hạn / Đã dùng hết lượt / Đã tắt',
+        meaning:
+          'Trạng thái tính tự động từ ngày bắt đầu/kết thúc, số lần đã dùng và việc bạn có đang bật hay không — không phải nhãn gõ tay. “Đã lên lịch” nghĩa là đang bật nhưng chưa tới ngày bắt đầu, không phải lỗi.',
+      },
+      {
+        term: 'Mã nhập tay và Tự động',
+        meaning:
+          'Mã nhập tay cần khách gõ đúng mã ở giỏ hàng. Tự động áp dụng ngay khi đơn đủ điều kiện, khách không cần làm gì.',
+      },
+    ],
+    limits: [
+      'Khách chưa xem được danh sách khuyến mãi công khai trên cửa hàng — chỉ có hiệu lực khi khách tự nhập đúng mã, hoặc khuyến mãi tự động tự tính ở giỏ hàng.',
+      'Không giảm giá riêng cho một sản phẩm cố định ở đây — việc đó ở trang sửa sản phẩm (Danh mục). Mỗi sản phẩm chỉ có một giảm giá, không cộng dồn với khuyến mãi ở trang này.',
+      'Xóa khuyến mãi không hoàn tác được; đơn đã đặt vẫn giữ nguyên mức giảm tại thời điểm đặt.',
+    ],
+  },
+  {
     id: 'phan-tich',
     title: 'Phân tích vận hành',
     route: '/tenant-admin/analytics',
@@ -676,9 +715,46 @@ export const HELP_SECTIONS: HelpSection[] = [
     ],
     limits: [
       'Nếu không có phương thức nào, hoặc tất cả đều đang tắt, khách sẽ không đặt hàng được. Hệ thống cảnh báo rõ trên trang này.',
-      'Đây chỉ là ước tính nội bộ, không phải báo giá của hãng vận chuyển. Hệ thống không kết nối hãng, không có mã vận đơn hoặc trạng thái giao hàng.',
+      'Đây chỉ là ước tính nội bộ, không phải báo giá của hãng vận chuyển. Hệ thống không kết nối với đơn vị vận chuyển nào, không có mã vận đơn hoặc trạng thái giao hàng.',
       'Cân nặng được khai báo thủ công và có thể chưa chính xác; hãy cân lại sản phẩm. Đơn đã đặt giữ nguyên tên phương thức và phí ước tính lúc đặt.',
       'Xoá một phương thức không ảnh hưởng tới đơn cũ, vì đơn đã lưu lại tên và phí tại thời điểm đặt.',
+    ],
+  },
+  {
+    id: 'quyen-rieng-tu',
+    title: 'Quyền riêng tư',
+    route: '/tenant-admin/privacy',
+    purpose:
+      'Soạn và công bố thông báo quyền riêng tư song ngữ (Việt và Anh) mà khách xem ở chân trang cửa hàng và bắt buộc phải có trước khi hệ thống cho đặt hàng.',
+    use: 'Công bố thông báo quyền riêng tư để mở chức năng đặt hàng cho khách.',
+    notUse:
+      'Không soạn thảo nội dung pháp lý — biểu mẫu không tự xác định căn cứ xử lý dữ liệu hay đánh giá chuyển dữ liệu xuyên biên giới; nội dung cần được duyệt từ trước rồi mới dán vào đây.',
+    canDo: [
+      'Nhập đơn vị kiểm soát dữ liệu và email liên hệ về quyền riêng tư.',
+      'Soạn nội dung thông báo bằng cả tiếng Việt và tiếng Anh (bắt buộc cả hai).',
+      'Công bố để tạo một phiên bản mới, có hiệu lực ngay.',
+      'Xem lại lịch sử các phiên bản đã công bố.',
+    ],
+    workflow: [
+      'Nhập đơn vị kiểm soát dữ liệu và email liên hệ.',
+      'Dán nội dung đã được duyệt cho cả hai ngôn ngữ (mỗi bản 30–20.000 ký tự).',
+      'Bấm Công bố — bản mới có hiệu lực ngay cho đơn từ lúc đó trở đi.',
+    ],
+    concepts: [
+      {
+        term: 'Phiên bản',
+        meaning:
+          'Mỗi lần công bố tạo một bản ghi mới, không thể sửa lại — bản cũ vẫn được giữ làm bằng chứng cho những đơn đã đặt dưới phiên bản đó.',
+      },
+      {
+        term: 'Đơn vị kiểm soát dữ liệu',
+        meaning: 'Tên công ty hoặc cửa hàng chịu trách nhiệm về dữ liệu khách hàng, hiện trong nội dung thông báo.',
+      },
+    ],
+    limits: [
+      'Không thể sửa lại một phiên bản đã công bố — muốn đổi nội dung phải công bố phiên bản mới.',
+      'Khách đồng ý để đặt hàng chỉ lưu lại phiên bản và thời điểm đồng ý — không chứng minh khách đã mở hoặc đọc thông báo, và không mở rộng sự đồng ý sang quảng cáo, phân tích hay mục đích khác.',
+      'Biểu mẫu này không soạn nội dung pháp lý — cần nội dung đã được duyệt trước khi dán vào đây.',
     ],
   },
 ];

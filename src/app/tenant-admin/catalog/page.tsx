@@ -29,6 +29,7 @@ import { ImportProductsForm } from '../ImportProductsForm';
 import { ExportCsvButton } from '../ExportCsvButton';
 import { AdminPageHeader } from '../AdminPageHeader';
 import { StatusBadge } from '../StatusBadge';
+import { EmptyState } from '../EmptyState';
 import { ProductMediaGallery } from '../ProductMediaGallery';
 import { DescriptionEditor } from '../DescriptionEditor';
 import { Pagination } from '../Pagination';
@@ -337,6 +338,7 @@ export default async function CatalogPage({
         <AdminPageHeader
           title="Sản phẩm"
           description="Tất cả sản phẩm bạn đang bán. Mở một sản phẩm để sửa thông tin, biến thể, tồn kho, ảnh và giảm giá."
+          helpSectionId="san-pham"
           meta={<span className={adminEyebrowClassName}>{productCount} sản phẩm</span>}
           actions={
             <>
@@ -1210,13 +1212,20 @@ export default async function CatalogPage({
               </div>
             );
           })}
-          {products.length === 0 && (
-            <p className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
-              {q || status || category || missingMedia
-                ? 'Không có sản phẩm khớp với bộ lọc này.'
-                : 'Chưa có sản phẩm nào. Thêm một sản phẩm ở trên, hoặc nhập từ CSV để bắt đầu.'}
-            </p>
-          )}
+          {products.length === 0 &&
+            (q || status || category || missingMedia ? (
+              <EmptyState
+                title="Không có sản phẩm khớp với bộ lọc này."
+                reason="Thử bỏ bớt từ khóa tìm kiếm, hoặc đổi bộ lọc trạng thái/phân loại."
+                action={{ label: 'Xem tất cả sản phẩm', href: '/tenant-admin/catalog' }}
+              />
+            ) : (
+              <EmptyState
+                title="Chưa có sản phẩm nào"
+                reason="Thêm sản phẩm đầu tiên, hoặc nhập từ CSV để bắt đầu bán."
+                action={{ label: 'Thêm sản phẩm', href: '/tenant-admin/products/new' }}
+              />
+            ))}
         </div>
       </section>
       {/* Variant options are store-wide settings, not the catalogue: they
@@ -1298,13 +1307,10 @@ export default async function CatalogPage({
             );
           })}
           {variantOptions.length === 0 && (
-            <div className={adminSubtleClassName}>
-              <p className={adminPanelTitleClassName}>Chưa có tùy chọn biến thể nào</p>
-              <p className="text-xs text-muted-foreground">
-                Thêm một tùy chọn ở trên — ví dụ Màu hoặc Size — rồi thêm giá trị cho nó trước khi
-                tạo biến thể sản phẩm từ đó.
-              </p>
-            </div>
+            <EmptyState
+              title="Chưa có tùy chọn biến thể nào"
+              reason="Thêm một tùy chọn ở trên — ví dụ Màu hoặc Size — rồi thêm giá trị cho nó trước khi tạo biến thể sản phẩm từ đó."
+            />
           )}
         </div>
       </details>

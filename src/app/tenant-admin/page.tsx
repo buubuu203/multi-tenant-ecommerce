@@ -156,6 +156,7 @@ export default async function TenantAdminOverviewPage({
       <AdminPageHeader
         title="Tổng quan"
         description="Ảnh chụp nhanh cửa hàng (chỉ đọc). Không có dữ liệu nào bị thay đổi trên trang này."
+        helpSectionId="tong-quan"
       />
 
       <PageGuide pageId="tong-quan" use={overviewGuide.use} notUse={overviewGuide.notUse} />

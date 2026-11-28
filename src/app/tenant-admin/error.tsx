@@ -24,16 +24,16 @@ export default function TenantAdminError({
       role="alert"
       className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-24 text-center"
     >
-      <h1 className="text-2xl font-semibold">Something went wrong</h1>
+      <h1 className="text-2xl font-semibold">Có lỗi xảy ra</h1>
       <p className="max-w-md text-sm text-muted-foreground">
-        This section couldn&apos;t load. Your data is safe — try again, or come back in a moment.
+        Mục này chưa tải được. Dữ liệu của bạn vẫn an toàn — hãy thử lại, hoặc quay lại sau một lát.
       </p>
       <button
         type="button"
         onClick={reset}
         className="mt-2 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
       >
-        Try again
+        Thử lại
       </button>
     </main>
   );

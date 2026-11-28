@@ -46,6 +46,7 @@ export default async function ShippingPage() {
       <AdminPageHeader
         title={dict.admin.shipping}
         description={dict.admin.shippingEstimateDescription}
+        helpSectionId="van-chuyen"
       />
 
       {blockedReason && (

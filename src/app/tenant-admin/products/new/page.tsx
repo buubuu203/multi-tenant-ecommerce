@@ -33,14 +33,15 @@ export default async function NewProductPage() {
   return (
     <section className={adminSectionClassName}>
       <AdminPageHeader
-        title="Add a product"
-        description="Create a product with a single price. Variants, media, stock and discounts are set up afterwards in the catalog editor."
+        title="Thêm sản phẩm"
+        description="Tạo sản phẩm với một mức giá. Biến thể, ảnh/video, tồn kho và giảm giá được thiết lập sau, ở trang sửa sản phẩm."
+        helpSectionId="them-san-pham"
         actions={
           <Link
             href="/tenant-admin/catalog"
             className="text-sm text-muted-foreground underline transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
-            Back to catalog
+            ← Về Danh mục
           </Link>
         }
       />
