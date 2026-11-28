@@ -189,6 +189,13 @@ export default async function OrdersPage({
         title="Đơn hàng"
         description="Mọi đơn hàng đã đặt tại cửa hàng này. Chọn nhiều đơn để cập nhật cùng lúc."
         helpSectionId="don-hang"
+        actions={
+          <ExportCsvButton
+            dataset="orders"
+            label="đơn hàng"
+            confirmMessage="Xuất CSV đơn hàng? File chứa dữ liệu cá nhân của khách (tên, email, điện thoại, địa chỉ giao hàng) và không còn được bảo vệ bởi đăng nhập cửa hàng sau khi tải về."
+          />
+        }
         meta={
           <span className={adminEyebrowClassName}>
             {totalCount} đơn{(q || status) && ' khớp'}
@@ -198,126 +205,115 @@ export default async function OrdersPage({
 
       <PageGuide pageId="don-hang" use={ordersGuide.use} notUse={ordersGuide.notUse} />
 
-      <AdminTabs tabs={tabs} ariaLabel="Trạng thái đơn hàng" />
-
       {/* Search + status filter, plain GET form — no client JS, no state to
         lose on refresh, shareable/bookmarkable URL. Given its own toolbar
         surface so "narrow the list" reads as a distinct step from "act on
         the list" below it. */}
-      <form
-        className="flex flex-wrap items-end gap-2 rounded-2xl bg-surface p-4 shadow-sm"
-        method="get"
-        role="search"
-        aria-label="Tìm và lọc đơn hàng"
-      >
-        <label className="flex min-w-0 basis-full flex-col gap-1 text-xs sm:basis-auto sm:flex-none">
-          Tìm kiếm
-          <input
-            type="text"
-            name="q"
-            defaultValue={q}
-            placeholder="Mã đơn, tên khách hoặc email"
-            className={`w-full sm:w-72 ${adminInputClassName}`}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-xs">
-          Đặt từ
-          <input
-            type="date"
-            name="from"
-            defaultValue={range?.fromDate ?? ''}
-            className={adminInputClassName}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-xs">
-          Đến
-          <input
-            type="date"
-            name="to"
-            defaultValue={range?.toDate ?? ''}
-            className={adminInputClassName}
-          />
-        </label>
-        {/* The tabs own the status; this keeps the selected one when
+      <section className="admin-glass flex flex-col gap-4 p-5" aria-label="Lọc đơn hàng">
+        <form
+          className="flex flex-wrap items-end gap-3"
+          method="get"
+          role="search"
+          aria-label="Tìm và lọc đơn hàng"
+        >
+          <label className="flex min-w-0 basis-full flex-col gap-1 text-xs sm:basis-auto sm:flex-none">
+            Tìm kiếm
+            <input
+              type="text"
+              name="q"
+              defaultValue={q}
+              placeholder="Mã đơn, tên khách hoặc email"
+              className={`w-full sm:w-72 ${adminInputClassName}`}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs">
+            Đặt từ
+            <input
+              type="date"
+              name="from"
+              defaultValue={range?.fromDate ?? ''}
+              className={adminInputClassName}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs">
+            Đến
+            <input
+              type="date"
+              name="to"
+              defaultValue={range?.toDate ?? ''}
+              className={adminInputClassName}
+            />
+          </label>
+          {/* The tabs own the status; this keeps the selected one when
             the merchant changes a date or the search text. */}
-        {status && <input type="hidden" name="status" value={status} />}
-        <button type="submit" className={`${adminButtonSecondaryClassName} py-1.5`}>
-          Lọc
-        </button>
-        {dateFiltered && (
-          <Link href="/tenant-admin/orders" className={`${adminButtonSecondaryClassName} py-1.5`}>
-            Xóa ngày
-          </Link>
+          {status && <input type="hidden" name="status" value={status} />}
+          <button type="submit" className={`${adminButtonSecondaryClassName} py-1.5`}>
+            Lọc
+          </button>
+          {dateFiltered && (
+            <Link href="/tenant-admin/orders" className={`${adminButtonSecondaryClassName} py-1.5`}>
+              Xóa ngày
+            </Link>
+          )}
+        </form>
+
+        <AdminTabs tabs={tabs} ariaLabel="Trạng thái đơn hàng" />
+
+        {range && (
+          <p className="text-xs text-muted-foreground" role="status">
+            Hiện đơn đặt từ {range.fromDate} đến {range.toDate}, theo {ANALYTICS_TIMEZONE_LABEL}.
+            {range.adjustment ? ` ${RANGE_ADJUSTMENT_MESSAGE[range.adjustment]}` : ''}
+          </p>
         )}
-      </form>
 
-      {range && (
-        <p className="text-xs text-muted-foreground" role="status">
-          Hiện đơn đặt từ {range.fromDate} đến {range.toDate}, theo {ANALYTICS_TIMEZONE_LABEL}.
-          {range.adjustment ? ` ${RANGE_ADJUSTMENT_MESSAGE[range.adjustment]}` : ''}
-        </p>
-      )}
-
-      {/* One slim row, not a card. The warning stays VISIBLE rather than
-          moving behind a disclosure — this is the moment customer data
-          leaves the app's access controls, and a warning you have to
-          open is a warning you will not read — but a full panel above
-          the list made a secondary action louder than the orders
-          themselves. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-        <ExportCsvButton
-          dataset="orders"
-          label="đơn hàng"
-          confirmMessage="Xuất CSV đơn hàng? File chứa dữ liệu cá nhân của khách (tên, email, điện thoại, địa chỉ giao hàng) và không còn được bảo vệ bởi đăng nhập cửa hàng sau khi tải về."
-        />
-        <p className="min-w-0 flex-1">
-          <strong className="font-semibold">Chứa dữ liệu cá nhân của khách</strong> — tên, email,
-          điện thoại và địa chỉ giao hàng. File đã tải về không còn được bảo vệ bởi đăng nhập cửa
-          hàng.
-        </p>
-      </div>
-
-      {/* Secondary status filter for "Tất cả" — pending/fulfilled/cancelled
+        {/* Secondary status filter for "Tất cả" — pending/fulfilled/cancelled
           is the order's own lifecycle status, a coarser axis than the tabs
           above (which also factor in payment state). Kept so links like
           Tổng quan's "Đơn chờ xử lý" (?status=pending) keep resolving to
           something precise. */}
-      <nav aria-label="Lọc theo trạng thái đơn" className="flex flex-wrap gap-1">
-        {[{ value: '', label: 'Tất cả trạng thái', count: statusCounts.reduce((t, r) => t + r.count, 0) }]
-          .concat(
-            statusCounts.map((row) => ({
-              value: row.status,
-              label: row.status,
-              count: row.count,
-            })),
-          )
-          .map((statusTab) => {
-            const qp = new URLSearchParams();
-            if (q) qp.set('q', q);
-            if (range) {
-              qp.set('from', range.fromDate);
-              qp.set('to', range.toDate);
-            }
-            if (statusTab.value) qp.set('status', statusTab.value);
-            const query = qp.toString();
-            const isSelected = status === statusTab.value;
-            return (
-              <Link
-                key={statusTab.value || 'all'}
-                href={`/tenant-admin/orders${query ? `?${query}` : ''}`}
-                aria-current={isSelected ? 'page' : undefined}
-                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
-                  isSelected
-                    ? 'border-transparent bg-foreground text-background'
-                    : 'border-border bg-surface hover:border-foreground/30'
-                }`}
-              >
-                {statusLabel(statusTab.label)}
-                <span className="tabular-nums opacity-70">{statusTab.count}</span>
-              </Link>
-            );
-          })}
-      </nav>
+        <nav aria-label="Lọc theo trạng thái đơn" className="flex flex-wrap gap-1">
+          {[
+            {
+              value: '',
+              label: 'Tất cả trạng thái',
+              count: statusCounts.reduce((t, r) => t + r.count, 0),
+            },
+          ]
+            .concat(
+              statusCounts.map((row) => ({
+                value: row.status,
+                label: row.status,
+                count: row.count,
+              })),
+            )
+            .map((statusTab) => {
+              const qp = new URLSearchParams();
+              if (q) qp.set('q', q);
+              if (range) {
+                qp.set('from', range.fromDate);
+                qp.set('to', range.toDate);
+              }
+              if (statusTab.value) qp.set('status', statusTab.value);
+              const query = qp.toString();
+              const isSelected = status === statusTab.value;
+              return (
+                <Link
+                  key={statusTab.value || 'all'}
+                  href={`/tenant-admin/orders${query ? `?${query}` : ''}`}
+                  aria-current={isSelected ? 'page' : undefined}
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
+                    isSelected
+                      ? 'border-transparent bg-foreground text-background'
+                      : 'border-border bg-surface hover:border-foreground/30'
+                  }`}
+                >
+                  {statusLabel(statusTab.label)}
+                  <span className="tabular-nums opacity-70">{statusTab.count}</span>
+                </Link>
+              );
+            })}
+        </nav>
+      </section>
 
       <BulkOrderStatusForm action={bulkUpdateOrderStatusAction} />
       {orders.length === 0 ? (

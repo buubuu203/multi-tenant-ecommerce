@@ -19,21 +19,21 @@ export function AdminTabs({
   ariaLabel: string;
 }) {
   return (
-    <nav aria-label={ariaLabel} className="flex flex-wrap gap-1 border-b border-border">
+    <nav aria-label={ariaLabel} className="flex flex-wrap gap-2">
       {tabs.map((tab) => (
         <Link
           key={tab.key}
           href={tab.href}
           aria-current={tab.active ? 'page' : undefined}
-          className={`inline-flex min-h-11 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground lg:min-h-9 ${
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground lg:min-h-10 ${
             tab.active
-              ? 'border-foreground text-foreground'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
+              ? 'border-transparent bg-foreground text-background'
+              : 'border-border bg-surface hover:bg-surface-muted'
           }`}
         >
           {tab.label}
           {typeof tab.count === 'number' && (
-            <span className="tabular-nums opacity-70">{tab.count}</span>
+            <span className="tabular-nums opacity-70">· {tab.count}</span>
           )}
         </Link>
       ))}
