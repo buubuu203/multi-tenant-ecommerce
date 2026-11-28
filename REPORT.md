@@ -202,4 +202,37 @@ esbuild plugin nhỏ đổi hướng `./actions` sang stub không-làm-gì — f
 trong một ảnh chụp tĩnh, nên thân hàm không bao giờ chạy), cộng một khối tái dựng CHÍNH XÁC markup
 thật của header/chip/dòng sản phẩm Danh mục (copy nguyên văn class + cấu trúc, không viết lại) vì
 bản thân trang không mount được. Toàn bộ ảnh ở `/tmp/admin-qa/task6/`.
+
+## Task 7 — Khuyến mãi + Giao diện + Quyền riêng tư (board 20, 32, 15, 16, 33)
+
+### Bảng PASS/FAIL theo board
+
+| Board | Nội dung | Kết quả |
+|---|---|---|
+| 20 — Admin-Promotions | Toàn bộ `VoucherClient.tsx`/`vouchers/page.tsx` dịch sang tiếng Việt; trạng thái mỗi khuyến mãi nêu rõ LÝ DO (Đang chạy/Đã lên lịch — chưa tới ngày bắt đầu/Hết hạn/Đã dùng hết lượt/Đã tắt) thay vì chỉ "Active"/"Inactive" chung chung; hiện khoảng ngày chạy ngay trong tóm tắt; nhãn "Chưa hiển thị cho khách" theo đúng ghi chú thiết kế. `voucher-mutations.ts`'s ~20 thông báo lỗi cũng dịch hết (0 test phụ thuộc, xác nhận bằng grep trước khi sửa) | PASS |
+| 32 — Admin-Banners | `BannersSection.tsx`/`BannerImageUpload.tsx` dịch toàn bộ; cảnh báo trùng thứ tự hiển thị giữa các banner (tính từ dữ liệu đã tải, không gọi API) theo đúng phương án dự phòng thiết kế tự đề xuất khi chưa làm kéo-thả | PASS (kéo-thả thật chưa làm — xem OPEN_QUESTIONS mục 20) |
+| 15/16 — Admin-Branding / Admin-StoreInfo | `branding/page.tsx`/`BrandingUploadControls.tsx` dịch toàn bộ (2 assertion trong `admin-ui.test.ts` cập nhật theo); `tokenMessage` đổi từ dò chuỗi (`includes('uploaded')`) sang cờ `{ok}` tường minh — tránh vỡ khi dịch; thêm `stickyFooter` cho form Lưu thương hiệu (an toàn vì chỉ có một form này trên trang, không như danh sách sản phẩm Task 6) | PASS (khối "Xem trước chân trang" và "Thông tin cửa hàng" mới — cả hai board tự ghi "Đề xuất" — chưa làm, xem OPEN_QUESTIONS mục 9/20) |
+| 33 — Admin-Privacy | Đọc lại toàn bộ `privacy/page.tsx` — đã sẵn 100% tiếng Việt qua `dict.privacy.*` từ trước, không cần sửa. Cột "Ghi chú" xác nhận chắc chắn không có trường tương ứng trong `PrivacyNoticeVersion` — đóng OPEN_QUESTIONS mục 8 (không thêm cột, không bịa dữ liệu) | PASS (không cần sửa) |
+
+### Xác minh (tsc / lint / test)
+
+`tsc --noEmit`: 0 lỗi. `npm run lint`: 0 lỗi mới (2 lỗi `react/no-unescaped-entities` tự phát sinh
+khi viết tiếng Việt có dấu ngoặc kép, tự sửa bằng `&ldquo;`/`&rdquo;` trước khi commit). Test: chạy
+riêng `tests/admin-ui.test.ts` (toàn bộ suite vẫn không chạy hết nổi trong sandbox này, xem
+BLOCKERS.md mục 5) — đúng 3 fail cũ của baseline (nav/shipping/customer-detail, không liên quan Task
+7), **0 fail mới**. `vouchers/*`, `voucher-mutations.ts`, `BannerImageUpload.tsx` không có test nào
+tham chiếu (xác nhận bằng grep trước khi sửa tự do).
+
+### Ảnh chụp thật (rig riêng `task7-screens/`, cùng cách làm Task 6)
+
+`VoucherForm` + 4 `VoucherRow` (đủ 4 trạng thái: Đang chạy/Đã lên lịch — chưa tới ngày bắt đầu/Hết
+hạn, cộng khối "Áp dụng cho") mount trực tiếp — action thật bị chặn qua stub `./actions` như Task 6.
+`BannersSection` là Server Component gọi `listBanners()` thật nên không mount được trực tiếp (giống
+`catalog/page.tsx`) — tái dựng markup thật của nó (2 banner cùng thứ tự 0, xác nhận cảnh báo "Trùng
+thứ tự" hiện đúng). Đã tự xem cả 1440 light và dark trước khi ghi PASS ở bảng trên — không chỉ đọc
+code. Ảnh ở `/tmp/admin-qa/task7/full-{1440,390}-{light,dark}.png`.
+
+Nhân tiện xác nhận bằng mắt: cảnh báo trùng thứ tự hiện thành "Trùng Thứ Tự Với Banner Khác" (viết
+hoa từng chữ) — đúng như đã ghi ở OPEN_QUESTIONS mục 15 (`capitalize` của `StatusBadge` áp cho nhãn
+tiếng Việt nhiều từ), không phải lỗi mới, cố ý chưa sửa vì lý do đã nêu ở đó.
 - Ảnh: `/tmp/admin-qa/P1/*.png` (20 file).

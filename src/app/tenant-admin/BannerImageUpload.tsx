@@ -93,14 +93,14 @@ export function BannerImageUpload({
         | { success: true; data: { url: string } }
         | { success: false; error: string };
       if (!response.ok || !result.success) {
-        setError(result.success ? "Banner upload failed. Please try again." : result.error);
+        setError(result.success ? "Tải banner thất bại, vui lòng thử lại." : result.error);
         return;
       }
       setUrl(result.data.url);
-      showToast(`${label} uploaded — click Save to apply.`, "success");
+      showToast(`Đã tải ${label} — bấm Lưu để áp dụng.`, "success");
     } catch (uploadError) {
       console.error("Banner image upload failed:", uploadError);
-      setError("Banner upload failed. Check your connection and try again.");
+      setError("Tải banner thất bại. Kiểm tra kết nối mạng rồi thử lại.");
     } finally {
       setUploading(false);
     }
@@ -123,7 +123,7 @@ export function BannerImageUpload({
           className="flex w-full items-center justify-center rounded-md border border-dashed border-border text-xs text-muted-foreground"
           style={{ aspectRatio }}
         >
-          No image
+          Chưa có ảnh
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
@@ -133,18 +133,18 @@ export function BannerImageUpload({
           disabled={uploading || optimizing}
           className="w-fit rounded-md border border-border px-2.5 py-1.5 text-xs transition-colors hover:bg-surface-muted disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
         >
-          {optimizing ? "Đang tối ưu ảnh…" : uploading ? "Đang tải lên…" : url ? "Replace" : "Upload"}
+          {optimizing ? "Đang tối ưu ảnh…" : uploading ? "Đang tải lên…" : url ? "Thay ảnh" : "Tải lên"}
         </button>
         {removable && url && (
           <button
             type="button"
             onClick={() => {
               setUrl("");
-              showToast(`${label} removed — click Save to apply.`, "success");
+              showToast(`Đã bỏ ${label} — bấm Lưu để áp dụng.`, "success");
             }}
             className="w-fit rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
-            Remove
+            Bỏ ảnh
           </button>
         )}
       </div>

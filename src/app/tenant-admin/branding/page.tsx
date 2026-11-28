@@ -93,19 +93,24 @@ export default async function BrandingPage({
       />
       <AdminTabs tabs={tabs} ariaLabel="Các mục trong Giao diện" />
 
+      {/* Board 15/16 (StoreInfo): sticky save bar at the page level — safe
+          here (unlike Catalog's per-product disclosures, board 17/18)
+          because this form stays the ONE instance mounted across every
+          non-Banner tab, never repeated in a list. */}
       <ActionForm
         action={updateBrandingAction}
-        submitLabel="Save branding"
-        successMessage="Branding saved."
+        submitLabel="Lưu thương hiệu"
+        successMessage="Đã lưu thương hiệu."
         className="flex max-w-xl flex-col gap-4"
+        stickyFooter
       >
         <div className={`flex flex-col gap-4 ${hiddenUnless('thuong-hieu')}`}>
           <section aria-labelledby="brand-identity" className={adminPanelClassName}>
             <h3 id="brand-identity" className={adminPanelTitleClassName}>
-              Store identity
+              Nhận diện cửa hàng
             </h3>
             <label className={adminLabelClassName}>
-              Store name
+              Tên cửa hàng
               <input
                 name="storeName"
                 defaultValue={branding?.storeName ?? ''}
@@ -114,32 +119,33 @@ export default async function BrandingPage({
               />
             </label>
             <label className={adminLabelClassName}>
-              Tagline (optional)
+              Khẩu hiệu (không bắt buộc)
               <input
                 name="tagline"
                 defaultValue={branding?.tagline ?? ''}
-                placeholder="A short line shown under your store name in the footer"
+                placeholder="Một dòng ngắn hiện dưới tên cửa hàng ở chân trang"
                 className={adminInputClassName}
               />
             </label>
             <label className={adminLabelClassName}>
-              SEO / social share description (optional)
+              Mô tả SEO / chia sẻ mạng xã hội (không bắt buộc)
               <textarea
                 name="ogDescription"
                 defaultValue={branding?.ogDescription ?? ''}
-                placeholder="A longer sentence for Google search results and Facebook/Zalo link previews — falls back to the tagline above if left blank"
+                placeholder="Một câu dài hơn cho kết quả tìm kiếm Google và bản xem trước liên kết trên Facebook/Zalo — để trống thì dùng khẩu hiệu ở trên"
                 rows={2}
                 className={adminInputClassName}
               />
               <span className="text-xs text-muted-foreground">
-                Shown on Google and on link previews (Facebook, Zalo, Messenger). The tagline above
-                stays short for the footer and share-card title; this can be a full sentence.
+                Hiện trên Google và bản xem trước liên kết (Facebook, Zalo, Messenger). Khẩu hiệu ở
+                trên giữ ngắn gọn cho chân trang và tiêu đề thẻ chia sẻ; ô này có thể là một câu đầy
+                đủ.
               </span>
             </label>
           </section>
           <section aria-labelledby="brand-assets" className={adminPanelClassName}>
             <h3 id="brand-assets" className={adminPanelTitleClassName}>
-              Logo, favicon and design tokens
+              Logo, favicon và design tokens
             </h3>
             <BrandingUploadControls
               initialLogoUrl={branding?.logoUrl ?? ''}
@@ -158,10 +164,10 @@ export default async function BrandingPage({
           className={`${adminPanelClassName} ${hiddenUnless('chan-trang')}`}
         >
           <h3 id="brand-footer" className={adminPanelTitleClassName}>
-            Footer contact info
+            Thông tin liên hệ ở chân trang
           </h3>
           <label className={adminLabelClassName}>
-            Address
+            Địa chỉ
             <input
               name="address"
               defaultValue={branding?.address ?? ''}
@@ -169,7 +175,7 @@ export default async function BrandingPage({
             />
           </label>
           <label className={adminLabelClassName}>
-            Phone
+            Điện thoại
             <input
               name="phone"
               defaultValue={branding?.phone ?? ''}
@@ -177,7 +183,7 @@ export default async function BrandingPage({
             />
           </label>
           <label className={adminLabelClassName}>
-            Contact email
+            Email liên hệ
             <input
               name="contactEmail"
               type="email"
@@ -186,7 +192,7 @@ export default async function BrandingPage({
             />
           </label>
           <label className={adminLabelClassName}>
-            Business registration ID
+            Mã số kinh doanh
             <input
               name="businessId"
               defaultValue={branding?.businessId ?? ''}
@@ -194,7 +200,7 @@ export default async function BrandingPage({
             />
           </label>
           <label className={adminLabelClassName}>
-            Facebook URL
+            Liên kết Facebook
             <input
               name="facebookUrl"
               defaultValue={branding?.facebookUrl ?? ''}
@@ -202,7 +208,7 @@ export default async function BrandingPage({
             />
           </label>
           <label className={adminLabelClassName}>
-            Instagram URL
+            Liên kết Instagram
             <input
               name="instagramUrl"
               placeholder="https://www.instagram.com/..."
@@ -211,7 +217,7 @@ export default async function BrandingPage({
             />
           </label>
           <label className={adminLabelClassName}>
-            TikTok Shop URL
+            Liên kết TikTok Shop
             <input
               name="tiktokUrl"
               defaultValue={branding?.tiktokUrl ?? ''}
@@ -219,7 +225,7 @@ export default async function BrandingPage({
             />
           </label>
           <label className={adminLabelClassName}>
-            Zalo URL
+            Liên kết Zalo
             <input
               name="zaloUrl"
               defaultValue={branding?.zaloUrl ?? ''}

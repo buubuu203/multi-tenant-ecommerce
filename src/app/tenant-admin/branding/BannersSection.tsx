@@ -40,12 +40,24 @@ const MOBILE_OUTPUT_WIDTH = 1344;
 export async function BannersSection({ tenantId, dict }: { tenantId: string; dict: Dictionary }) {
   const banners = await listBanners(tenantId);
 
+  // Board 32 review note: "Sort order thành kéo thả... Nếu chưa làm
+  // được, giữ ô số nhưng cấm trùng." Drag-and-drop reorder would need a
+  // new Server Action (ProductMediaGallery's own reorder action is
+  // scoped to product media, not banners) — out of this revamp's UI-only
+  // scope. The fallback the note itself offers is kept: the number field
+  // stays, and a duplicate is flagged right on the rows that share it —
+  // computed from data already fetched above, no new query.
+  const sortOrderCounts = new Map<number, number>();
+  for (const banner of banners) {
+    sortOrderCounts.set(banner.sortOrder, (sortOrderCounts.get(banner.sortOrder) ?? 0) + 1);
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm text-muted-foreground">
-        Shown as a carousel at the top of your storefront, in place of the default welcome banner.
-        Only enabled banners appear, ordered by sort order (lowest first). The image is the whole
-        banner — no text is overlaid, so use a photo that speaks for itself.
+        Hiện dạng carousel ở đầu trang cửa hàng, thay cho banner chào mừng mặc định. Chỉ banner đang
+        bật mới hiện, xếp theo thứ tự tăng dần. Ảnh là toàn bộ banner — không chèn chữ lên trên, nên
+        hãy chọn ảnh tự nó đã rõ nghĩa.
       </p>
       <p className="text-sm text-muted-foreground">{dict.admin.bannerExistingImageNote}</p>
 
@@ -57,13 +69,13 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
             <span className="text-muted-foreground transition-transform group-open:rotate-90">
               ›
             </span>
-            Add a banner
+            Thêm banner
           </span>
         </summary>
         <ActionForm
           action={createBannerAction}
-          submitLabel="Add banner"
-          successMessage="Banner created."
+          submitLabel="Thêm banner"
+          successMessage="Đã tạo banner."
           className="flex max-w-md flex-col gap-4 px-4 pb-4"
         >
           <BannerImageUpload
@@ -71,7 +83,7 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
             variant="desktop"
             aspectRatio={BANNER_ASPECT_RATIO}
             outputWidth={DESKTOP_OUTPUT_WIDTH}
-            label="Desktop image"
+            label="Ảnh desktop"
             helpText={dict.admin.bannerDesktopHelp}
             required
           />
@@ -80,26 +92,26 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
             variant="mobile"
             aspectRatio={BANNER_ASPECT_RATIO}
             outputWidth={MOBILE_OUTPUT_WIDTH}
-            label="Mobile image (optional)"
+            label="Ảnh mobile (không bắt buộc)"
             helpText={dict.admin.bannerMobileHelp}
             removable
           />
           <label className={adminLabelClassName}>
-            CTA label (optional)
-            <input name="ctaLabel" placeholder="Shop now" className={adminInputClassName} />
+            Nhãn nút (không bắt buộc)
+            <input name="ctaLabel" placeholder="Mua ngay" className={adminInputClassName} />
           </label>
           <label className={adminLabelClassName}>
-            CTA URL (optional)
+            Liên kết (không bắt buộc)
             <input
               name="ctaUrl"
-              placeholder="/products/abc123 or https://..."
+              placeholder="/products/abc123 hoặc https://..."
               className={adminInputClassName}
             />
           </label>
           <p className="text-xs text-muted-foreground">{dict.admin.bannerCtaHint}</p>
           <div className="flex items-end gap-4">
             <label className={`${adminLabelClassName} w-28`}>
-              Sort order
+              Thứ tự
               <input
                 name="sortOrder"
                 inputMode="numeric"
@@ -109,7 +121,7 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
             </label>
             <label className="flex items-center gap-2 pb-2 text-xs">
               <input type="checkbox" name="enabled" defaultChecked />
-              Enabled
+              Bật
             </label>
           </div>
         </ActionForm>
@@ -129,19 +141,22 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
               </span>
               <span className="flex shrink-0 flex-wrap items-center gap-1.5">
                 <StatusBadge
-                  status={banner.enabled ? 'Enabled' : 'Disabled'}
+                  status={banner.enabled ? 'Đang bật' : 'Đã tắt'}
                   tone={banner.enabled ? 'success' : 'neutral'}
                 />
-                <span className="text-xs text-muted-foreground">Sort {banner.sortOrder}</span>
+                <span className="text-xs text-muted-foreground">Thứ tự {banner.sortOrder}</span>
+                {(sortOrderCounts.get(banner.sortOrder) ?? 0) > 1 && (
+                  <StatusBadge status="Trùng thứ tự với banner khác" tone="warning" />
+                )}
               </span>
             </summary>
 
             <div className="mt-4 flex flex-col gap-4">
               <ActionForm
                 action={updateBannerAction}
-                submitLabel="Save"
-                submitAriaLabel={`Save banner with sort order ${banner.sortOrder}`}
-                successMessage="Banner saved."
+                submitLabel="Lưu"
+                submitAriaLabel={`Lưu banner thứ tự ${banner.sortOrder}`}
+                successMessage="Đã lưu banner."
                 className="flex flex-col gap-4"
               >
                 <input type="hidden" name="bannerId" value={banner.id} />
@@ -152,7 +167,7 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
                     aspectRatio={BANNER_ASPECT_RATIO}
                     outputWidth={DESKTOP_OUTPUT_WIDTH}
                     initialUrl={banner.imageUrl}
-                    label="Desktop image"
+                    label="Ảnh desktop"
                     helpText={dict.admin.bannerDesktopHelp}
                     required
                   />
@@ -162,13 +177,13 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
                     aspectRatio={BANNER_ASPECT_RATIO}
                     outputWidth={MOBILE_OUTPUT_WIDTH}
                     initialUrl={banner.mobileImageUrl ?? undefined}
-                    label="Mobile image (optional)"
+                    label="Ảnh mobile (không bắt buộc)"
                     helpText={dict.admin.bannerMobileHelp}
                     removable
                   />
                 </div>
                 <label className={adminLabelClassName}>
-                  CTA label (optional)
+                  Nhãn nút (không bắt buộc)
                   <input
                     name="ctaLabel"
                     defaultValue={banner.ctaLabel ?? ''}
@@ -176,7 +191,7 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
                   />
                 </label>
                 <label className={adminLabelClassName}>
-                  CTA URL (optional)
+                  Liên kết (không bắt buộc)
                   <input
                     name="ctaUrl"
                     defaultValue={banner.ctaUrl ?? ''}
@@ -186,7 +201,7 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
                 <p className="text-xs text-muted-foreground">{dict.admin.bannerCtaHint}</p>
                 <div className="flex items-end gap-4">
                   <label className={`${adminLabelClassName} w-28`}>
-                    Sort order
+                    Thứ tự
                     <input
                       name="sortOrder"
                       inputMode="numeric"
@@ -196,15 +211,21 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
                   </label>
                   <label className="flex items-center gap-2 pb-2 text-xs">
                     <input type="checkbox" name="enabled" defaultChecked={banner.enabled} />
-                    Enabled
+                    Bật
                   </label>
                 </div>
+                {(sortOrderCounts.get(banner.sortOrder) ?? 0) > 1 && (
+                  <p className="text-xs text-amber-700 dark:text-amber-500">
+                    Một banner khác cũng đang để thứ tự {banner.sortOrder} — thứ tự hiển thị giữa
+                    hai banner này không chắc chắn. Đổi một trong hai sang số khác để rõ ràng.
+                  </p>
+                )}
               </ActionForm>
               <ConfirmActionForm
                 action={deleteBannerAction}
-                submitLabel="Delete banner"
-                successMessage="Banner deleted."
-                confirmMessage="Delete this banner? Its images are removed from storage and this cannot be undone."
+                submitLabel="Xóa banner"
+                successMessage="Đã xóa banner."
+                confirmMessage="Xóa banner này? Ảnh của nó sẽ bị xóa khỏi kho lưu trữ và không thể hoàn tác."
                 variant="danger"
                 className="border-t border-border pt-3"
               >
@@ -215,10 +236,10 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
         ))}
         {banners.length === 0 && (
           <div className={adminSubtleClassName}>
-            <p className={adminPanelTitleClassName}>No banners yet</p>
+            <p className={adminPanelTitleClassName}>Chưa có banner nào</p>
             <p className="text-xs text-muted-foreground">
-              Your storefront is showing the default welcome banner. Use “Add a banner” above to
-              replace it with your own images.
+              Cửa hàng đang hiện banner chào mừng mặc định. Dùng &ldquo;Thêm banner&rdquo; ở trên để
+              thay bằng ảnh của riêng bạn.
             </p>
           </div>
         )}

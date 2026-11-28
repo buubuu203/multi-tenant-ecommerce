@@ -110,13 +110,34 @@ này ở P0) — nên nhiều khả năng P4 chỉ cần đưa ĐÚNG công th�
 Vận chuyển (UI thuần, không cần đọc board 21). Nếu người làm P4 thấy chưa đủ, nên đọc thêm board 21
 trước khi code, không giả định.
 
-## 8. Cột "Ghi chú" trong lịch sử phiên bản Quyền riêng tư (board 33)
+## 8. Cột "Ghi chú" trong lịch sử phiên bản Quyền riêng tư (board 33) — đã xác nhận: KHÔNG thêm
 
-Thiết kế vẽ bảng lịch sử có cột Ghi chú (vd "Cập nhật liên hệ"). Code hiện tại
-(`listPrivacyNoticeVersions`) — **chưa kiểm tra** model `PrivacyNoticeVersion` có trường tương ứng
-hay không. Trước khi P6 hứa hiển thị cột này, cần xác nhận trường đó tồn tại (không được thêm cột
-DB mới — ngoài phạm vi "không đổi schema"). Nếu không có sẵn, bỏ cột này khỏi bản làm, không bịa dữ
-liệu.
+Task 7 đọc lại `prisma/schema.prisma`: `model PrivacyNoticeVersion` có `controllerName`,
+`contactEmail`, `noticeTextVi/En`, `publishedBy`, `isCurrent`, `publishedAt` — **không có trường ghi
+chú/mô tả thay đổi nào**. Theo đúng hướng đã chọn sẵn ở mục này: bỏ cột "Ghi chú" khỏi bản làm, không
+bịa dữ liệu, không thêm cột DB mới. Trang `privacy/page.tsx` hiện tại (đọc lại ở Task 7) xác nhận
+vốn dĩ ĐÃ không có cột này — toàn bộ trang cũng đã sẵn tiếng Việt qua `dict.privacy.*` từ trước, nên
+Task 7 không cần sửa gì ở trang này. Nếu PO muốn có ghi chú thật cho mỗi lần phát hành, cần một
+migration thêm cột — việc của phase nghiệp vụ, không phải phase UI.
+
+## 20. Board 33 (Privacy) và board 15/16 (StoreInfo/Branding) có hai phần đề xuất chưa làm ở Task 7
+
+Cả hai board đều vẽ thêm một khối trình bày KHÔNG đổi dữ liệu nhưng cần công sức client-side đáng kể,
+tạm hoãn để ưu tiên thời gian cho các mục chắc chắn hơn trong Task 7/8:
+
+- Privacy: nút "Xem trước như khách" — mở một bản xem trước nội dung đang gõ (chưa phát hành) theo
+  đúng kiểu hiển thị cho khách. Dữ liệu đã có sẵn trên trang (textarea); chỉ thiếu UI hiển thị.
+- Branding (Chân trang/StoreInfo): mục "Xem trước chân trang" — hiện Slogan/Địa chỉ/SĐT/Email/mạng
+  xã hội đã điền sẽ trông ra sao ở chân trang thật, cập nhật theo thời gian thực khi gõ.
+
+Cả hai là bổ sung UI thuần túy (không chạm action/schema), an toàn để làm ở một lượt sau — ghi lại ở
+đây để không mất dấu, không phải vì có trở ngại kỹ thuật nào.
+
+Tương tự, board 20 (Khuyến mãi) và board 33 (Privacy) đều vẽ một khối "Trang này dùng để / không
+dùng để" ở đầu trang (ẩn/mở lại bằng nút ⓘ) — cùng một mẫu, chưa có ở trang Khuyến mãi/Quyền riêng
+tư thật. Task 7 đã thêm phần THỰC CHẤT quan trọng nhất của board 20 (cảnh báo khuyến mãi bật trước
+ngày, nhãn "Chưa hiển thị cho khách" ở `vouchers/page.tsx`) nhưng chưa thêm khối ⓘ ẩn/hiện này — cũng
+là bổ sung UI thuần túy, hoãn cùng lý do nêu trên.
 
 ## 9. Mở rộng form "Thêm sản phẩm" (board 31) có thể chạm ranh giới "chỉ UI"
 

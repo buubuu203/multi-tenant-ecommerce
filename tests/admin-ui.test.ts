@@ -562,10 +562,12 @@ test('the catalog leads with products and keeps options subordinate', () => {
 });
 
 test('empty states say what to do next, not only that nothing is there', () => {
-  // Board 10: banners moved into Giao diện's "Banner" tab.
+  // Board 10: banners moved into Giao diện's "Banner" tab. Task 7:
+  // translated — same guarantee (says what the storefront shows
+  // meanwhile), Vietnamese copy.
   const banners = readCode('src/app/tenant-admin/branding/BannersSection.tsx');
-  assert.match(banners, /No banners yet/);
-  assert.match(banners, /default welcome banner/, 'it says what the storefront shows meanwhile');
+  assert.match(banners, /Chưa có banner nào/);
+  assert.match(banners, /banner chào mừng mặc định/, 'it says what the storefront shows meanwhile');
 
   // Board 14: translated per the 100%-Vietnamese rule.
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
@@ -594,9 +596,10 @@ test('the shipping amount field names its currency and its zero case', () => {
 });
 
 test('branding separates store identity from its uploaded assets', () => {
+  // Task 7: translated — same two sections, Vietnamese headings.
   const page = readCode('src/app/tenant-admin/branding/page.tsx');
-  assert.match(page, /Store identity/);
-  assert.match(page, /Logo, favicon and design tokens/);
+  assert.match(page, /Nhận diện cửa hàng/);
+  assert.match(page, /Logo, favicon và design tokens/);
   // A Markdown token file is not a third image field, and the upload
   // controls now say so.
   const controls = readCode('src/app/tenant-admin/BrandingUploadControls.tsx');
@@ -1171,11 +1174,12 @@ test('repeated per-row saves are distinguished by their own data', () => {
   const shipping = readCode('src/app/tenant-admin/shipping/page.tsx');
   assert.match(shipping, /submitAriaLabel=\{`Lưu phương thức giao hàng \$\{method\.name\}`\}/);
 
-  // Board 10: banners moved into Giao diện's "Banner" tab.
+  // Board 10: banners moved into Giao diện's "Banner" tab. Task 7:
+  // translated — same per-row accessible name, Vietnamese text.
   const banners = readCode('src/app/tenant-admin/branding/BannersSection.tsx');
   assert.match(
     banners,
-    /submitAriaLabel=\{`Save banner with sort order \$\{banner\.sortOrder\}`\}/,
+    /submitAriaLabel=\{`Lưu banner thứ tự \$\{banner\.sortOrder\}`\}/,
   );
 
   // None of these expose an internal id.
