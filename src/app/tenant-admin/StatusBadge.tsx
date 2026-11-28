@@ -44,6 +44,41 @@ const STATUS_TONE: Record<string, BadgeTone> = {
   archived: "neutral",
 };
 
+
+/**
+ * Vietnamese labels for the raw status tokens stored in the database.
+ * Admin is Vietnamese-first (design board 10): a "Pending" / "Fulfilled"
+ * badge was one of the last English strings on every order screen. A
+ * prefixed label ("Thanh toán: pending", "payment: failed") has only its
+ * tail translated, and an unknown token falls back to itself with its
+ * first letter upper-cased.
+ */
+const STATUS_VI: Record<string, string> = {
+  pending: "Chờ xử lý",
+  fulfilled: "Đã hoàn tất",
+  cancelled: "Đã hủy",
+  canceled: "Đã hủy",
+  succeeded: "Đã thanh toán",
+  paid: "Đã thanh toán",
+  failed: "Thất bại",
+  expired: "Hết hạn",
+  active: "Đang bán",
+  draft: "Bản nháp",
+  archived: "Lưu trữ",
+};
+const PREFIX_VI: Record<string, string> = { payment: "Thanh toán", order: "Đơn" };
+
+export function statusLabel(raw: string): string {
+  const i = raw.indexOf(": ");
+  if (i > 0) {
+    const head = raw.slice(0, i);
+    return `${PREFIX_VI[head.toLowerCase()] ?? head}: ${statusLabel(raw.slice(i + 2))}`;
+  }
+  const hit = STATUS_VI[raw.trim().toLowerCase()];
+  if (hit) return hit;
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
 export function toneForStatus(status: string | null | undefined): BadgeTone {
   if (!status) return "neutral";
   return STATUS_TONE[status.toLowerCase()] ?? "neutral";
@@ -63,9 +98,9 @@ export function StatusBadge({
   const resolved = tone ?? toneForStatus(status);
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap capitalize ${TONE[resolved]} ${className}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${TONE[resolved]} ${className}`}
     >
-      {status}
+      {statusLabel(status)}
     </span>
   );
 }

@@ -116,10 +116,10 @@ export function isCustomerSort(value: string | undefined): value is CustomerSort
 }
 
 export const CUSTOMER_SORT_LABEL: Record<CustomerSort, string> = {
-  newest: 'Newest customers',
-  last_order: 'Last order',
-  order_count: 'Order count',
-  order_value: 'Order value',
+  newest: 'Khách mới nhất',
+  last_order: 'Đơn gần nhất',
+  order_count: 'Số đơn',
+  order_value: 'Giá trị đơn',
 };
 
 /**

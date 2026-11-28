@@ -22,6 +22,7 @@ import { HELP_SECTIONS } from './help/help-content';
 import { getDailyOrderTrend } from '@/lib/analytics/order-trend';
 import { resolvePeriod, PERIODS, PERIOD_LABEL } from '@/lib/analytics/periods';
 import { ANALYTICS_TIMEZONE_LABEL, RANGE_ADJUSTMENT_MESSAGE } from '@/lib/analytics/date-range';
+import { statusLabel } from './StatusBadge';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Tổng quan' };
@@ -390,7 +391,7 @@ export default async function TenantAdminOverviewPage({
         <dl className="grid grid-cols-3 gap-3">
           {kpis.ordersByStatus.map((row) => (
             <div key={row.status} className="flex flex-col gap-0.5">
-              <dt className="text-xs text-muted-foreground capitalize">{row.status}</dt>
+              <dt className="text-xs text-muted-foreground">{statusLabel(row.status)}</dt>
               <dd className="text-xl font-semibold tabular-nums">{row.count}</dd>
             </div>
           ))}

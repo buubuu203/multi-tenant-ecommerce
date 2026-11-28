@@ -68,7 +68,7 @@ export const adminContainerClassName = 'mx-auto w-full max-w-[88rem] px-4 sm:px-
  * unrelated controls.
  */
 const buttonBase =
-  'inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 
 /** The one action a page most wants you to take. At most one per header. */
 export const adminButtonPrimaryClassName = `${buttonBase} bg-foreground text-background hover:opacity-90 focus-visible:outline-foreground`;
@@ -103,10 +103,10 @@ export const adminEyebrowClassName =
  * on colour alone (the chip's own text already says which one it is).
  */
 export const adminChipClassName =
-  'inline-flex min-h-8 items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+  'inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-surface px-3.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
 
 export const adminChipActiveClassName =
-  'inline-flex min-h-8 items-center gap-1 rounded-full border border-foreground bg-foreground px-3 py-1 text-xs font-medium text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+  'inline-flex min-h-9 items-center gap-1 rounded-full border border-foreground bg-foreground px-3.5 py-1 text-xs font-medium text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
 
 // ---------------------------------------------------------------------------
 // Surface hierarchy.

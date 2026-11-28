@@ -165,10 +165,10 @@ export function AdminNav() {
         href={href}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
-        className={`flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground lg:min-h-9 ${
+        className={`flex min-h-11 items-center gap-2.5 rounded-full px-4 py-2 text-[15px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground lg:min-h-9 ${
           active
             ? "bg-foreground font-semibold text-background"
-            : "font-medium text-muted-foreground hover:bg-surface hover:text-foreground"
+            : "font-medium text-muted-foreground hover:bg-surface-muted hover:text-foreground"
         }`}
       >
         <NavIcon href={href} />

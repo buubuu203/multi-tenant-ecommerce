@@ -40,15 +40,15 @@ export function AdminPageHeader({
   helpSectionId?: string;
 }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+    <div className="flex flex-col gap-3 px-1 pt-1 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {/* h2, not h1: the layout's h1 is the store itself, and a page is
-              a section within it. Keeps one h1 per page. */}
-          <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+          {/* h1: the layout no longer renders its own (the store name moved
+              into the sidebar card), so the page title is the page's h1. */}
+          <h1 className="admin-display">{title}</h1>
           {meta}
         </div>
-        {description && <p className={adminHelpTextClassName}>{description}</p>}
+        {description && <p className={`${adminHelpTextClassName} max-w-3xl text-[15px]`}>{description}</p>}
       </div>
       {(helpSectionId || actions) && (
         <div className="flex flex-wrap items-center gap-2">

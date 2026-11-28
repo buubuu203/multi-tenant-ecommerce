@@ -130,9 +130,9 @@ export default async function PaymentsPage({
   // Which specific manual fields are missing, so the helper text can name
   // them instead of saying "incomplete".
   const missingManual = [
-    !bankConfig?.bankName && 'bank name',
-    !bankConfig?.accountNumber && 'account number',
-    !bankConfig?.accountHolder && 'account holder',
+    !bankConfig?.bankName && 'tên ngân hàng',
+    !bankConfig?.accountNumber && 'số tài khoản',
+    !bankConfig?.accountHolder && 'chủ tài khoản',
   ].filter((v): v is string => typeof v === 'string');
 
   return (

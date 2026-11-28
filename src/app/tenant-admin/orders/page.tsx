@@ -21,7 +21,7 @@ import {
   adminEyebrowClassName,
 } from '../styles';
 import { AdminPageHeader } from '../AdminPageHeader';
-import { StatusBadge, toneForStatus } from '../StatusBadge';
+import { StatusBadge, statusLabel, toneForStatus } from '../StatusBadge';
 import { AdminTabs } from '../AdminTabs';
 import { PageGuide } from '../PageGuide';
 import { HELP_SECTIONS } from '../help/help-content';
@@ -304,13 +304,13 @@ export default async function OrdersPage({
                 key={statusTab.value || 'all'}
                 href={`/tenant-admin/orders${query ? `?${query}` : ''}`}
                 aria-current={isSelected ? 'page' : undefined}
-                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium capitalize transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
                   isSelected
                     ? 'border-transparent bg-foreground text-background'
                     : 'border-border bg-surface hover:border-foreground/30'
                 }`}
               >
-                {statusTab.label}
+                {statusLabel(statusTab.label)}
                 <span className="tabular-nums opacity-70">{statusTab.count}</span>
               </Link>
             );
