@@ -208,7 +208,7 @@ export default async function OrdersPage({
         role="search"
         aria-label="Tìm và lọc đơn hàng"
       >
-        <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs sm:flex-none">
+        <label className="flex min-w-0 basis-full flex-col gap-1 text-xs sm:basis-auto sm:flex-none">
           Tìm kiếm
           <input
             type="text"

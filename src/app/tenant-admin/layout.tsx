@@ -100,20 +100,22 @@ export default async function TenantAdminLayout({ children }: { children: ReactN
             </p>
           </div>
           <AdminNav />
-          <div className="flex flex-col gap-2 border-t border-border pt-3">
+          <div className="flex flex-wrap items-stretch gap-2 border-t border-border pt-3 lg:flex-col">
             {primaryDomain && (
               <a
                 href={`http://${primaryDomain.hostname}:3000/`}
                 target="_blank"
                 rel="noreferrer"
-                className={`${adminButtonSecondaryClassName} w-full`}
+                className={`${adminButtonSecondaryClassName} min-w-0 flex-1 lg:w-full lg:flex-none`}
               >
                 {dict.admin.viewStorefront}
                 <span aria-hidden="true">↗</span>
               </a>
             )}
-            <LocaleSwitcher className="w-full justify-center" />
-            <AdminAccountBar />
+            <LocaleSwitcher className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-surface px-5 text-sm font-semibold lg:w-full" />
+            <div className="w-full basis-full">
+              <AdminAccountBar />
+            </div>
           </div>
         </aside>
 
