@@ -55,7 +55,7 @@ export function AdminPageHeader({
         {description && <p className={`${adminHelpTextClassName} max-w-3xl text-[15px]`}>{description}</p>}
       </div>
       {(helpSectionId || actions) && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {helpSectionId && <PageHelpButton sectionId={helpSectionId} />}
           {actions}
         </div>

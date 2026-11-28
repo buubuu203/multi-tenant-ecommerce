@@ -674,7 +674,7 @@ test('the page states the limits of each figure, not just the figure', () => {
 
   assert.match(page, /không chứng minh[\s\S]{0,80}tài khoản ngân hàng/i, 'succeeded is not settlement');
   assert.match(page, /đơn COD là bình thường/i, 'pending COD is not a failure');
-  assert.match(page, /không phải đối\s+soát/i, 'rejection evidence is not reconciliation');
+  assert.match(page, /không\s+phải\s+đối\s+soát/i, 'rejection evidence is not reconciliation');
   assert.match(page, /Trang này không thể cho bạn biết điều gì/, 'the limits are named explicitly');
 });
 
