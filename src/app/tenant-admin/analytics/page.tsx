@@ -119,7 +119,7 @@ function Breakdown({
       <tbody className="divide-y divide-border">
         {rows.map((row) => (
           <tr key={row.key}>
-            <th scope="row" className="py-1.5 font-normal">
+            <th scope="row" className="py-1.5 text-left font-normal">
               {labels[row.key] ?? row.key}
             </th>
             <td className="py-1.5 text-right tabular-nums">{row.count}</td>
@@ -128,7 +128,7 @@ function Breakdown({
       </tbody>
       <tfoot>
         <tr className="border-t border-border">
-          <th scope="row" className="py-1.5 font-medium">
+          <th scope="row" className="py-1.5 text-left font-medium">
             Tổng
           </th>
           <td className="py-1.5 text-right font-medium tabular-nums">{total}</td>
