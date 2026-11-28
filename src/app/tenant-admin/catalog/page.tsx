@@ -343,45 +343,12 @@ export default async function CatalogPage({
           meta={<span className={adminEyebrowClassName}>{productCount} sản phẩm</span>}
           actions={
             <>
-              {/* Board 30/31: menu "Thêm" gom 4 lối vào liên quan tới việc
-                  thêm dữ liệu catalog vào một nơi — tất cả là điều hướng
-                  thật (không có mục nào giả), hai mục CSV cùng trỏ vào
-                  khối CSV bên dưới vì nó đã gộp cả nhập và xuất. Một
-                  <details> được dùng làm menu (không JS) để nhất quán
-                  với mọi disclosure khác của trang này. */}
-              <details className="relative">
-                <summary
-                  className={`${adminButtonSecondaryClassName} cursor-pointer list-none marker:content-none`}
-                >
-                  Thêm ▾
-                </summary>
-                <div className="absolute right-0 z-20 mt-2 flex w-56 flex-col gap-1 rounded-xl border border-border bg-surface p-2 shadow-lg">
-                  <Link
-                    href="/tenant-admin/products/new"
-                    className="rounded-md px-3 py-2 text-left text-sm hover:bg-surface-muted"
-                  >
-                    Thêm sản phẩm
-                  </Link>
-                  <a
-                    href="#csv-import-export"
-                    className="rounded-md px-3 py-2 text-left text-sm hover:bg-surface-muted"
-                  >
-                    Nhập CSV
-                  </a>
-                  <a
-                    href="#csv-import-export"
-                    className="rounded-md px-3 py-2 text-left text-sm hover:bg-surface-muted"
-                  >
-                    Xuất CSV
-                  </a>
-                  <a
-                    href="#manage-categories"
-                    className="rounded-md px-3 py-2 text-left text-sm hover:bg-surface-muted"
-                  >
-                    Thêm phân loại
-                  </a>
-                </div>
-              </details>
+              {/* Board 30: "Nhập, xuất CSV" and "Thêm sản phẩm" are the two
+                  header actions. The CSV block below is a <details>, which
+                  the browser opens natively when the fragment is followed. */}
+              <a href="#csv-import-export" className={adminButtonSecondaryClassName}>
+                Nhập, xuất CSV
+              </a>
               <Link href="/tenant-admin/products/new" className={adminButtonPrimaryClassName}>
                 Thêm sản phẩm
               </Link>
@@ -393,8 +360,8 @@ export default async function CatalogPage({
             in one block rather than as two competing full-width cards —
             and below the catalogue actions, because neither is the thing a
             merchant came here to do. */}
-        <details id="csv-import-export" className="rounded-xl bg-surface-muted">
-          <summary className="cursor-pointer list-none px-3 py-2.5 text-sm font-medium marker:content-none">
+        <details id="csv-import-export" className="admin-glass">
+          <summary className="cursor-pointer list-none px-5 py-3.5 text-base font-semibold marker:content-none">
             Nhập, xuất CSV
           </summary>
           <div className="grid gap-3 px-3 pb-3 sm:grid-cols-2">
@@ -426,11 +393,59 @@ export default async function CatalogPage({
           </div>
         </details>
 
-        <div className="flex flex-col gap-3">
+        <section className="admin-glass flex flex-col gap-4 p-5" aria-label="Lọc sản phẩm">
           {/* Board 30 review note: "Thiếu ảnh" is a quick filter, not only
               a per-row badge — and Tất cả/Đang bán/Bản nháp replace the old
               Status <select> as plain GET links (shareable URL, no client
               JS, same reasoning Pagination already uses). */}
+          <form
+            className="flex w-full flex-wrap items-end gap-3"
+            method="get"
+            aria-label="Tìm và lọc sản phẩm"
+          >
+            {/* Carries the chips' current status/missing selection forward
+                so searching or changing phân loại never silently resets
+                them. */}
+            <input type="hidden" name="status" value={status} />
+            <input type="hidden" name="missing" value={missingMedia ? '1' : ''} />
+            <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs sm:flex-none">
+              Tìm kiếm
+              <input
+                type="text"
+                name="q"
+                defaultValue={q}
+                placeholder="Tên sản phẩm"
+                className={`w-full sm:w-64 ${adminInputClassName}`}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs">
+              Phân loại
+              <select name="category" defaultValue={category} className={adminInputClassName}>
+                <option value="">Tất cả</option>
+                {categories.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="submit"
+              className={adminButtonSecondaryClassName}
+            >
+              Lọc
+            </button>
+            {/* Board 30 review note: "đưa [quản lý phân loại] cạnh bộ lọc
+                phân loại để chủ shop hiểu hai thứ cùng một chuỗi việc" —
+                jumps straight to the management disclosure below via the
+                browser's native details-revealing algorithm (no JS). */}
+            <a
+              href="#manage-categories"
+              className={`${adminButtonSecondaryClassName} sm:ml-auto`}
+            >
+              Quản lý phân loại ({categories.length})
+            </a>
+          </form>
           <div
             className="flex flex-wrap items-center gap-2"
             role="group"
@@ -463,58 +478,10 @@ export default async function CatalogPage({
             </Link>
           </div>
 
-          <form
-            className="flex w-full flex-wrap items-end gap-2"
-            method="get"
-            aria-label="Tìm và lọc sản phẩm"
-          >
-            {/* Carries the chips' current status/missing selection forward
-                so searching or changing phân loại never silently resets
-                them. */}
-            <input type="hidden" name="status" value={status} />
-            <input type="hidden" name="missing" value={missingMedia ? '1' : ''} />
-            <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs sm:flex-none">
-              Tìm kiếm
-              <input
-                type="text"
-                name="q"
-                defaultValue={q}
-                placeholder="Tên sản phẩm"
-                className={`w-full sm:w-64 ${adminInputClassName}`}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-xs">
-              Phân loại
-              <select name="category" defaultValue={category} className={adminInputClassName}>
-                <option value="">Tất cả</option>
-                {categories.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="submit"
-              className="rounded-md border border-border px-3 py-1.5 text-sm transition-colors hover:bg-surface-muted"
-            >
-              Lọc
-            </button>
-            {/* Board 30 review note: "đưa [quản lý phân loại] cạnh bộ lọc
-                phân loại để chủ shop hiểu hai thứ cùng một chuỗi việc" —
-                jumps straight to the management disclosure below via the
-                browser's native details-revealing algorithm (no JS). */}
-            <a
-              href="#manage-categories"
-              className="rounded-md px-3 py-1.5 text-sm text-muted-foreground underline-offset-2 hover:underline"
-            >
-              Quản lý phân loại ({categories.length})
-            </a>
-          </form>
-        </div>
+        </section>
 
-        <details id="manage-categories" className="rounded-xl bg-surface-muted">
-          <summary className="cursor-pointer list-none px-3 py-2.5 text-sm font-medium marker:content-none">
+        <details id="manage-categories" className="admin-glass">
+          <summary className="cursor-pointer list-none px-5 py-3.5 text-base font-semibold marker:content-none">
             Quản lý phân loại ({categories.length})
           </summary>
           <div className="grid gap-3 px-3 pb-3 sm:grid-cols-2">
