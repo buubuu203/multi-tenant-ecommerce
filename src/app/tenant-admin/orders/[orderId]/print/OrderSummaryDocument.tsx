@@ -1,4 +1,11 @@
 import { formatVnd } from '../../../format';
+import { statusLabel } from '../../../StatusBadge';
+
+const PAYMENT_METHOD_VI: Record<string, string> = {
+  cod: 'Thanh toán khi nhận hàng (COD)',
+  bank_transfer: 'Chuyển khoản ngân hàng',
+  momo: 'MoMo',
+};
 import type { PrintableOrder } from '@/lib/order-print';
 import { DocumentHeader, RecipientBlock, documentSheetClassName } from './DocumentChrome';
 
@@ -22,15 +29,15 @@ export function OrderSummaryDocument({ order }: { order: PrintableOrder }) {
           {/* Words, not colour: this prints in monochrome. */}
           <p>
             <span className="text-muted-foreground">Trạng thái: </span>
-            <span className="font-medium">{order.status}</span>
+            <span className="font-medium">{statusLabel(order.status)}</span>
           </p>
           <p>
             <span className="text-muted-foreground">Phương thức thanh toán: </span>
-            <span className="font-medium">{order.paymentMethod}</span>
+            <span className="font-medium">{PAYMENT_METHOD_VI[order.paymentMethod] ?? order.paymentMethod}</span>
           </p>
           <p>
             <span className="text-muted-foreground">Trạng thái thanh toán: </span>
-            <span className="font-medium">{order.paymentStatus ?? 'chưa ghi nhận'}</span>
+            <span className="font-medium">{order.paymentStatus ? statusLabel(order.paymentStatus) : 'chưa ghi nhận'}</span>
           </p>
           {order.shipping.methodName && (
             <p>

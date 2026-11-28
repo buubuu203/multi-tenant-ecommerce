@@ -100,7 +100,7 @@ export function PageGuide({
   return (
     <section
       aria-label={dict.admin.pageGuideReopenButton}
-      className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-muted p-4 sm:p-5"
+      className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-muted admin-glass p-4 sm:p-5"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
@@ -119,7 +119,7 @@ export function PageGuide({
       <button
         type="button"
         onClick={hide}
-        className="inline-flex min-h-11 w-fit items-center rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground lg:min-h-9"
+        className="inline-flex min-h-11 w-fit items-center rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground lg:min-h-9"
       >
         {dict.admin.pageGuideHideButton}
       </button>
