@@ -38,6 +38,7 @@ export default async function OrderDetailPage({
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
+        eyebrow="Kinh doanh · Đơn hàng"
         title="Đơn hàng"
         description={
           <>

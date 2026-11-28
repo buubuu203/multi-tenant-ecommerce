@@ -74,6 +74,7 @@ export default async function PaymentsPage({
     return (
       <div className={adminPageClassName}>
         <AdminPageHeader
+          eyebrow="Thiết lập · Thanh toán"
           title="Thanh toán"
           description="Một phương thức chỉ hiện ở trang thanh toán khi vừa được bật vừa cấu hình đầy đủ."
           helpSectionId="van-hanh-thanh-toan"
@@ -142,6 +143,7 @@ export default async function PaymentsPage({
           fields it governs, which is what keeps the first control high on
           a 375px screen. */}
       <AdminPageHeader
+        eyebrow="Thiết lập · Thanh toán"
         title="Thanh toán"
         description="Một phương thức chỉ hiện ở trang thanh toán khi vừa được bật vừa cấu hình đầy đủ."
         helpSectionId="thanh-toan"

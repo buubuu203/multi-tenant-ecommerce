@@ -70,6 +70,7 @@ export default async function BrandingPage({
     return (
       <div className={adminPageClassName}>
         <AdminPageHeader
+          eyebrow="Thiết lập · Giao diện"
           title="Giao diện"
           description="Thương hiệu, banner, chân trang và thông báo của cửa hàng."
           helpSectionId="thuong-hieu"
@@ -89,6 +90,7 @@ export default async function BrandingPage({
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
+        eyebrow="Thiết lập · Giao diện"
         title="Giao diện"
         description="Thương hiệu, banner, chân trang và thông báo của cửa hàng."
         helpSectionId="thuong-hieu"

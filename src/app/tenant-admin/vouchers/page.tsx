@@ -31,6 +31,7 @@ export default async function VouchersPage() {
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
+        eyebrow="Kinh doanh · Khuyến mãi"
         title="Khuyến mãi"
         description="Mã giảm giá và khuyến mãi tự động cho cửa hàng. Không có giảm giá theo từng sản phẩm ở đây — cấu hình đó nằm ở trang sửa sản phẩm (Danh mục)."
         helpSectionId="khuyen-mai"

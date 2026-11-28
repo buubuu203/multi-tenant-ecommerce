@@ -32,16 +32,20 @@ export function AdminPageHeader({
    * document itself.
    */
   helpSectionId,
+  /** Board eyebrow above the h1, e.g. "Kinh doanh · Đơn hàng". */
+  eyebrow,
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
   meta?: ReactNode;
   helpSectionId?: string;
+  eyebrow?: string;
 }) {
   return (
     <div className="flex flex-col gap-3 px-1 pt-1 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
       <div className="flex min-w-0 flex-col gap-1">
+        {eyebrow && <p className="admin-kicker">{eyebrow}</p>}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {/* h1: the layout no longer renders its own (the store name moved
               into the sidebar card), so the page title is the page's h1. */}

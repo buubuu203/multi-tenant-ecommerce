@@ -185,6 +185,7 @@ export default async function AnalyticsPage({
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
+        eyebrow="Kinh doanh · Phân tích"
         title="Phân tích"
         description="Số liệu đếm chính xác từ đơn hàng, thanh toán, khách hàng và tồn kho mà cửa hàng này đã ghi nhận. Mỗi con số đều được định nghĩa ngay trên trang."
         helpSectionId="phan-tich"

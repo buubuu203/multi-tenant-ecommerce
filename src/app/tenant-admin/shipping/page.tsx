@@ -44,6 +44,7 @@ export default async function ShippingPage() {
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
+        eyebrow="Thiết lập · Vận chuyển"
         title={dict.admin.shipping}
         description={dict.admin.shippingEstimateDescription}
         helpSectionId="van-chuyen"

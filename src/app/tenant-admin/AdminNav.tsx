@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { useDictionary } from "@/lib/i18n/use-dictionary";
 import { useOverlayA11y } from "./useOverlayA11y";
+import { NAV_ICON_MARKUP } from "./admin-icons";
 
 /**
  * The Tenant Admin information architecture (board 10, "10 mục + Hướng dẫn
@@ -78,40 +79,21 @@ const GROUP_ORDER: { group: NavGroupKey; labelKey: string }[] = [
  * accessible name, and an icon that repeats that name just makes a screen
  * reader say everything twice.
  */
-const ICON_PATHS: Record<string, string> = {
-  "/tenant-admin": "M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5",
-  "/tenant-admin/orders": "M4 7h16M4 12h16M4 17h10",
-  "/tenant-admin/customers":
-    "M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm11.5 9v-1a4 4 0 0 0-3-3.9",
-  "/tenant-admin/catalog": "M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z",
-  "/tenant-admin/vouchers": "M2 9.5 12 4l10 5.5M4.5 20V11m15 9V11M9 20v-5a3 3 0 1 1 6 0v5",
-  "/tenant-admin/analytics": "M4 20V10m5 10V4m5 16v-7m5 7V8",
-  "/tenant-admin/branding":
-    "M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.6-1.4-.3-.4-.4-.8-.4-1.1 0-.8.7-1.5 1.5-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z",
-  "/tenant-admin/payments": "M3 7h18v10H3V7Zm0 4h18",
-  "/tenant-admin/shipping":
-    "M3 7h11v9H3V7Zm11 3h4l3 3v3h-7v-6ZM7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
-  "/tenant-admin/privacy": "M12 3 5 6v5c0 4.5 2.9 8.3 7 10 4.1-1.7 7-5.5 7-10V6l-7-3Zm-3 9 2 2 4-4",
-  "/tenant-admin/help": "M9.1 9a3 3 0 0 1 5.82 1c0 2-3 2-3 4M12 17h.01",
-};
-
 function NavIcon({ href }: { href: string }) {
-  const d = ICON_PATHS[href];
-  if (!d) return null;
+  const markup = NAV_ICON_MARKUP[href];
+  if (!markup) return null;
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="size-[18px] shrink-0"
+      className="size-5 shrink-0"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-    >
-      <path d={d} />
-      {href === "/tenant-admin/help" && <circle cx="12" cy="12" r="9" />}
-    </svg>
+      dangerouslySetInnerHTML={{ __html: markup }}
+    />
   );
 }
 

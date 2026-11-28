@@ -60,6 +60,7 @@ export default async function CustomersPage({
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
+        eyebrow="Kinh doanh · Khách hàng"
         title="Khách hàng"
         description="Tất cả khách đã từng đặt hàng ở cửa hàng này, dựng từ lịch sử đơn hàng. Chỉ đọc."
         helpSectionId="khach-hang"

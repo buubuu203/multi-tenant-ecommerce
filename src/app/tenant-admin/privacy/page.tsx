@@ -28,6 +28,7 @@ export default async function TenantPrivacyPage() {
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
+        eyebrow="Thiết lập · Quyền riêng tư"
         title={dict.privacy.adminTitle}
         description={dict.privacy.adminDescription}
         helpSectionId="quyen-rieng-tu"

@@ -107,6 +107,7 @@ export default async function OrdersPage({
     return (
       <div className={adminPageClassName}>
         <AdminPageHeader
+          eyebrow="Kinh doanh · Đơn hàng"
           title="Đơn hàng"
           description="Chuẩn bị giao và chứng từ in cho từng đơn."
           helpSectionId="don-hang"
@@ -184,6 +185,7 @@ export default async function OrdersPage({
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
+        eyebrow="Kinh doanh · Đơn hàng"
         title="Đơn hàng"
         description="Mọi đơn hàng đã đặt tại cửa hàng này. Chọn nhiều đơn để cập nhật cùng lúc."
         helpSectionId="don-hang"

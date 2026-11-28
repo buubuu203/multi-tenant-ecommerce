@@ -11,8 +11,6 @@ import { useDictionary } from '@/lib/i18n/use-dictionary';
 import {
   productInputClassName,
   productLabelClassName,
-  productFieldGroupClassName,
-  productSectionHeadingClassName,
 } from './styles';
 
 // Step 50 (revised): now rendered on its own page
@@ -43,111 +41,127 @@ export function CreateProductForm({
   const [uploading, setUploading] = useState(false);
   const dict = useDictionary();
 
+  const cardClass = 'admin-glass flex flex-col gap-4 p-5 sm:p-6';
+  const cardTitleClass = 'text-[22px] font-semibold tracking-tight';
+  const noteClass = 'rounded-2xl bg-surface-muted p-3.5 text-sm text-muted-foreground';
+
   return (
     <ActionForm
       action={createProductAction}
       submitLabel="Thêm sản phẩm"
       successMessage="Đã tạo sản phẩm."
-      className="flex max-w-3xl flex-col gap-6 pb-4"
+      className="flex flex-col gap-5 pb-4"
       disabled={uploading}
       stickyFooter
       footerNote={uploading ? 'Còn file đang tải' : undefined}
     >
-      <div className={productFieldGroupClassName}>
-        <div>
-          <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-            Danh mục
+      <section className={cardClass} aria-labelledby="create-basic">
+        <h2 id="create-basic" className={cardTitleClass}>
+          Thông tin cơ bản
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <label className={`${productLabelClassName} lg:col-span-2`}>
+            Tên sản phẩm
+            <input name="name" placeholder="Giá treo tường 3D" className={productInputClassName} />
+          </label>
+          <label className={productLabelClassName}>
+            Phân loại
+            <select name="categoryId" defaultValue="" className={productInputClassName}>
+              <option value="">Chưa phân loại</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={productLabelClassName}>
+            Trạng thái
+            <select name="status" defaultValue="draft" className={productInputClassName}>
+              {PRODUCT_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {PRODUCT_STATUS_LABELS[status]}
+                </option>
+              ))}
+            </select>
+            <FieldHint>Nháp: không hiện ở cửa hàng · Đang bán · Lưu trữ</FieldHint>
+          </label>
+          <label className={productLabelClassName}>
+            Giá bán (₫)
+            <input
+              name="price"
+              inputMode="numeric"
+              placeholder="180000"
+              className={productInputClassName}
+            />
+            <FieldHint>Giá niêm yết, chưa trừ giảm giá.</FieldHint>
+          </label>
+          <label className={productLabelClassName}>
+            {dict.products.weightInputLabel}
+            <input
+              name="weightGrams"
+              type="number"
+              min="1"
+              step="1"
+              required
+              placeholder="320"
+              className={productInputClassName}
+            />
+            <FieldHint>{dict.products.weightInputHint}</FieldHint>
+          </label>
+          {/* Not real inputs — see the file's own doc comment for why SKU
+              and stock are not fields on THIS form. */}
+          <p className={`${noteClass} sm:col-span-2`}>
+            <strong className="font-medium text-foreground">SKU và tồn kho</strong> được nhập ngay
+            sau khi tạo xong, ở trang sửa sản phẩm — tạo xong là chuyển tới đó luôn.
           </p>
-          <h2 className={productSectionHeadingClassName}>Thông tin cơ bản</h2>
         </div>
-        <label className={productLabelClassName}>
-          Tên sản phẩm
-          <input name="name" className={productInputClassName} />
-        </label>
-        <label className={productLabelClassName}>
-          Giá bán (₫)
-          <input name="price" inputMode="numeric" className={productInputClassName} />
-          <FieldHint>Giá niêm yết, chưa trừ giảm giá.</FieldHint>
-        </label>
-        <label className={productLabelClassName}>
-          {dict.products.weightInputLabel}
-          <input
-            name="weightGrams"
-            type="number"
-            min="1"
-            step="1"
-            required
-            className={productInputClassName}
-          />
-          <FieldHint>{dict.products.weightInputHint}</FieldHint>
-        </label>
-        <label className={productLabelClassName}>
-          Phân loại
-          <select name="categoryId" defaultValue="" className={productInputClassName}>
-            <option value="">Chưa phân loại</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </label>
+      </section>
 
-        {/* Not real inputs — see the file's own doc comment for why SKU,
-            stock and discount are not fields on THIS form. */}
-        <div className="flex flex-col gap-1 rounded-lg bg-surface-muted p-3 text-xs text-muted-foreground">
-          <p>
-            <strong className="font-medium text-foreground">SKU, tồn kho và biến thể</strong> được
-            thêm ngay sau khi tạo xong, ở trang sửa sản phẩm — tạo xong là chuyển tới đó luôn.
-          </p>
-        </div>
-      </div>
-
-      <div className={productFieldGroupClassName}>
-        <h2 className={productSectionHeadingClassName}>Giảm giá theo sản phẩm</h2>
-        <div className="flex flex-col gap-1 rounded-lg bg-surface-muted p-3 text-xs text-muted-foreground">
-          <p>
-            Chưa cấu hình được ở bước tạo — thêm giảm giá sau khi tạo xong, ở trang sửa sản phẩm.
-            Mã giảm giá theo đơn (voucher) nằm ở trang Khuyến mãi, không liên quan tới đây.
-          </p>
-        </div>
-      </div>
-
-      <div className={productFieldGroupClassName}>
-        <h2 className={productSectionHeadingClassName}>Mô tả</h2>
-        <label className={productLabelClassName}>
-          Không bắt buộc — hỗ trợ định dạng Markdown
-          <DescriptionEditor />
-        </label>
-      </div>
-
-      <div className={productFieldGroupClassName}>
-        {/* No section <h2> here — ProductMediaGallery carries its own
-            heading ("Ảnh và video sản phẩm") now that it is translated,
-            and a second, near-identical Vietnamese heading stacked
-            directly above it read as a duplicated section (board 31 QA,
-            caught in this pass's own screenshot review). Catalog's
-            per-product editor already relies on that same internal
-            heading with no outer one either. */}
+      <section className={cardClass} aria-labelledby="create-media">
+        {/* ProductMediaGallery carries its own heading ("Ảnh và video sản
+            phẩm"); a second outer heading would duplicate it. */}
         <ProductMediaGallery onUploadingChange={setUploading} />
         {uploading && (
           <p className="text-sm text-muted-foreground">Đang chờ ảnh/video tải lên xong…</p>
         )}
-      </div>
+      </section>
 
-      <div className={productFieldGroupClassName}>
-        <h2 className={productSectionHeadingClassName}>Trạng thái</h2>
-        <label className={productLabelClassName}>
-          Hiển thị
-          <select name="status" defaultValue="draft" className={productInputClassName}>
-            {PRODUCT_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {PRODUCT_STATUS_LABELS[status]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <section className={cardClass} aria-labelledby="create-variants">
+        <div>
+          <h2 id="create-variants" className={cardTitleClass}>
+            Biến thể
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Thêm tùy chọn (màu, size…) rồi tạo biến thể ở trang sửa sản phẩm, ngay sau khi tạo
+            xong. Mỗi biến thể có SKU, giá, tồn kho riêng.
+          </p>
+        </div>
+      </section>
+
+      <section className={cardClass} aria-labelledby="create-discount">
+        <div>
+          <h2 id="create-discount" className={cardTitleClass}>
+            Giảm giá theo sản phẩm
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Cấu hình giảm giá ở trang sửa sản phẩm sau khi tạo xong. Mã giảm giá theo đơn
+            (voucher) nằm ở trang Khuyến mãi, không liên quan tới đây.
+          </p>
+        </div>
+      </section>
+
+      <section className={cardClass} aria-labelledby="create-desc">
+        <div>
+          <h2 id="create-desc" className={cardTitleClass}>
+            Mô tả
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Không bắt buộc — soạn thảo có định dạng Markdown. Khách thấy y như bạn soạn.
+          </p>
+        </div>
+        <DescriptionEditor />
+      </section>
     </ActionForm>
   );
 }

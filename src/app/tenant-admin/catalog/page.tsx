@@ -336,6 +336,7 @@ export default async function CatalogPage({
           them in a second card flattened the whole screen into one slab. */}
       <section className="flex flex-col gap-4">
         <AdminPageHeader
+          eyebrow="Kinh doanh · Danh mục"
           title="Sản phẩm"
           description="Tất cả sản phẩm bạn đang bán. Mở một sản phẩm để sửa thông tin, biến thể, tồn kho, ảnh và giảm giá."
           helpSectionId="san-pham"
