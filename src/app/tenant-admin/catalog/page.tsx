@@ -29,6 +29,7 @@ import { ImportProductsForm } from '../ImportProductsForm';
 import { ExportCsvButton } from '../ExportCsvButton';
 import { AdminPageHeader } from '../AdminPageHeader';
 import { StatusBadge } from '../StatusBadge';
+import { Modal } from '../Modal';
 import { EmptyState } from '../EmptyState';
 import { ProductMediaGallery } from '../ProductMediaGallery';
 import { DescriptionEditor } from '../DescriptionEditor';
@@ -45,7 +46,6 @@ import {
   adminPanelClassName,
   adminPanelTitleClassName,
   adminSubtleClassName,
-  adminEyebrowClassName,
   adminButtonPrimaryClassName,
   adminButtonSecondaryClassName,
   adminChipClassName,
@@ -219,6 +219,7 @@ export default async function CatalogPage({
   const category = typeof params.category === 'string' ? params.category : '';
   const missingMedia = params.missing === '1';
   const page = Number(params.page) > 0 ? Math.floor(Number(params.page)) : 1;
+  const modal = typeof params.modal === 'string' ? params.modal : '';
 
   // Carries every current filter forward except `page` (reset to 1,
   // since a changed filter invalidates the current page position) and
@@ -336,19 +337,18 @@ export default async function CatalogPage({
           them in a second card flattened the whole screen into one slab. */}
       <section className="flex flex-col gap-4">
         <AdminPageHeader
-          eyebrow="Kinh doanh · Danh mục"
+          eyebrow={`Kinh doanh · Danh mục · ${productCount} sản phẩm`}
           title="Sản phẩm"
-          description="Tất cả sản phẩm bạn đang bán. Mở một sản phẩm để sửa thông tin, biến thể, tồn kho, ảnh và giảm giá."
           helpSectionId="san-pham"
-          meta={<span className={adminEyebrowClassName}>{productCount} sản phẩm</span>}
           actions={
             <>
-              {/* Board 30: "Nhập, xuất CSV" and "Thêm sản phẩm" are the two
-                  header actions. The CSV block below is a <details>, which
-                  the browser opens natively when the fragment is followed. */}
-              <a href="#csv-import-export" className={adminButtonSecondaryClassName}>
+              {/* Board 10 (Admin-Catalog): "Nhập, xuất CSV" and "Quản lý
+                  phân loại" both move off the vertical flow and into
+                  modals — the first from the header, the second from the
+                  filter card's own button beside it (see below). */}
+              <Link href="/tenant-admin/catalog?modal=csv" className={adminButtonSecondaryClassName}>
                 Nhập, xuất CSV
-              </a>
+              </Link>
               <Link href="/tenant-admin/products/new" className={adminButtonPrimaryClassName}>
                 Thêm sản phẩm
               </Link>
@@ -356,93 +356,44 @@ export default async function CatalogPage({
           }
         />
 
-        {/* Import and export are related data chores, so they sit together
-            in one block rather than as two competing full-width cards —
-            and below the catalogue actions, because neither is the thing a
-            merchant came here to do. */}
-        <details id="csv-import-export" className="admin-glass">
-          <summary className="cursor-pointer list-none px-5 py-3.5 text-base font-semibold marker:content-none">
-            Nhập, xuất CSV
-          </summary>
-          <div className="grid gap-3 px-3 pb-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
-              <h3 className="text-sm font-medium">Nhập sản phẩm (CSV)</h3>
-              <p className="text-xs text-muted-foreground">
-                Đơn giản: tên, giá, trạng thái (không bắt buộc, mặc định là bản nháp). Mở rộng: thêm
-                sku để cập nhật sản phẩm hiện có theo SKU, cùng mô tả, phân loại, tồn kho và cách
-                tính tồn. Tối đa 500 dòng, 1 MB. Có thể thêm ảnh/video sau, ở trang sửa sản phẩm.
-              </p>
-              <ImportProductsForm
-                previewAction={previewProductsImportAction}
-                importAction={importProductsAction}
-              />
-            </div>
-
-            <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
-              <h3 className="text-sm font-medium">Xuất sản phẩm (CSV)</h3>
-              <p className="text-xs text-muted-foreground">
-                Mỗi dòng là một biến thể, gồm cả bản nháp và biến thể đã lưu trữ, có SKU, giá, giảm
-                giá (nếu có), trọng lượng sản phẩm và tồn kho hiện tại. Mở được trong Excel, giữ
-                nguyên tiếng Việt có dấu. Không chứa dữ liệu khách hàng.
-              </p>
-              <div className="mt-auto">
-                <ExportCsvButton dataset="products" label="sản phẩm" />
-              </div>
-            </div>
-          </div>
-        </details>
-
+        {/* One filter card: a wide name search, "Quản lý phân loại (N)"
+            beside it, and a row of quick-filter chips below — Tất cả /
+            Đang bán / Bản nháp / Thiếu ảnh · N / Phân loại: <tên>. The
+            category chip is itself a <details> disclosure listing every
+            category as a GET link, so picking one needs no client JS. */}
         <section className="admin-glass flex flex-col gap-4 p-5" aria-label="Lọc sản phẩm">
-          {/* Board 30 review note: "Thiếu ảnh" is a quick filter, not only
-              a per-row badge — and Tất cả/Đang bán/Bản nháp replace the old
-              Status <select> as plain GET links (shareable URL, no client
-              JS, same reasoning Pagination already uses). */}
           <form
-            className="flex w-full flex-wrap items-end gap-3"
+            className="flex w-full flex-wrap items-center gap-3"
             method="get"
             aria-label="Tìm và lọc sản phẩm"
           >
-            {/* Carries the chips' current status/missing selection forward
-                so searching or changing phân loại never silently resets
+            {/* Carries the chips' current status/missing/category
+                selection forward so searching never silently resets
                 them. */}
             <input type="hidden" name="status" value={status} />
             <input type="hidden" name="missing" value={missingMedia ? '1' : ''} />
-            <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs sm:flex-none">
-              Tìm kiếm
+            <input type="hidden" name="category" value={category} />
+            <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs">
+              <span className="sr-only">Tìm theo tên sản phẩm</span>
               <input
                 type="text"
                 name="q"
                 defaultValue={q}
-                placeholder="Tên sản phẩm"
-                className={`w-full sm:w-64 ${adminInputClassName}`}
+                placeholder="Tìm theo tên sản phẩm"
+                className={`w-full ${adminInputClassName}`}
               />
-            </label>
-            <label className="flex flex-col gap-1 text-xs">
-              Phân loại
-              <select name="category" defaultValue={category} className={adminInputClassName}>
-                <option value="">Tất cả</option>
-                {categories.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.name}
-                  </option>
-                ))}
-              </select>
             </label>
             <button type="submit" className={adminButtonSecondaryClassName}>
               Lọc
             </button>
-            {/* Board 30 review note: "đưa [quản lý phân loại] cạnh bộ lọc
-                phân loại để chủ shop hiểu hai thứ cùng một chuỗi việc" —
-                jumps straight to the management disclosure below via the
-                browser's native details-revealing algorithm (no JS). */}
-            <a href="#manage-categories" className={`${adminButtonSecondaryClassName} sm:ml-auto`}>
+            <Link href="/tenant-admin/catalog?modal=categories" className={adminButtonSecondaryClassName}>
               Quản lý phân loại ({categories.length})
-            </a>
+            </Link>
           </form>
           <div
             className="flex flex-wrap items-center gap-2"
             role="group"
-            aria-label="Lọc nhanh theo trạng thái"
+            aria-label="Lọc nhanh theo trạng thái và phân loại"
           >
             <Link
               href={buildCatalogHref({ status: undefined })}
@@ -469,81 +420,146 @@ export default async function CatalogPage({
             >
               Thiếu ảnh{missingMediaCount > 0 ? ` · ${missingMediaCount}` : ''}
             </Link>
+            <details className="relative inline-block">
+              <summary
+                className={`list-none marker:content-none [&::-webkit-details-marker]:hidden ${
+                  category ? adminChipActiveClassName : adminChipClassName
+                }`}
+                style={{ cursor: 'pointer' }}
+              >
+                Phân loại: {category ? categories.find((c) => c.id === category)?.name ?? '—' : 'Tất cả'}
+              </summary>
+              <div className="absolute top-full left-0 z-20 mt-1.5 flex max-h-72 min-w-48 flex-col gap-0.5 overflow-y-auto rounded-xl border border-border bg-surface p-1.5 shadow-lg">
+                <Link
+                  href={buildCatalogHref({ category: undefined })}
+                  className="rounded-md px-2.5 py-1.5 text-sm hover:bg-surface-muted"
+                >
+                  Tất cả
+                </Link>
+                {categories.map((option) => (
+                  <Link
+                    key={option.id}
+                    href={buildCatalogHref({ category: option.id })}
+                    className="rounded-md px-2.5 py-1.5 text-sm hover:bg-surface-muted"
+                  >
+                    {option.name}
+                  </Link>
+                ))}
+              </div>
+            </details>
           </div>
         </section>
 
-        <details id="manage-categories" className="admin-glass">
-          <summary className="cursor-pointer list-none px-5 py-3.5 text-base font-semibold marker:content-none">
-            Quản lý phân loại ({categories.length})
-          </summary>
-          <div className="grid gap-3 px-3 pb-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
-              <h3 className="text-sm font-medium">Thêm phân loại</h3>
-              <ActionForm
-                action={createProductCategoryAction}
-                submitLabel="Thêm phân loại"
-                successMessage="Đã thêm phân loại."
-                className="flex flex-col gap-3"
-              >
-                <label className={adminLabelClassName}>
-                  Tên phân loại
-                  <input name="name" className={adminInputClassName} />
-                </label>
-              </ActionForm>
+        {modal === 'csv' && (
+          <Modal
+            title="Nhập, xuất CSV"
+            closeHref="/tenant-admin/catalog"
+            widthClassName="max-w-3xl"
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-2 rounded-2xl bg-surface-muted p-4">
+                <h3 className="text-sm font-medium">Nhập sản phẩm (CSV)</h3>
+                <p className="text-xs text-muted-foreground">
+                  Đơn giản: tên, giá, trạng thái (không bắt buộc, mặc định là bản nháp). Mở rộng: thêm
+                  sku để cập nhật sản phẩm hiện có theo SKU, cùng mô tả, phân loại, tồn kho và cách
+                  tính tồn. Tối đa 500 dòng, 1 MB. Có thể thêm ảnh/video sau, ở trang sửa sản phẩm.
+                </p>
+                <ImportProductsForm
+                  previewAction={previewProductsImportAction}
+                  importAction={importProductsAction}
+                />
+              </div>
+
+              <div className="flex flex-col gap-2 rounded-2xl bg-surface-muted p-4">
+                <h3 className="text-sm font-medium">Xuất sản phẩm (CSV)</h3>
+                <p className="text-xs text-muted-foreground">
+                  Mỗi dòng là một biến thể, gồm cả bản nháp và biến thể đã lưu trữ, có SKU, giá, giảm
+                  giá (nếu có), trọng lượng sản phẩm và tồn kho hiện tại. Mở được trong Excel, giữ
+                  nguyên tiếng Việt có dấu. Không chứa dữ liệu khách hàng.
+                </p>
+                <div className="mt-auto">
+                  <ExportCsvButton dataset="products" label="sản phẩm" />
+                </div>
+              </div>
             </div>
-            <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
-              <h3 className="text-sm font-medium">Phân loại trong cửa hàng</h3>
-              {categories.length === 0 ? (
-                <p className="text-xs text-muted-foreground">Chưa có phân loại nào.</p>
-              ) : (
-                <ul className="flex flex-col divide-y divide-border">
-                  {categories.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex items-center justify-between gap-3 py-2 text-sm"
-                    >
-                      <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <ActionForm
-                          action={updateProductCategoryAction}
-                          submitLabel="Lưu phân loại"
-                          submitAriaLabel={`Lưu phân loại ${item.name}`}
-                          successMessage="Đã lưu phân loại."
+          </Modal>
+        )}
+
+        {modal === 'categories' && (
+          <Modal
+            title={`Quản lý phân loại (${categories.length})`}
+            closeHref="/tenant-admin/catalog"
+            widthClassName="max-w-3xl"
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-2 rounded-2xl bg-surface-muted p-4">
+                <h3 className="text-sm font-medium">Thêm phân loại</h3>
+                <ActionForm
+                  action={createProductCategoryAction}
+                  submitLabel="Thêm phân loại"
+                  successMessage="Đã thêm phân loại."
+                  className="flex flex-col gap-3"
+                >
+                  <label className={adminLabelClassName}>
+                    Tên phân loại
+                    <input name="name" className={adminInputClassName} />
+                  </label>
+                </ActionForm>
+              </div>
+              <div className="flex flex-col gap-2 rounded-2xl bg-surface-muted p-4">
+                <h3 className="text-sm font-medium">Phân loại trong cửa hàng</h3>
+                {categories.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">Chưa có phân loại nào.</p>
+                ) : (
+                  <ul className="flex flex-col divide-y divide-border">
+                    {categories.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 py-2 text-sm"
+                      >
+                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                          <ActionForm
+                            action={updateProductCategoryAction}
+                            submitLabel="Lưu phân loại"
+                            submitAriaLabel={`Lưu phân loại ${item.name}`}
+                            successMessage="Đã lưu phân loại."
+                            className="flex items-center gap-2"
+                          >
+                            <input type="hidden" name="categoryId" value={item.id} />
+                            <label className="sr-only" htmlFor={`category-${item.id}`}>
+                              Tên phân loại
+                            </label>
+                            <input
+                              id={`category-${item.id}`}
+                              name="name"
+                              defaultValue={item.name}
+                              className={`min-w-0 flex-1 ${adminInputClassName}`}
+                            />
+                          </ActionForm>
+                          <span className="text-xs text-muted-foreground">
+                            {item._count.products} sản phẩm
+                          </span>
+                        </div>
+                        <ConfirmActionForm
+                          action={deleteProductCategoryAction}
+                          submitLabel="Xóa phân loại"
+                          variant="danger"
                           className="flex items-center gap-2"
+                          confirmMessage={`Xóa phân loại "${item.name}"? ${item._count.products} sản phẩm của phân loại này sẽ chuyển sang chưa phân loại, không bị xóa.`}
                         >
                           <input type="hidden" name="categoryId" value={item.id} />
-                          <label className="sr-only" htmlFor={`category-${item.id}`}>
-                            Tên phân loại
-                          </label>
-                          <input
-                            id={`category-${item.id}`}
-                            name="name"
-                            defaultValue={item.name}
-                            className={`min-w-0 flex-1 ${adminInputClassName}`}
-                          />
-                        </ActionForm>
-                        <span className="text-xs text-muted-foreground">
-                          {item._count.products} sản phẩm
-                        </span>
-                      </div>
-                      <ConfirmActionForm
-                        action={deleteProductCategoryAction}
-                        submitLabel="Xóa phân loại"
-                        variant="danger"
-                        className="flex items-center gap-2"
-                        confirmMessage={`Xóa phân loại "${item.name}"? ${item._count.products} sản phẩm của phân loại này sẽ chuyển sang chưa phân loại, không bị xóa.`}
-                      >
-                        <input type="hidden" name="categoryId" value={item.id} />
-                      </ConfirmActionForm>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p className="text-xs text-muted-foreground">
-                Xóa phân loại không xóa sản phẩm — sản phẩm sẽ chuyển sang chưa phân loại.
-              </p>
+                        </ConfirmActionForm>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  Xóa phân loại không xóa sản phẩm — sản phẩm sẽ chuyển sang chưa phân loại.
+                </p>
+              </div>
             </div>
-          </div>
-        </details>
+          </Modal>
+        )}
 
         {/* The products table that used to sit here is gone. Its five
             columns — name, status, variant count, price, and an "Open
