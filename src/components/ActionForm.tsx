@@ -53,6 +53,8 @@ export function ActionForm<T>({
   disabled = false,
   variant = 'default',
   submitAriaLabel,
+  stickyFooter = false,
+  footerNote,
 }: {
   action: (prevState: ActionResult<T> | null, formData: FormData) => Promise<ActionResult<T>>;
   children: React.ReactNode;
@@ -80,6 +82,21 @@ export function ActionForm<T>({
    * reader listing them out of context.
    */
   submitAriaLabel?: string;
+  /**
+   * Board 31: "thanh lưu dính đáy" — a long form (product creation, with
+   * media still uploading) keeps Save reachable without scrolling.
+   * Defaults to false, so every other existing caller is byte-identical
+   * to before this prop existed.
+   */
+  stickyFooter?: boolean;
+  /**
+   * Shown beside the submit button whenever the form owns its own
+   * layout — e.g. a status note ("Còn file đang tải"), or a real
+   * `<button type="reset">` that discards edits back to their loaded
+   * values (native form reset, no JS, no extra request). Omitted by
+   * every existing caller, so this is additive only.
+   */
+  footerNote?: React.ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
 
@@ -120,16 +137,35 @@ export function ActionForm<T>({
     </>
   );
 
+  const footer = stickyFooter ? (
+    <div className="sticky bottom-4 z-10 flex justify-end">
+      <div className="flex flex-wrap items-center gap-3 rounded-full bg-surface px-4 py-2 shadow-lg ring-1 ring-border">
+        {footerNote && <span className="text-xs text-muted-foreground">{footerNote}</span>}
+        {submit}
+      </div>
+    </div>
+  ) : ownsLayout ? (
+    <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
+      {footerNote}
+      {submit}
+    </div>
+  ) : (
+    // A caller that already owns its layout (its className names `flex`,
+    // `grid`, etc. for its OWN fields) skips the border-t row above, so
+    // footerNote has to ride along here too — otherwise a caller whose
+    // field wrapper happens to say `flex` (e.g. a tall product form using
+    // `flex flex-col gap-8` for its own spacing) would silently lose a
+    // footerNote it passed, with no error and no visual sign why.
+    <>
+      {footerNote}
+      {submit}
+    </>
+  );
+
   return (
     <form action={formAction} className={mergeFormClassName(className)} aria-busy={pending}>
       {children}
-      {ownsLayout ? (
-        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
-          {submit}
-        </div>
-      ) : (
-        submit
-      )}
+      {footer}
     </form>
   );
 }

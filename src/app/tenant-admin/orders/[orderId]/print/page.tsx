@@ -9,8 +9,7 @@ import {
   type PrintableOrder,
 } from '@/lib/order-print';
 import { OrderSummaryDocument } from './OrderSummaryDocument';
-import { PackingSlipDocument } from './PackingSlipDocument';
-import { ShippingNoteDocument } from './ShippingNoteDocument';
+import { PackingAndShippingDocument } from './PackingAndShippingDocument';
 import { PrintButton } from './PrintButton';
 
 // Never cached: this page renders one customer's name, phone and address.
@@ -61,7 +60,7 @@ export default async function OrderPrintPage({
           href="/tenant-admin/orders"
           className="text-sm text-muted-foreground underline transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
         >
-          Back to orders
+          Quay lại đơn hàng
         </Link>
         <PrintButton documentTitle={DOCUMENT_TITLE[document]} />
       </div>
@@ -75,9 +74,12 @@ function DocumentFor({ document, order }: { document: PrintDocument; order: Prin
   switch (document) {
     case 'order-summary':
       return <OrderSummaryDocument order={order} />;
+    // Board 28 merges the old packing-slip and shipping-note documents
+    // into one ("Phiếu giao và đóng gói") — both old query values are
+    // kept working (brief: "Route cũ ?document=packing-slip|shipping-note
+    // vẫn chạy"), and both now render the same merged document.
     case 'packing-slip':
-      return <PackingSlipDocument order={order} />;
     case 'shipping-note':
-      return <ShippingNoteDocument order={order} />;
+      return <PackingAndShippingDocument order={order} />;
   }
 }

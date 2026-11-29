@@ -26,6 +26,8 @@ export type OrderDetailLine = {
   /** For the catalog link. The variant's product, not the variant. */
   productId: string;
   productName: string;
+  /** First product image, so packing staff can recognise the item. */
+  imageUrl: string | null;
   /** "Màu sắc: Đen", or null for a simple product. */
   combinationLabel: string | null;
   sku: string | null;
@@ -64,8 +66,15 @@ export type OrderDetail = {
     amount: number;
   };
   items: OrderDetailLine[];
-  voucher: { code: string; discount: number } | null;
-  totals: { subtotal: number; shipping: number; voucherDiscount: number; total: number; currency: 'VND' };
+  /** Present whenever a discount was taken; `code` is null if only the amount was recorded. */
+  voucher: { code: string | null; discount: number } | null;
+  totals: {
+    subtotal: number;
+    shipping: number;
+    voucherDiscount: number;
+    total: number;
+    currency: 'VND';
+  };
   totalUnits: number;
   timeline: OrderTimelineEntry[];
 };
@@ -120,7 +129,17 @@ export async function getOrderDetail(
             select: {
               sku: true,
               productId: true,
-              product: { select: { name: true } },
+              product: {
+                select: {
+                  name: true,
+                  media: {
+                    where: { type: 'image' },
+                    orderBy: { sortOrder: 'asc' },
+                    take: 1,
+                    select: { url: true },
+                  },
+                },
+              },
               // Ids only, then resolved through the lookup maps below —
               // the same two-step order-print.ts uses, because the
               // nested relation is not selectable in this client.
@@ -153,6 +172,7 @@ export async function getOrderDetail(
     return {
       productId: item.productVariant.productId,
       productName: item.productVariant.product.name,
+      imageUrl: item.productVariant.product.media[0]?.url ?? null,
       combinationLabel: parts.length > 0 ? parts.join(' / ') : null,
       sku: item.productVariant.sku,
       quantity: item.quantity,
@@ -182,7 +202,7 @@ export async function getOrderDetail(
       amount: order.shippingAmount,
     },
     items,
-    voucher: order.voucherCode ? { code: order.voucherCode, discount: voucherDiscount } : null,
+    voucher: voucherDiscount > 0 ? { code: order.voucherCode, discount: voucherDiscount } : null,
     totals: {
       subtotal,
       shipping: order.shippingAmount,

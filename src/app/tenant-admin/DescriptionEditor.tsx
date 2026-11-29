@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import "@uiw/react-md-editor/markdown-editor.css";
 
@@ -20,9 +20,28 @@ const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 // a native form field, so submitting its value requires this thin bridge.
 export function DescriptionEditor({ defaultValue }: { defaultValue?: string }) {
   const [value, setValue] = useState(defaultValue ?? "");
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // Board 17's sticky "Hủy thay đổi" is a native <button type="reset">
+  // (see catalog/page.tsx) — the browser's reset algorithm resets every
+  // native control in the form, but this editor's hidden mirror is
+  // React-CONTROLLED (`value={value}`, not `defaultValue`), so a native
+  // reset alone can desync the hidden field from what the visible editor
+  // still shows. The "reset" event bubbles to the form (unlike most form
+  // events) specifically so a controlled field can listen for it and
+  // resync its own state — that's all this does.
+  useEffect(() => {
+    const form = wrapperRef.current?.closest("form");
+    if (!form) return;
+    function handleReset() {
+      setValue(defaultValue ?? "");
+    }
+    form.addEventListener("reset", handleReset);
+    return () => form.removeEventListener("reset", handleReset);
+  }, [defaultValue]);
 
   return (
-    <div data-color-mode="light">
+    <div data-color-mode="light" ref={wrapperRef}>
       <input type="hidden" name="description" value={value} />
       <MDEditor
         value={value}

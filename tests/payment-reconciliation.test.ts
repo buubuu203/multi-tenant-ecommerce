@@ -327,8 +327,13 @@ test('needs-review filtering returns only rows with a reason', async () => {
 
 // ---------- no new mutation ----------
 
+// Board 10: this content moved from the standalone /payment-operations
+// route into Thanh toán's "Giao dịch" tab (PaymentOperationsSection.tsx);
+// the old route itself is now a redirect-only compatibility stub.
+const SECTION_PATH = '../src/app/tenant-admin/payments/PaymentOperationsSection.tsx';
+
 test('the page adds no payment mutation of its own', () => {
-  const page = source('../src/app/tenant-admin/payment-operations/page.tsx');
+  const page = source(SECTION_PATH);
   // It links to the order, where the existing audited controls live.
   assert.doesNotMatch(page, /markManualPaymentReceived|ActionForm|action=\{/);
   assert.match(page, /\/tenant-admin\/orders\?search=/);
@@ -337,29 +342,47 @@ test('the page adds no payment mutation of its own', () => {
 
 // ---------- UI structure ----------
 
-test('the page uses the shared shell and adds no landmark', () => {
-  const page = source('../src/app/tenant-admin/payment-operations/page.tsx');
+test('the tab that hosts this content uses the shared shell and adds no landmark', () => {
+  // AdminPageHeader, requireTenantAdmin() and the dynamic export now live
+  // on the parent tab page, which fetches once for both of Thanh toán's
+  // tabs — the section itself adds neither a second heading nor a second
+  // authorization check.
+  const page = source('../src/app/tenant-admin/payments/page.tsx');
   assert.match(page, /<AdminPageHeader/);
   assert.doesNotMatch(page, /<h1/, 'the layout owns the h1');
   assert.doesNotMatch(page, /<main/);
   assert.match(page, /requireTenantAdmin\(\)/);
   assert.match(page, /export const dynamic = 'force-dynamic'/);
+
+  const section = source(SECTION_PATH);
+  assert.doesNotMatch(
+    section,
+    /<h1|<main|<AdminPageHeader/,
+    'the tab content adds no landmark of its own',
+  );
 });
 
-test('the Checkout nav group lists payment operations', () => {
-  const nav = source('../src/app/tenant-admin/AdminNav.tsx');
-  assert.match(nav, /\["\/tenant-admin\/payment-operations", "Payment operations"\]/);
+test('payment operations is reachable as a tab, and its old route redirects there', () => {
+  // Board 10: no longer its own Checkout nav item — folded into Thanh
+  // toán, reached via the "Giao dịch" tab.
+  const payments = source('../src/app/tenant-admin/payments/page.tsx');
+  assert.match(payments, /PaymentOperationsSection/);
+  assert.match(payments, /tab === 'giao-dich'/);
+
+  const oldRoute = source('../src/app/tenant-admin/payment-operations/page.tsx');
+  assert.match(oldRoute, /requireTenantAdmin\(/, 'still authorizes itself');
+  assert.match(oldRoute, /redirect\('\/tenant-admin\/payments\?tab=giao-dich'\)/);
 });
 
 test('state is conveyed as words, not colour alone', () => {
-  const page = source('../src/app/tenant-admin/payment-operations/page.tsx');
+  const page = source(SECTION_PATH);
   assert.match(page, /CATEGORY_LABEL: Record<ReconciliationCategory, string>/);
   assert.match(page, /StatusBadge/, 'the shared badge renders its own label');
   assert.match(page, /Awaiting payment/);
 });
 
 test('the page states what it cannot tell you', () => {
-  const page = source('../src/app/tenant-admin/payment-operations/page.tsx');
+  const page = source(SECTION_PATH);
   // Underpayments and overpayments ARE shown now that rejected
   // deliveries are persisted. What remains unavailable is unmatched,
   // and the page must say why rather than going quiet about it.
@@ -370,7 +393,7 @@ test('the page states what it cannot tell you', () => {
 });
 
 test('filter controls carry visible labels', () => {
-  const page = source('../src/app/tenant-admin/payment-operations/page.tsx');
+  const page = source(SECTION_PATH);
   assert.match(page, /aria-label="Filter payments"/);
   for (const label of ['Provider', 'State', 'Search', 'Needs review only']) {
     assert.ok(page.includes(label), `${label} is a visible label`);

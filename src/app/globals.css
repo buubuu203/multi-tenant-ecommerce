@@ -214,6 +214,25 @@ body {
   background-color: var(--background);
 }
 
+/*
+ * Catalog bulk-delete toolbar.
+ *
+ * Board 30 (design review note): "Đề xuất thanh thao tác chỉ hiện khi có
+ * chọn" — the bar should not sit on screen, armed, the entire time a
+ * merchant is just browsing the product list. `:has()` already has a
+ * precedent in this file (the storefront focus-ring rule below) — same
+ * zero-JS approach, scoped to the one checkbox name this toolbar cares
+ * about so ticking an unrelated checkbox elsewhere in a product's own
+ * editor (e.g. a discount's "Bật") can never show it by accident.
+ */
+.catalog-bulk-toolbar {
+  display: none;
+}
+
+.catalog-products:has(input[name='productIds']:checked) .catalog-bulk-toolbar {
+  display: flex;
+}
+
 /* ---------------------------------------------------------------------
    Order Print Center.
 
@@ -946,3 +965,233 @@ body {
     content: '' !important;
   }
 }
+
+/* =====================================================================
+ * Admin "glass" skin — design canvas boards 10–35 (Monochrome Liquid
+ * Glass). Replaces the earlier Stitch palette for the whole admin by
+ * re-pointing the SAME tokens every admin page already reads
+ * (--background/--surface/--foreground/--border…), so no page needs its
+ * own colour edits. Light = skin "glass"; dark = skin "poprint".
+ * Placed last and unlayered on purpose: it must win over the Stitch
+ * values above and over Tailwind utilities (which live in @layer).
+ * ===================================================================== */
+.admin-chrome {
+  --ground: #d9d9de;
+  --ground-hi: #ffffff;
+  --ground-mid: #a8a8b2;
+  --ground-mid-2: #b2b2bb;
+  --background: #ececf0;
+  --surface: #ffffff8c;
+  --surface-muted: #1d1d1f0f;
+  --border: #3c3c4326;
+  --foreground: #1d1d1f;
+  --muted-foreground: #4a4a52;
+  --chart-accent: #1d1d1f;
+  --accent: #1d1d1f;
+  --accent-on: #ffffff;
+  --glass-hi: #ffffff59;
+  --glass-lo: #ffffff12;
+  --glass-border: #ffffff99;
+  --glass-shadow: 0 1px 0 #ffffffcc inset, 0 -1px 0 #ffffff2e inset, 0 18px 40px #14141e1a;
+  --field-fill: #ffffff80;
+  --field-border: #1d1d1f59;
+  --radius-field: 16px;
+  --radius-list: 24px;
+  --radius-card: 32px;
+  color: var(--foreground);
+  background:
+    radial-gradient(520px 420px at 12% 0%, var(--ground-hi) 0%, #ffffff00 60%),
+    radial-gradient(480px 420px at 100% 40%, var(--ground-mid) 0%, #a8a8b200 65%),
+    radial-gradient(520px 480px at 0% 100%, var(--ground-mid-2) 0%, #b2b2bb00 65%),
+    var(--ground);
+  background-attachment: fixed;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .admin-chrome {
+    --ground: #101014;
+    --ground-hi: #2a2a33;
+    --ground-mid: #1c1c24;
+    --ground-mid-2: #17171d;
+    --background: #17171d;
+    --surface: #ffffff12;
+    --surface-muted: #ffffff12;
+    --border: #ffffff1f;
+    --foreground: #f6f6f8;
+    --muted-foreground: #b4b4bf;
+    --chart-accent: #ff6aa6;
+    --accent: #d6246e;
+    --accent-on: #ffffff;
+    --glass-hi: #ffffff1a;
+    --glass-lo: #ffffff05;
+    --glass-border: #ffffff26;
+    --glass-shadow: 0 1px 0 #ffffff1a inset, 0 18px 40px #00000066;
+    --field-fill: #ffffff14;
+    --field-border: #ffffff4d;
+  }
+}
+:root[data-theme='dark'] .admin-chrome {
+  --ground: #101014;
+  --ground-hi: #2a2a33;
+  --ground-mid: #1c1c24;
+  --ground-mid-2: #17171d;
+  --background: #17171d;
+  --surface: #ffffff12;
+  --surface-muted: #ffffff12;
+  --border: #ffffff1f;
+  --foreground: #f6f6f8;
+  --muted-foreground: #b4b4bf;
+  --chart-accent: #ff6aa6;
+  --accent: #d6246e;
+  --accent-on: #ffffff;
+  --glass-hi: #ffffff1a;
+  --glass-lo: #ffffff05;
+  --glass-border: #ffffff26;
+  --glass-shadow: 0 1px 0 #ffffff1a inset, 0 18px 40px #00000066;
+  --field-fill: #ffffff14;
+  --field-border: #ffffff4d;
+}
+
+/* Solid CTA / active states use the skin accent (ink on light, pink on dark). */
+.admin-chrome .bg-foreground {
+  background-color: var(--accent);
+}
+.admin-chrome .bg-foreground.text-background,
+.admin-chrome .bg-foreground .text-background {
+  color: var(--accent-on);
+}
+.admin-chrome .border-foreground {
+  border-color: var(--accent);
+}
+
+/* Cards / panels → glass. */
+.admin-chrome .rounded-2xl.bg-surface,
+.admin-chrome .admin-glass {
+  background: linear-gradient(145deg, var(--glass-hi), var(--glass-lo));
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius-card);
+}
+.admin-chrome .rounded-2xl.bg-surface.p-5,
+.admin-chrome .rounded-2xl.bg-surface.p-4 {
+  padding: 22px 24px;
+}
+.admin-chrome .bg-surface-muted {
+  background-color: var(--surface-muted);
+}
+.admin-chrome .rounded-xl.bg-surface-muted,
+.admin-chrome .rounded-lg.bg-surface-muted {
+  border-radius: var(--radius-list);
+}
+
+/* Form controls → glass fields, ≥44px. */
+.admin-chrome input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']),
+.admin-chrome select,
+.admin-chrome textarea {
+  background-color: var(--field-fill);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-field);
+  color: var(--foreground);
+}
+.admin-chrome input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']),
+.admin-chrome select {
+  min-height: 44px;
+}
+.admin-chrome input::placeholder,
+.admin-chrome textarea::placeholder {
+  color: var(--muted-foreground);
+}
+
+/* Buttons and chips → pills. */
+.admin-chrome button.rounded-md,
+.admin-chrome a.rounded-md,
+.admin-chrome .rounded-md.border.bg-surface {
+  border-radius: 999px;
+}
+.admin-chrome .rounded-full.border {
+  border-color: var(--glass-border);
+}
+
+/* Page title scale (AdminPageHeader h1). */
+.admin-chrome .admin-display {
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.admin-chrome .admin-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* ---- Admin glass skin: status colours -------------------------------
+ * Pages colour statuses with Tailwind palette utilities PLUS `dark:`
+ * variants. `dark:` follows the OS setting while the admin skin follows
+ * [data-theme], so on a dark OS with a light skin a "success" badge came
+ * out dark-green-on-light. Re-pointing the light-mode utility classes at
+ * per-skin variables makes both skins read the same, whatever `dark:`
+ * says. Meaning is still carried by the label text, not colour alone. */
+.admin-chrome {
+  --st-ok-bg: #14803c1f;
+  --st-ok-fg: #14653a;
+  --st-ok-bd: #14803c4d;
+  --st-warn-bg: #f59e0b29;
+  --st-warn-fg: #8a4b00;
+  --st-warn-bd: #a85a0050;
+  --st-err-bg: #c81e3a1c;
+  --st-err-fg: #a8142e;
+  --st-err-bd: #c81e3a4d;
+  --st-info-bg: #2563eb1c;
+  --st-info-fg: #1d4ed8;
+  --st-info-bd: #2563eb4d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .admin-chrome {
+    --st-ok-bg: #14803c38;
+    --st-ok-fg: #86efac;
+    --st-ok-bd: #4ade8059;
+    --st-warn-bg: #f59e0b33;
+    --st-warn-fg: #ffc46b;
+    --st-warn-bd: #f59e0b66;
+    --st-err-bg: #ff7a8a2b;
+    --st-err-fg: #ffa3ae;
+    --st-err-bd: #ff7a8a66;
+    --st-info-bg: #5b8cff2e;
+    --st-info-fg: #b3c9ff;
+    --st-info-bd: #5b8cff66;
+  }
+}
+:root[data-theme='dark'] .admin-chrome {
+  --st-ok-bg: #14803c38;
+  --st-ok-fg: #86efac;
+  --st-ok-bd: #4ade8059;
+  --st-warn-bg: #f59e0b33;
+  --st-warn-fg: #ffc46b;
+  --st-warn-bd: #f59e0b66;
+  --st-err-bg: #ff7a8a2b;
+  --st-err-fg: #ffa3ae;
+  --st-err-bd: #ff7a8a66;
+  --st-info-bg: #5b8cff2e;
+  --st-info-fg: #b3c9ff;
+  --st-info-bd: #5b8cff66;
+}
+.admin-chrome [class~='bg-green-50'] { background-color: var(--st-ok-bg); }
+.admin-chrome [class~='text-green-800'], .admin-chrome [class~='text-green-700'] { color: var(--st-ok-fg); }
+.admin-chrome [class~='border-green-300'] { border-color: var(--st-ok-bd); }
+.admin-chrome [class~='bg-amber-50'] { background-color: var(--st-warn-bg); }
+.admin-chrome [class~='text-amber-800'], .admin-chrome [class~='text-amber-700'] { color: var(--st-warn-fg); }
+.admin-chrome [class~='border-amber-300'] { border-color: var(--st-warn-bd); }
+.admin-chrome [class~='bg-red-50'] { background-color: var(--st-err-bg); }
+.admin-chrome [class~='text-red-800'], .admin-chrome [class~='text-red-700'], .admin-chrome [class~='text-red-600'] { color: var(--st-err-fg); }
+.admin-chrome [class~='border-red-300'] { border-color: var(--st-err-bd); }
+.admin-chrome [class~='bg-blue-50'] { background-color: var(--st-info-bg); }
+.admin-chrome [class~='text-blue-800'] { color: var(--st-info-fg); }
+.admin-chrome [class~='border-blue-300'] { border-color: var(--st-info-bd); }
+.admin-chrome [class~='hover:bg-red-50']:hover { background-color: var(--st-err-bg); }
+.admin-chrome .admin-account-bar-fix { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.admin-chrome [class~='text-amber-900'] { color: var(--st-warn-fg); }

@@ -18,39 +18,30 @@ const readCode = (relativePath: string) =>
 
 test("bulk fulfil names the count and the irreversible consequence", () => {
   const msg = bulkOrderStatusConfirmMessage("fulfilled", 3);
-  assert.match(msg, /3 orders/, "the count is the most important word in this prompt");
-  assert.match(msg, /fulfilled/);
-  assert.match(msg, /consumes their reserved inventory/);
-  assert.match(msg, /cannot be undone/);
+  assert.match(msg, /3 đơn/, "the count is the most important word in this prompt");
+  assert.match(msg, /hoàn tất/);
+  assert.match(msg, /trừ kho đã giữ chỗ/);
+  assert.match(msg, /không thể hoàn tác/);
 });
 
 test("bulk cancel says inventory is RELEASED, not consumed", () => {
   // The two transitions move stock in opposite directions; copy that got
   // this backwards would be worse than no copy.
   const msg = bulkOrderStatusConfirmMessage("cancelled", 3);
-  assert.match(msg, /3 orders/);
-  assert.match(msg, /releases their reserved inventory/);
-  assert.doesNotMatch(msg, /consumes/);
-  assert.match(msg, /cannot be undone/);
+  assert.match(msg, /3 đơn/);
+  assert.match(msg, /trả lại kho đã giữ chỗ/);
+  assert.doesNotMatch(msg, /trừ kho/);
+  assert.match(msg, /không thể hoàn tác/);
 });
 
-test("a single selected order reads as singular, never '1 orders'", () => {
-  // A sloppy count undermines trust in exactly the dialog asking for it.
-  const fulfil = bulkOrderStatusConfirmMessage("fulfilled", 1);
-  const cancel = bulkOrderStatusConfirmMessage("cancelled", 1);
-  assert.match(fulfil, /Mark 1 order as fulfilled\?/);
-  assert.match(fulfil, /consumes its reserved inventory/);
-  assert.match(cancel, /Cancel 1 order\?/);
-  assert.match(cancel, /releases its reserved inventory/);
-  for (const m of [fulfil, cancel]) {
-    assert.doesNotMatch(m, /1 orders/);
-    assert.doesNotMatch(m, /their/);
+test("the count is always named, however many orders are selected", () => {
+  // Vietnamese doesn't inflect nouns for number (no "1 order" vs "3
+  // orders" distinction to get wrong the way English does), so the only
+  // real invariant left to check is that the exact count is always named.
+  for (const count of [1, 2, 3, 20]) {
+    assert.match(bulkOrderStatusConfirmMessage("fulfilled", count), new RegExp(`${count} đơn`));
+    assert.match(bulkOrderStatusConfirmMessage("cancelled", count), new RegExp(`${count} đơn`));
   }
-});
-
-test("larger counts stay plural and exact", () => {
-  assert.match(bulkOrderStatusConfirmMessage("fulfilled", 2), /2 orders/);
-  assert.match(bulkOrderStatusConfirmMessage("cancelled", 20), /20 orders/);
 });
 
 test("only the two real transitions are accepted as a bulk status", () => {
@@ -64,7 +55,7 @@ test("only the two real transitions are accepted as a bulk status", () => {
 });
 
 test("the no-selection error is explicit rather than a silent no-op", () => {
-  assert.equal(NO_SELECTION_ERROR, "Select at least one order first.");
+  assert.equal(NO_SELECTION_ERROR, "Chọn ít nhất một đơn trước.");
 });
 
 // ---------- the gate itself ----------
@@ -103,9 +94,27 @@ test("REGRESSION — the pressed button's status is validated, not trusted", () 
 });
 
 test("double submission is still prevented while pending", () => {
+  // Board 28 adds a SECOND reason to disable these buttons (an invalid,
+  // non-"pending" order in the selection — see isValidForBulkAction), so
+  // the condition is now `pending || blocked` rather than `pending` alone;
+  // both still cover "stay disabled while a submit is in flight".
   const src = readCode("src/app/tenant-admin/BulkOrderStatusForm.tsx");
-  const disabled = src.match(/disabled=\{pending\}/g) ?? [];
-  assert.equal(disabled.length, 2, "both bulk buttons stay disabled while pending");
+  const disabled = src.match(/disabled=\{pending \|\| blocked\}/g) ?? [];
+  assert.equal(disabled.length, 2, "both bulk buttons stay disabled while pending or blocked");
+});
+
+test("a non-pending order in the selection blocks both bulk actions, with a reason", () => {
+  // Board 10/28: "nút mờ kèm lý do khi có đơn không hợp lệ" — pending is
+  // the only status either transition is valid from (same rule
+  // order-mutations.ts already enforces server-side), so this is a UI
+  // hint for something the server would reject anyway, not a new rule.
+  const copy = readCode("src/app/tenant-admin/bulk-order-status-copy.ts");
+  assert.match(copy, /export function isValidForBulkAction/);
+  assert.match(copy, /status === 'pending'/);
+
+  const src = readCode("src/app/tenant-admin/BulkOrderStatusForm.tsx");
+  assert.match(src, /isValidForBulkAction\(el\.dataset\.status/, "checked from each row's own status");
+  assert.match(src, /bulkActionBlockedReason\(invalidCount\)/, "the reason is shown, not just a dimmed button");
 });
 
 test("the single-order confirmation is unchanged", () => {

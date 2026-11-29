@@ -227,7 +227,7 @@ export function ProductMediaGallery({
                 ? {
                     ...i,
                     converting: false,
-                    error: "Couldn't convert this HEIC image — try exporting it as JPEG first.",
+                    error: 'Không chuyển được ảnh HEIC này — hãy xuất ảnh ra JPEG trước rồi thử lại.',
                     canRetry: true,
                   }
                 : i,
@@ -459,12 +459,12 @@ export function ProductMediaGallery({
     const accepted: { file: File; kind: 'image' | 'video' }[] = [];
     for (const file of files) {
       if (isMov(file)) {
-        setFormError("MOV isn't supported yet. Please upload MP4 or WebM.");
+        setFormError('Chưa hỗ trợ định dạng MOV. Vui lòng tải lên MP4 hoặc WebM.');
         continue;
       }
       const kind = classifyFile(file);
       if (!kind) {
-        setFormError(`${file.name}: unsupported file type.`);
+        setFormError(`${file.name}: định dạng file không được hỗ trợ.`);
         continue;
       }
       if (kind === 'image' && file.size > MAX_IMAGE_INPUT_BYTES) {
@@ -476,15 +476,15 @@ export function ProductMediaGallery({
         continue;
       }
       if (nextTotal >= MAX_MEDIA_ITEMS) {
-        setFormError(`You can only add up to ${MAX_MEDIA_ITEMS} media items.`);
+        setFormError(`Chỉ thêm được tối đa ${MAX_MEDIA_ITEMS} ảnh/video.`);
         break;
       }
       if (kind === 'image' && nextImageCount >= MAX_IMAGES) {
-        setFormError(`You can only add up to ${MAX_IMAGES} images.`);
+        setFormError(`Chỉ thêm được tối đa ${MAX_IMAGES} ảnh.`);
         continue;
       }
       if (kind === 'video' && nextVideoCount >= MAX_VIDEOS) {
-        setFormError(`You can only add up to ${MAX_VIDEOS} videos.`);
+        setFormError(`Chỉ thêm được tối đa ${MAX_VIDEOS} video.`);
         continue;
       }
       accepted.push({ file, kind });
@@ -599,15 +599,16 @@ export function ProductMediaGallery({
   return (
     <div className="flex flex-col gap-2">
       <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        Product media
+        Ảnh và video sản phẩm
       </h4>
       <p className="text-xs text-muted-foreground">
-        Upload up to {MAX_IMAGES} images and {MAX_VIDEOS} videos (max {MAX_MEDIA_ITEMS} media
-        items total)
+        Thêm tối đa {MAX_IMAGES} ảnh và {MAX_VIDEOS} video (tối đa {MAX_MEDIA_ITEMS} ảnh/video mỗi
+        sản phẩm)
       </p>
       <p className="text-xs text-muted-foreground">
-        Images: JPG, PNG, WebP, HEIC/HEIF, up to 10MB — optimized to WebP in your browser before
-        upload. Videos: MP4, WebM, up to 30MB — uploaded directly from your browser.
+        Ảnh: JPG, PNG, WebP, HEIC/HEIF, tối đa 10MB — được tối ưu, lưu trữ dưới dạng WebP ngay
+        trên trình duyệt trước khi tải lên. Video: MP4, WebM, tối đa 30MB — tải lên trực tiếp từ
+        trình duyệt.
       </p>
 
       {/* Only meaningful in "create" mode — the enclosing <ActionForm>'s
@@ -616,7 +617,7 @@ export function ProductMediaGallery({
       {mode === 'create' && <input type="hidden" name="media" value={mediaJson} />}
 
       {items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No media added yet.</p>
+        <p className="text-xs text-muted-foreground">Chưa có ảnh/video nào.</p>
       ) : (
         <div className="flex flex-wrap gap-2">
           {items.map((item, index) => (
@@ -642,11 +643,22 @@ export function ProductMediaGallery({
                   </span>
                 </div>
               )}
+              {/* Board 14/17: "Ảnh đầu là ảnh bìa" — the first tile is
+                  what the storefront and the collapsed product row both
+                  use as the cover image (see primaryMedia in
+                  catalog/page.tsx, which simply reads product.media[0]).
+                  This label states that existing rule; it changes no
+                  behaviour, since sort order already decides the cover. */}
+              {index === 0 && !item.error && (
+                <span className="absolute top-0 left-0 rounded-br bg-black/70 px-1 py-0.5 text-[9px] font-medium text-white">
+                  Bìa
+                </span>
+              )}
               {(item.uploading || item.converting || item.optimizing) && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-md bg-black/50 text-center text-[10px] text-white">
                   <span>
                     {item.converting
-                      ? 'Converting…'
+                      ? 'Đang chuyển đổi…'
                       : item.optimizing
                         ? 'Đang tối ưu ảnh…'
                         : item.type === 'video' && item.progress != null
@@ -681,7 +693,7 @@ export function ProductMediaGallery({
               <button
                 type="button"
                 onClick={() => handleRemove(item)}
-                aria-label="Remove media"
+                aria-label="Xóa ảnh/video này"
                 className="absolute top-0 right-0 flex h-5 w-5 items-center justify-center rounded-bl bg-black/70 text-xs text-white"
               >
                 ×
@@ -692,7 +704,7 @@ export function ProductMediaGallery({
                     type="button"
                     onClick={() => moveItem(index, -1)}
                     disabled={index === 0}
-                    aria-label="Move left"
+                    aria-label="Chuyển sang trái"
                     className="text-xs text-white disabled:opacity-30"
                   >
                     ‹
@@ -701,7 +713,7 @@ export function ProductMediaGallery({
                     type="button"
                     onClick={() => moveItem(index, 1)}
                     disabled={index === items.length - 1}
-                    aria-label="Move right"
+                    aria-label="Chuyển sang phải"
                     className="text-xs text-white disabled:opacity-30"
                   >
                     ›
@@ -725,7 +737,7 @@ export function ProductMediaGallery({
         onClick={() => fileInputRef.current?.click()}
         className="w-fit rounded-md border border-border px-2.5 py-1.5 text-xs transition-colors hover:bg-surface-muted"
       >
-        + Upload media
+        + Thêm ảnh/video
       </button>
       <input
         ref={fileInputRef}

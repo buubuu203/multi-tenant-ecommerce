@@ -19,6 +19,20 @@ export type HelpSection = {
   /** Shown when the section is not a standalone route. */
   routeNote?: string;
   purpose: string;
+  /**
+   * One short line for the PageGuide banner's "Trang này dùng để" side.
+   * Deliberately separate from `purpose` (which is longer/narrative) —
+   * PageGuide needs a punchy single sentence, not a paragraph. Must not
+   * contradict `purpose` or `limits`; it is a compressed restatement of
+   * them, never a new claim.
+   */
+  use: string;
+  /**
+   * One short line for the PageGuide banner's "Trang này không dùng để"
+   * side. Always a direct restatement of something already said in
+   * `limits` — never a new limitation introduced only here.
+   */
+  notUse: string;
   canDo: string[];
   workflow: string[];
   concepts: { term: string; meaning: string }[];
@@ -40,6 +54,8 @@ export const HELP_SECTIONS: HelpSection[] = [
     route: '/tenant-admin',
     purpose:
       'Trang mở đầu, cho biết nhanh tình hình cửa hàng: bao nhiêu đơn đang chờ, giá trị đơn trong 30 ngày gần nhất, số sản phẩm đang bán và số mẫu mã sắp hết hàng.',
+    use: 'Xem nhanh các con số quan trọng của cửa hàng và biết hôm nay cần xử lý gì.',
+    notUse: 'Không dùng để sửa hay ghi dữ liệu — mọi con số trên trang chỉ để đọc.',
     canDo: [
       'Xem nhanh các con số quan trọng của cửa hàng.',
       'Bấm vào từng ô số để đi thẳng tới danh sách tương ứng.',
@@ -54,7 +70,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         term: 'Giá trị đơn hàng (30 ngày)',
         meaning:
-          'Tổng tiền hàng cộng phí vận chuyển của các đơn chưa bị huỷ. Đây là giá trị đơn hàng, không phải doanh thu đã thu: trong đó có cả đơn khách chưa trả tiền.',
+          'Tổng tiền hàng cộng phí vận chuyển, trừ giảm giá, của các đơn chưa bị huỷ. Đây là giá trị đơn hàng, không phải doanh thu đã thu: trong đó có cả đơn khách chưa trả tiền.',
       },
       {
         term: 'Cần chú ý',
@@ -72,6 +88,9 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: 'Đơn hàng',
     route: '/tenant-admin/orders',
     purpose: 'Danh sách toàn bộ đơn của cửa hàng, nơi bạn theo dõi và cập nhật trạng thái đơn.',
+    use: 'Theo dõi và cập nhật trạng thái của mọi đơn, xác nhận thanh toán thủ công, in chứng từ.',
+    notUse:
+      'Không dùng để tạo vận đơn hay xem trạng thái giao hàng từ đơn vị vận chuyển — hệ thống không kết nối với đơn vị nào.',
     canDo: [
       'Tìm đơn theo mã đơn, tên hoặc số điện thoại khách.',
       'Lọc theo trạng thái đơn.',
@@ -116,6 +135,9 @@ export const HELP_SECTIONS: HelpSection[] = [
     routeNote: 'Mở một đơn ở trang Đơn hàng, phần “Print” có ba lựa chọn in.',
     purpose:
       'In ba loại giấy tờ phục vụ đóng gói và giao hàng. In bằng trình duyệt, hoặc chọn “Save as PDF” trong hộp thoại in.',
+    use: 'In các chứng từ phục vụ đóng gói và giao hàng ngay từ một đơn.',
+    notUse:
+      'Không dùng để xuất hoá đơn VAT, hoá đơn điện tử hay vận đơn chính thức — không có mã vận đơn, không có mã vạch.',
     canDo: [
       'In Tóm tắt đơn hàng: có giá, tổng tiền và trạng thái.',
       'In Phiếu đóng gói: chỉ có sản phẩm và số lượng, kèm ô tích khi đóng gói.',
@@ -148,9 +170,15 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: 'chuan-bi-giao',
     title: 'Chuẩn bị giao hàng',
-    route: '/tenant-admin/fulfillment',
+    // Board 10: fulfillment is now the "Cần chuẩn bị" tab inside Orders,
+    // not a separate route — this must stay a route tenantAdminRoutes()
+    // actually finds a page.tsx for.
+    route: '/tenant-admin/orders',
     purpose:
       'Hàng chờ nội bộ, giúp bạn biết đơn nào đã sẵn sàng đóng gói và đơn nào còn vướng mắc.',
+    use: 'Biết đơn nào đã sẵn sàng đóng gói và đơn nào còn vướng, kèm lý do cụ thể.',
+    notUse:
+      'Không dùng để theo dõi đã lấy hàng, đang giao, giao thất bại hay đã thu hộ COD — đây là hàng chờ nội bộ, không phải hệ thống vận chuyển.',
     canDo: [
       'Xem số lượng đơn theo từng nhóm.',
       'Lọc theo nhóm, tìm theo mã đơn, tên hoặc số điện thoại khách.',
@@ -193,6 +221,9 @@ export const HELP_SECTIONS: HelpSection[] = [
     route: '/tenant-admin/customers',
     purpose:
       'Danh sách những người đã từng mua hàng, tổng hợp từ lịch sử đơn hàng của chính cửa hàng bạn.',
+    use: 'Tìm khách theo tên, số điện thoại hoặc email và xem lại toàn bộ lịch sử mua của họ.',
+    notUse:
+      'Không dùng để sửa, xoá hay gộp khách hàng, và không có thông tin đồng ý nhận quảng cáo hay hạng thành viên.',
     canDo: [
       'Tìm khách theo tên, số điện thoại hoặc email.',
       'Sắp xếp theo khách mới nhất, lần mua gần nhất, số đơn hoặc giá trị đơn.',
@@ -209,7 +240,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         term: 'Giá trị đơn',
         meaning:
-          'Tiền hàng cộng phí vận chuyển của các đơn chưa huỷ. Có tính cả đơn khách chưa trả tiền. Đây không phải doanh thu đã thu.',
+          'Tiền hàng cộng phí vận chuyển, trừ giảm giá, của các đơn chưa huỷ. Có tính cả đơn khách chưa trả tiền. Đây không phải doanh thu đã thu.',
       },
       {
         term: 'Trùng số điện thoại',
@@ -229,6 +260,9 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: 'Sản phẩm',
     route: '/tenant-admin/catalog',
     purpose: 'Nơi quản lý toàn bộ sản phẩm: thông tin, giá, mẫu mã, tồn kho, giảm giá và hình ảnh.',
+    use: 'Quản lý thông tin, giá, mẫu mã, tồn kho, giảm giá và hình ảnh của từng sản phẩm.',
+    notUse:
+      'Không dùng để đặt giá giao hàng — phí giao tính ở trang Vận chuyển theo trọng lượng và tỉnh.',
     canDo: [
       'Sửa tên, mô tả, giá và trạng thái hiển thị của sản phẩm.',
       'Tạo thuộc tính như Màu hoặc Kích cỡ, rồi sinh mẫu mã từ các thuộc tính đó.',
@@ -271,6 +305,9 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: 'Thêm sản phẩm',
     route: '/tenant-admin/products/new',
     purpose: 'Tạo nhanh một sản phẩm mới với tên, giá và trọng lượng ước tính.',
+    use: 'Tạo nhanh một sản phẩm mới với tên, giá, trọng lượng, ảnh và mô tả.',
+    notUse:
+      'Không dùng để thêm mẫu mã, SKU hay tồn kho — các mục này làm ở trang Sản phẩm sau khi tạo xong.',
     canDo: ['Nhập tên, giá, trọng lượng ước tính theo gram và trạng thái để tạo sản phẩm.'],
     workflow: [
       'Bấm Add a product ở trang Sản phẩm.',
@@ -295,6 +332,9 @@ export const HELP_SECTIONS: HelpSection[] = [
     routeNote: 'Nằm trong mục “CSV import and export” ở trang Sản phẩm.',
     purpose:
       'Thêm hoặc cập nhật nhiều sản phẩm cùng lúc bằng file CSV, và tải danh sách sản phẩm hiện có ra file.',
+    use: 'Thêm hoặc cập nhật nhiều sản phẩm cùng lúc bằng file CSV, và tải danh sách hiện có ra file.',
+    notUse:
+      'Không dùng để nhập giảm giá hay hình ảnh qua CSV, và file xuất ra không dùng để nhập ngược lại.',
     canDo: [
       'Xem trước kết quả trước khi nhập thật.',
       'Nhập file dạng đơn giản gồm tên, giá và trọng lượng theo gram.',
@@ -353,11 +393,53 @@ export const HELP_SECTIONS: HelpSection[] = [
     ],
   },
   {
+    id: 'khuyen-mai',
+    title: 'Khuyến mãi',
+    route: '/tenant-admin/vouchers',
+    purpose:
+      'Tạo và quản lý mã giảm giá (nhập tay) hoặc khuyến mãi tự động, áp dụng cho toàn đơn hoặc một số sản phẩm chọn trước, với điều kiện về đơn tối thiểu, số lần dùng và thời gian chạy.',
+    use: 'Tạo mã giảm giá hoặc khuyến mãi tự động, theo dõi trạng thái và số lần đã dùng.',
+    notUse:
+      'Không dùng để giảm giá riêng, cố định cho một sản phẩm — việc đó nằm ở trang sửa sản phẩm (Danh mục), và không cộng dồn với khuyến mãi ở đây.',
+    canDo: [
+      'Tạo mã nhập tay (khách tự gõ ở giỏ hàng) hoặc khuyến mãi tự động (không cần nhập).',
+      'Giới hạn theo đơn tối thiểu, mức giảm tối đa và số lần dùng tối đa.',
+      'Giới hạn theo thời gian bắt đầu/kết thúc.',
+      'Áp dụng cho toàn đơn hoặc chỉ một số sản phẩm chọn trước.',
+      'Sửa hoặc xóa khuyến mãi bất kỳ lúc nào.',
+    ],
+    workflow: [
+      'Chọn Mã nhập tay hoặc Tự động, rồi đặt loại giảm (% hoặc số tiền) và giá trị.',
+      'Đặt điều kiện nếu cần: đơn tối thiểu, giảm tối đa, số lần dùng, ngày bắt đầu/kết thúc.',
+      'Bấm Tạo khuyến mãi.',
+    ],
+    concepts: [
+      {
+        term: 'Đang chạy / Đã lên lịch / Hết hạn / Đã dùng hết lượt / Đã tắt',
+        meaning:
+          'Trạng thái tính tự động từ ngày bắt đầu/kết thúc, số lần đã dùng và việc bạn có đang bật hay không — không phải nhãn gõ tay. “Đã lên lịch” nghĩa là đang bật nhưng chưa tới ngày bắt đầu, không phải lỗi.',
+      },
+      {
+        term: 'Mã nhập tay và Tự động',
+        meaning:
+          'Mã nhập tay cần khách gõ đúng mã ở giỏ hàng. Tự động áp dụng ngay khi đơn đủ điều kiện, khách không cần làm gì.',
+      },
+    ],
+    limits: [
+      'Khách chưa xem được danh sách khuyến mãi công khai trên cửa hàng — chỉ có hiệu lực khi khách tự nhập đúng mã, hoặc khuyến mãi tự động tự tính ở giỏ hàng.',
+      'Không giảm giá riêng cho một sản phẩm cố định ở đây — việc đó ở trang sửa sản phẩm (Danh mục). Mỗi sản phẩm chỉ có một giảm giá, không cộng dồn với khuyến mãi ở trang này.',
+      'Xóa khuyến mãi không hoàn tác được; đơn đã đặt vẫn giữ nguyên mức giảm tại thời điểm đặt.',
+    ],
+  },
+  {
     id: 'phan-tich',
     title: 'Phân tích vận hành',
     route: '/tenant-admin/analytics',
     purpose:
       'Đếm chính xác những gì cửa hàng đã ghi nhận: đơn hàng, thanh toán, khách hàng và tồn kho. Mọi con số đều được định nghĩa ngay trên trang.',
+    use: 'Đếm chính xác đơn hàng, thanh toán, khách hàng và tồn kho trong một khoảng ngày.',
+    notUse:
+      'Không phải chứng từ kế toán hay ngân hàng — không có doanh thu đã thu, lợi nhuận hay tình trạng giao hàng.',
     canDo: [
       'Chọn khoảng ngày để xem số đơn và giá trị đơn trong khoảng đó.',
       'Xem số đơn theo từng trạng thái: chờ xử lý, đã xử lý, đã huỷ.',
@@ -375,7 +457,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         term: 'Giá trị đơn',
         meaning:
-          'Tiền hàng cộng phí vận chuyển của các đơn chưa huỷ, tính cả đơn khách chưa trả tiền. Đây KHÔNG phải doanh thu đã thu được.',
+          'Tiền hàng cộng phí vận chuyển, trừ giảm giá, của các đơn chưa huỷ, tính cả đơn khách chưa trả tiền. Đây KHÔNG phải doanh thu đã thu được.',
       },
       {
         term: 'Thanh toán thành công',
@@ -417,6 +499,8 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: 'Thương hiệu',
     route: '/tenant-admin/branding',
     purpose: 'Đặt tên cửa hàng, logo, favicon và bộ màu hiển thị ngoài cửa hàng.',
+    use: 'Đặt tên cửa hàng, logo, favicon và bộ màu hiển thị ngoài cửa hàng.',
+    notUse: 'Không ảnh hưởng tới đơn hàng hay thanh toán — chỉ thay đổi giao diện.',
     canDo: [
       'Đổi tên cửa hàng.',
       'Tải logo lên hoặc dán đường dẫn ảnh.',
@@ -448,8 +532,12 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: 'banner',
     title: 'Banner cửa hàng',
-    route: '/tenant-admin/banners',
+    // Board 10: banners are now the "Banner" tab inside Giao diện
+    // (/tenant-admin/branding), not a separate route.
+    route: '/tenant-admin/branding',
     purpose: 'Quản lý dải ảnh lớn hiển thị ở đầu trang cửa hàng.',
+    use: 'Quản lý dải ảnh lớn hiển thị ở đầu trang cửa hàng.',
+    notUse: 'Không dùng để chèn chữ lên ảnh — ảnh là toàn bộ nội dung banner.',
     canDo: [
       'Thêm banner mới với ảnh cho máy tính và ảnh riêng cho điện thoại.',
       'Thêm nút bấm dẫn tới một trang sản phẩm.',
@@ -483,6 +571,9 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: 'Phương thức thanh toán',
     route: '/tenant-admin/payments',
     purpose: 'Bật, tắt và cấu hình các cách khách có thể trả tiền.',
+    use: 'Bật, tắt và cấu hình các cách khách có thể trả tiền: COD, chuyển khoản, MoMo.',
+    notUse:
+      'Không xác nhận rằng tiền đã về tài khoản — hệ thống không nhìn thấy tài khoản ngân hàng của bạn.',
     canDo: [
       'Bật hoặc tắt thanh toán khi nhận hàng (COD).',
       'Bật chuyển khoản ngân hàng và chọn cách xử lý: thủ công hoặc SePay.',
@@ -515,8 +606,12 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: 'van-hanh-thanh-toan',
     title: 'Vận hành thanh toán',
-    route: '/tenant-admin/payment-operations',
+    // Board 10: now the "Giao dịch" tab inside Thanh toán, not a separate
+    // route.
+    route: '/tenant-admin/payments',
     purpose: 'Xem tình trạng thanh toán của toàn bộ đơn và các trường hợp cần người xem lại.',
+    use: 'Xem tình trạng thanh toán của toàn bộ đơn và các trường hợp cần người xem lại.',
+    notUse: 'Không phải phần mềm kế toán hay hệ thống đối soát ngân hàng.',
     canDo: [
       'Xem số lượng thanh toán theo từng trạng thái.',
       'Lọc theo phương thức, trạng thái, và tìm theo mã đơn hoặc liên hệ của khách.',
@@ -556,8 +651,13 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: 'chuyen-khoan',
     title: 'Thông tin chuyển khoản',
-    route: '/tenant-admin/bank-transfer',
+    // Board 10: now a card inside Thanh toán's "Phương thức" tab, not a
+    // separate route.
+    route: '/tenant-admin/payments',
     purpose: 'Trang chỉ để xem, cho biết cấu hình chuyển khoản hiện tại của cửa hàng.',
+    use: 'Xem nhanh cấu hình chuyển khoản hiện tại của cửa hàng.',
+    notUse:
+      'Không sửa được gì ở đây — sửa thông tin chuyển khoản làm ở trang Phương thức thanh toán.',
     canDo: ['Xem trạng thái bật/tắt, mức độ sẵn sàng và hình thức đang dùng.'],
     workflow: [
       'Mở trang để kiểm tra nhanh cấu hình.',
@@ -579,7 +679,11 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: 'van-chuyen',
     title: 'Vận chuyển',
     route: '/tenant-admin/shipping',
-    purpose: 'Khai báo phương thức giao hàng và mức cơ bản để hệ thống ước tính phí theo tỉnh và trọng lượng.',
+    purpose:
+      'Khai báo phương thức giao hàng và mức cơ bản để hệ thống ước tính phí theo tỉnh và trọng lượng.',
+    use: 'Khai báo phương thức giao hàng và mức phí để hệ thống ước tính theo tỉnh và trọng lượng.',
+    notUse:
+      'Không phải báo giá của hãng vận chuyển — đây chỉ là ước tính nội bộ, không có mã vận đơn hay trạng thái giao hàng.',
     canDo: [
       'Thêm phương thức giao hàng với tên và mức cơ bản nội thành TP. Hồ Chí Minh.',
       'Xem phí ước tính được tính theo tỉnh nhận hàng và tổng trọng lượng sản phẩm.',
@@ -611,9 +715,46 @@ export const HELP_SECTIONS: HelpSection[] = [
     ],
     limits: [
       'Nếu không có phương thức nào, hoặc tất cả đều đang tắt, khách sẽ không đặt hàng được. Hệ thống cảnh báo rõ trên trang này.',
-      'Đây chỉ là ước tính nội bộ, không phải báo giá của hãng vận chuyển. Hệ thống không kết nối hãng, không có mã vận đơn hoặc trạng thái giao hàng.',
+      'Đây chỉ là ước tính nội bộ, không phải báo giá của hãng vận chuyển. Hệ thống không kết nối với đơn vị vận chuyển nào, không có mã vận đơn hoặc trạng thái giao hàng.',
       'Cân nặng được khai báo thủ công và có thể chưa chính xác; hãy cân lại sản phẩm. Đơn đã đặt giữ nguyên tên phương thức và phí ước tính lúc đặt.',
       'Xoá một phương thức không ảnh hưởng tới đơn cũ, vì đơn đã lưu lại tên và phí tại thời điểm đặt.',
+    ],
+  },
+  {
+    id: 'quyen-rieng-tu',
+    title: 'Quyền riêng tư',
+    route: '/tenant-admin/privacy',
+    purpose:
+      'Soạn và công bố thông báo quyền riêng tư song ngữ (Việt và Anh) mà khách xem ở chân trang cửa hàng và bắt buộc phải có trước khi hệ thống cho đặt hàng.',
+    use: 'Công bố thông báo quyền riêng tư để mở chức năng đặt hàng cho khách.',
+    notUse:
+      'Không soạn thảo nội dung pháp lý — biểu mẫu không tự xác định căn cứ xử lý dữ liệu hay đánh giá chuyển dữ liệu xuyên biên giới; nội dung cần được duyệt từ trước rồi mới dán vào đây.',
+    canDo: [
+      'Nhập đơn vị kiểm soát dữ liệu và email liên hệ về quyền riêng tư.',
+      'Soạn nội dung thông báo bằng cả tiếng Việt và tiếng Anh (bắt buộc cả hai).',
+      'Công bố để tạo một phiên bản mới, có hiệu lực ngay.',
+      'Xem lại lịch sử các phiên bản đã công bố.',
+    ],
+    workflow: [
+      'Nhập đơn vị kiểm soát dữ liệu và email liên hệ.',
+      'Dán nội dung đã được duyệt cho cả hai ngôn ngữ (mỗi bản 30–20.000 ký tự).',
+      'Bấm Công bố — bản mới có hiệu lực ngay cho đơn từ lúc đó trở đi.',
+    ],
+    concepts: [
+      {
+        term: 'Phiên bản',
+        meaning:
+          'Mỗi lần công bố tạo một bản ghi mới, không thể sửa lại — bản cũ vẫn được giữ làm bằng chứng cho những đơn đã đặt dưới phiên bản đó.',
+      },
+      {
+        term: 'Đơn vị kiểm soát dữ liệu',
+        meaning: 'Tên công ty hoặc cửa hàng chịu trách nhiệm về dữ liệu khách hàng, hiện trong nội dung thông báo.',
+      },
+    ],
+    limits: [
+      'Không thể sửa lại một phiên bản đã công bố — muốn đổi nội dung phải công bố phiên bản mới.',
+      'Khách đồng ý để đặt hàng chỉ lưu lại phiên bản và thời điểm đồng ý — không chứng minh khách đã mở hoặc đọc thông báo, và không mở rộng sự đồng ý sang quảng cáo, phân tích hay mục đích khác.',
+      'Biểu mẫu này không soạn nội dung pháp lý — cần nội dung đã được duyệt trước khi dán vào đây.',
     ],
   },
 ];

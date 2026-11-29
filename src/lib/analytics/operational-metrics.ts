@@ -139,11 +139,12 @@ export async function getOperationalMetrics(
     // contribute to an order of the same tenant, matching the composite
     // foreign key the schema already enforces.
     prisma.$queryRawUnsafe<{ total: bigint | null; orders: bigint }[]>(
-      `SELECT COALESCE(SUM(o."shippingAmount" + o.items_total), 0) AS total,
+      `SELECT COALESCE(SUM(o."shippingAmount" + o.items_total - o."voucherDiscount"), 0) AS total,
               COUNT(*)                                            AS orders
        FROM (
          SELECT o.id,
                 o."shippingAmount",
+                o."voucherDiscount",
                 COALESCE(SUM(i.price * i.quantity), 0) AS items_total
          FROM orders o
          LEFT JOIN order_items i

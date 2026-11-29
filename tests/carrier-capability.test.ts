@@ -200,8 +200,9 @@ test('no code claims COD cash was collected', () => {
 // ---------- 7-8. print documents ----------
 
 test('the shipping note is not called an official carrier waybill', () => {
-  const note = source('src/app/tenant-admin/orders/[orderId]/print/ShippingNoteDocument.tsx');
-  assert.match(note, /not an official carrier label/, 'it must say what it is not');
+  // Board 28: merged into PackingAndShippingDocument.tsx.
+  const note = source('src/app/tenant-admin/orders/[orderId]/print/PackingAndShippingDocument.tsx');
+  assert.match(note, /không phải vận đơn chính thức/, 'it must say what it is not');
   assert.ok(!/\bwaybill\b/i.test(note), 'it must not call itself a waybill');
 });
 
@@ -243,9 +244,9 @@ test('the printed COD amount is an instruction to collect, never a record of col
   const print = code('src/lib/order-print.ts');
   // Derived from the order's own payment method and total, nothing else.
   assert.match(print, /paymentMethod === 'cod' \? total : null/);
-  const note = source('src/app/tenant-admin/orders/[orderId]/print/ShippingNoteDocument.tsx');
-  assert.match(note, /Collect on delivery/, 'the heading states an instruction');
-  assert.ok(!/\bcollected\b/i.test(note), 'the note must never say the amount was collected');
+  const note = source('src/app/tenant-admin/orders/[orderId]/print/PackingAndShippingDocument.tsx');
+  assert.match(note, /Thu hộ \(COD\)/, 'the heading states an instruction, not a settled fact');
+  assert.ok(!/đã thu\b/i.test(note), 'the note must never say the amount was already collected');
 });
 
 // ---------- 9-10. no carrier call, no carrier dependency ----------
@@ -322,11 +323,18 @@ test('no admin surface offers a shipment action it cannot perform', () => {
 });
 
 test('the fulfillment workspace states it is not a shipment system', () => {
-  const page = source('src/app/tenant-admin/fulfillment/page.tsx');
-  assert.match(page, /internal queue, not a shipment or carrier system/);
-  assert.match(page, /no tracking number/);
+  // Board 10: moved into Đơn hàng's "Cần chuẩn bị" tab, and translated to
+  // Vietnamese along with it — the underlying guarantee (no carrier
+  // integration, no tracking number, fulfilled ≠ shipped ≠ delivered) is
+  // unchanged, just no longer in English.
+  const page = source('src/app/tenant-admin/orders/FulfillmentSection.tsx');
+  assert.match(page, /hàng đợi nội bộ, không phải hệ thống vận chuyển/);
+  // \s+ rather than a literal space: JSX text content wraps across source
+  // lines for readability, and that whitespace collapses to one space
+  // when rendered but is a real newline in the file this test reads.
+  assert.match(page, /[Kk]hông có mã\s+vận đơn/);
   // And it keeps the fulfilled/shipped distinction explicit.
-  assert.match(page, /not[\s\S]{0,40}shipped[\s\S]{0,40}delivered/i);
+  assert.match(page, /không phải[\s\S]{0,40}đã gửi đi[\s\S]{0,40}đã giao tới khách/);
 });
 
 // ---------- 13. no carrier credential configuration ----------

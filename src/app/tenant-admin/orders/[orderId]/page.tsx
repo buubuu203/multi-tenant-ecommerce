@@ -4,7 +4,8 @@ import { requireTenantAdmin } from '@/lib/auth/require-tenant-admin';
 import { getOrderDetail } from '@/lib/order-detail';
 import { AdminPageHeader } from '../../AdminPageHeader';
 import { StatusBadge } from '../../StatusBadge';
-import { OrderDetailView, formatOrderDateTime } from '../OrderDetailView';
+import { OrderDetailView } from '../OrderDetailView';
+import { formatOrderDateTime } from '../../format';
 import { adminPageClassName, adminButtonSecondaryClassName } from '../../styles';
 
 export const dynamic = 'force-dynamic';
@@ -12,14 +13,9 @@ export const dynamic = 'force-dynamic';
 /**
  * One order on a page of its own.
  *
- * The orders list now shows the same detail in a panel beside itself,
- * so this page is no longer the only way to read an order. It stays
- * because a panel cannot be linked to, bookmarked or opened in a second
- * tab, and because print and Fulfillment both need somewhere definite
- * to send an operator.
- *
- * The body is OrderDetailView, shared with that panel so the two cannot
- * drift apart.
+ * The orders list links each row here rather than showing the detail
+ * itself — a dedicated page can be linked to, bookmarked or opened in a
+ * second tab, which print and Fulfillment both rely on.
  */
 export default async function OrderDetailPage({
   params,
@@ -38,35 +34,38 @@ export default async function OrderDetailPage({
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
-        title="Order"
+        eyebrow="Kinh doanh · Đơn hàng"
+        title={`Đơn ${order.id.slice(0, 8).toUpperCase()}`}
+        titleIsProperNoun
         description={
           <>
-            Placed {formatOrderDateTime(order.placedAt)} ·{' '}
+            Đặt lúc {formatOrderDateTime(order.placedAt)} ·{' '}
             <span className="font-mono text-xs break-all">{order.id}</span>
           </>
         }
+        helpSectionId="don-hang"
         meta={
           <span className="flex flex-wrap items-center gap-1.5">
             <StatusBadge status={order.status} />
-            {order.payment && <StatusBadge status={`payment: ${order.payment.status}`} />}
+            {order.payment && <StatusBadge status={`Thanh toán: ${order.payment.status}`} />}
           </span>
         }
         actions={
           <>
             <Link href="/tenant-admin/orders" className={adminButtonSecondaryClassName}>
-              ← All orders
+              ← Tất cả đơn hàng
             </Link>
             <Link
               href={`/tenant-admin/orders/${order.id}/print?document=packing-slip`}
               className={adminButtonSecondaryClassName}
             >
-              Print
+              In
             </Link>
           </>
         }
       />
 
-      <OrderDetailView order={order} />
+      <OrderDetailView order={order} twoColumn />
     </div>
   );
 }

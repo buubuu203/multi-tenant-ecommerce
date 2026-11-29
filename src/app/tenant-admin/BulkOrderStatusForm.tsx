@@ -4,7 +4,9 @@ import { useActionState, useEffect, useState } from "react";
 import type { ActionResult } from "@/lib/action-result";
 import {
   bulkOrderStatusConfirmMessage,
+  bulkActionBlockedReason,
   isBulkOrderStatus,
+  isValidForBulkAction,
   NO_SELECTION_ERROR,
 } from "./bulk-order-status-copy";
 import { adminButtonSecondaryClassName, adminButtonDangerClassName } from "./styles";
@@ -41,29 +43,35 @@ export function BulkOrderStatusForm({
   // Client-side selection error, separate from the server's ActionResult
   // error so a "nothing ticked" mistake never reaches the server at all.
   const [selectionError, setSelectionError] = useState<string | null>(null);
-  // How many orders are ticked right now, shown in the toolbar so the
-  // operator can see the size of what they are about to do BEFORE the
-  // confirm() tells them. The checkboxes live in the table rows, outside
-  // this form's DOM subtree (they are associated by the `form` attribute),
-  // so their change events never reach this element — hence a document
-  // listener rather than an onChange on the form.
+  // How many orders are ticked right now, and how many of those are NOT
+  // "pending" (the only status either bulk transition is valid from —
+  // ORDER_STATUS_TRANSITIONS, surfaced via isValidForBulkAction). Read from
+  // each checkbox's own `data-status`, set by the row that renders it.
+  // The checkboxes live in the table rows, outside this form's DOM subtree
+  // (associated by the `form` attribute, not nesting), so their change
+  // events never reach this element — hence a document listener rather
+  // than an onChange on the form.
   const [selectedCount, setSelectedCount] = useState(0);
+  const [invalidCount, setInvalidCount] = useState(0);
 
   useEffect(() => {
     const form = document.getElementById("bulk-orders-form");
     if (!(form instanceof HTMLFormElement)) return;
     const recount = () => {
-      const ids = new FormData(form)
-        .getAll("orderIds")
-        .filter((id) => String(id).trim().length > 0);
-      setSelectedCount(ids.length);
+      const checked = Array.from(
+        document.querySelectorAll<HTMLInputElement>('input[name="orderIds"]:checked'),
+      );
+      setSelectedCount(checked.length);
+      setInvalidCount(checked.filter((el) => !isValidForBulkAction(el.dataset.status ?? '')).length);
       // Ticking something clears a stale "nothing selected" complaint.
-      if (ids.length > 0) setSelectionError(null);
+      if (checked.length > 0) setSelectionError(null);
     };
     recount();
     document.addEventListener("change", recount);
     return () => document.removeEventListener("change", recount);
   }, []);
+
+  const blocked = invalidCount > 0;
 
   return (
     <form
@@ -100,10 +108,14 @@ export function BulkOrderStatusForm({
         }
         setSelectionError(null);
       }}
-      // Sits on the canvas as its own bar, distinct from both the filter
-      // toolbar above and the order list below — a control that acts on
-      // many rows at once should not look like part of any one of them.
-      className="flex flex-wrap items-center gap-2 rounded-xl bg-surface px-3 py-2 shadow-sm text-xs"
+      // Board 10/28: this bar is page furniture only while it has something
+      // to act on — "thanh chọn nhiều chỉ hiện khi có chọn". The form
+      // element itself stays mounted even when hidden (display:none does
+      // not break the `form="bulk-orders-form"` association the checkboxes
+      // rely on), so selection state survives the bar appearing/vanishing.
+      className={`flex flex-wrap items-center gap-2 rounded-xl bg-surface px-3 py-2 text-xs shadow-sm ${
+        selectedCount === 0 ? "hidden" : ""
+      }`}
     >
       {/* The count is the point of this toolbar: a bulk control whose
           scope you cannot see is the one that causes accidents. role=status
@@ -111,15 +123,9 @@ export function BulkOrderStatusForm({
           moving. */}
       <span
         role="status"
-        className={
-          selectedCount === 0
-            ? "text-muted-foreground"
-            : "rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold text-background"
-        }
+        className="rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold text-background"
       >
-        {selectedCount === 0
-          ? "No orders selected"
-          : `${selectedCount} ${selectedCount === 1 ? "order" : "orders"} selected`}
+        {`Đã chọn ${selectedCount} đơn`}
       </span>
       <span className="text-muted-foreground" aria-hidden="true">
         ·
@@ -128,23 +134,28 @@ export function BulkOrderStatusForm({
         type="submit"
         name="nextStatus"
         value="fulfilled"
-        disabled={pending}
+        disabled={pending || blocked}
         className={`${adminButtonSecondaryClassName} px-2.5 py-1 text-xs`}
       >
-        Mark fulfilled
+        Đánh dấu hoàn tất
       </button>
       <button
         type="submit"
         name="nextStatus"
         value="cancelled"
-        disabled={pending}
+        disabled={pending || blocked}
         // Destructive styling: cancelling releases inventory and cannot be
         // undone, so it must not look identical to the harmless action
         // sitting next to it.
         className={`${adminButtonDangerClassName} px-2.5 py-1 text-xs`}
       >
-        Cancel selected
+        Hủy đơn đã chọn
       </button>
+      {blocked && (
+        <span role="alert" className="text-amber-700 dark:text-amber-500">
+          {bulkActionBlockedReason(invalidCount)}
+        </span>
+      )}
       {selectionError && (
         <span role="alert" className="text-red-600">
           {selectionError}
@@ -153,7 +164,7 @@ export function BulkOrderStatusForm({
       {state &&
         (state.success ? (
           <span role="status" className="text-muted-foreground">
-            {state.data.updated} updated{state.data.failed ? `, ${state.data.failed} failed` : ""}.
+            {`Đã cập nhật ${state.data.updated}${state.data.failed ? `, ${state.data.failed} lỗi` : ""}.`}
           </span>
         ) : (
           <span role="alert" className="text-red-600">

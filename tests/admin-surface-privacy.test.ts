@@ -411,8 +411,9 @@ test('REGRESSION: the provider transaction id is not projected', async () => {
   assert.ok(!JSON.stringify(recon).includes('providerTransactionId'));
   assert.ok(!JSON.stringify(recon).includes(`tx-${a.marker}`));
 
+  // Board 10: this view moved into Thanh toán's "Giao dịch" tab.
   const page = readFileSync(
-    new URL('../src/app/tenant-admin/payment-operations/page.tsx', import.meta.url),
+    new URL('../src/app/tenant-admin/payments/PaymentOperationsSection.tsx', import.meta.url),
     'utf8',
   );
   assert.doesNotMatch(page, /row\.providerTransactionId/);

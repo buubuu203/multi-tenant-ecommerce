@@ -115,7 +115,7 @@ test('the policy adds no form field and reads nothing it was not given', () => {
 
 test('no shipping methods blocks checkout', () => {
   assert.equal(shippingBlockedReason([]), NO_METHODS_BLOCKED_REASON);
-  assert.match(NO_METHODS_BLOCKED_REASON, /no shipping method is configured/);
+  assert.match(NO_METHODS_BLOCKED_REASON, /chưa có phương thức vận chuyển nào/);
 });
 
 test('methods that all exist but are disabled block checkout', () => {
@@ -216,6 +216,6 @@ test("MoMo's platform-credential limitation stays explicit", () => {
     new URL('../src/app/tenant-admin/payments/page.tsx', import.meta.url),
     'utf8',
   );
-  assert.match(page, /Readiness is not shown for MoMo/);
-  assert.match(page, /platform credentials this page cannot/);
+  assert.match(page, /Không hiện trạng thái sẵn sàng cho MoMo/);
+  assert.match(page, /thông tin cấp nền tảng mà\s+trang này không đọc được/);
 });

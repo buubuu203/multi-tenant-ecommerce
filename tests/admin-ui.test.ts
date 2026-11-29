@@ -33,7 +33,7 @@ const TENANT_PAGES = adminPages('src/app/tenant-admin');
 test('a status renders its LABEL as text, never colour alone', () => {
   // WCAG 1.4.1: colour must not be the only way meaning is conveyed.
   const el = StatusBadge({ status: 'fulfilled' });
-  assert.equal(el.props.children, 'fulfilled', 'the label itself must be rendered');
+  assert.equal(el.props.children, 'Đã hoàn tất', 'the (Vietnamese) label itself must be rendered');
 });
 
 test('the status-to-tone mapping is shared, so one status reads the same everywhere', () => {
@@ -67,12 +67,11 @@ test('an explicit tone can override the shared mapping', () => {
 
 // ---------- AdminPageHeader ----------
 
-test('the page header renders its title as an h2, not a second h1', () => {
-  // The layout owns the h1 (the store name), so a page heading must be h2
-  // or the page ends up with two top-level headings.
+test('the page header owns the single h1 of each page', () => {
+  // The sidebar card carries the store name as plain text, so the page title
+  // in AdminPageHeader is the page's one h1.
   const src = readCode('src/app/tenant-admin/AdminPageHeader.tsx');
-  assert.match(src, /<h2/);
-  assert.doesNotMatch(src, /<h1/);
+  assert.equal((src.match(/<h1/g) ?? []).length, 1);
 });
 
 test('the page header wraps rather than overflowing on narrow screens', () => {
@@ -82,13 +81,35 @@ test('the page header wraps rather than overflowing on narrow screens', () => {
   assert.match(src, /flex-wrap/, 'actions wrap rather than overflow');
 });
 
+const REDIRECT_ONLY_ROUTES = [
+  '/fulfillment/',
+  '/payment-operations/',
+  '/bank-transfer/',
+  '/banners/',
+];
+
 test('every Tenant Admin page uses the shared header', () => {
   for (const page of TENANT_PAGES) {
     // A print route renders a DOCUMENT, not an admin screen: the admin
     // header is deliberately absent so it never reaches paper. It has its
     // own heading structure, asserted in tests/order-print.test.ts.
     if (page.includes('/print/')) continue;
+    // Board 10: these four routes now render nothing but a redirect() —
+    // their content (and its AdminPageHeader) moved to the tab that
+    // absorbed them, asserted against the new file paths below.
+    if (REDIRECT_ONLY_ROUTES.some((route) => page.includes(route))) continue;
     assert.match(readCode(page), /<AdminPageHeader/, `${page} must use AdminPageHeader`);
+  }
+});
+
+test('a redirect-only compatibility route authorizes, then redirects, and renders nothing else', () => {
+  for (const route of REDIRECT_ONLY_ROUTES) {
+    const page = TENANT_PAGES.find((p) => p.includes(route));
+    assert.ok(page, `expected a page.tsx under ${route}`);
+    const src = readCode(page!);
+    assert.match(src, /requireTenantAdmin\(/, `${page} must still authorize itself`);
+    assert.match(src, /redirect\(/, `${page} must redirect`);
+    assert.doesNotMatch(src, /<AdminPageHeader/, `${page} renders nothing of its own any more`);
   }
 });
 
@@ -110,9 +131,9 @@ test("no route renders its own shell inside the layout's", () => {
 
 // ---------- heading hierarchy and landmarks ----------
 
-test('exactly one h1 lives in the admin layout, and no page adds another', () => {
+test('exactly one h1 per page, owned by AdminPageHeader, and no page adds another', () => {
   const layout = readCode('src/app/tenant-admin/layout.tsx');
-  assert.equal((layout.match(/<h1/g) ?? []).length, 1, 'the layout owns the single h1');
+  assert.equal((layout.match(/<h1/g) ?? []).length, 0, 'the layout renders no h1');
   for (const page of TENANT_PAGES) {
     assert.doesNotMatch(readCode(page), /<h1/, `${page} must not render a second h1`);
   }
@@ -120,7 +141,7 @@ test('exactly one h1 lives in the admin layout, and no page adds another', () =>
 
 test('the admin layout provides header, nav and main landmarks', () => {
   const layout = readCode('src/app/tenant-admin/layout.tsx');
-  assert.match(layout, /<header/, 'header landmark');
+  assert.match(layout, /<aside|<header/, 'sidebar/header landmark');
   assert.match(layout, /<main/, 'main landmark');
   const nav = readCode('src/app/tenant-admin/AdminNav.tsx');
   assert.match(nav, /<nav/, 'nav landmark');
@@ -162,12 +183,19 @@ test('every admin route is reachable from the navigation', () => {
     // belong to one order and are reached from that order's own row, and
     // a single order's detail page is reached from the list and from
     // Fulfillment — the nav lists sections, not individual records.
+    // Board 10: fulfillment/payment-operations/bank-transfer/banners are
+    // each now a redirect-only compatibility route into a tab elsewhere
+    // (Đơn hàng, Thanh toán, Giao diện) — reachable, just not from the nav.
     if (
       route.includes('/products/new') ||
       route.includes('/print') ||
       route.includes('/customers/[') ||
       route.includes('/orders/[') ||
-      route.includes('/help')
+      route.includes('/help') ||
+      route.includes('/fulfillment') ||
+      route.includes('/payment-operations') ||
+      route.includes('/bank-transfer') ||
+      route.includes('/banners')
     ) {
       continue;
     }
@@ -183,29 +211,30 @@ test('the orders list has no horizontally-scrolling wide table', () => {
   assert.doesNotMatch(src, /min-w-\[790px\]/);
 });
 
-test('each order is rendered once, beside a detail panel', () => {
+test('each order is rendered once, as a table row that opens its own page', () => {
   const src = readCode('src/app/tenant-admin/orders/page.tsx');
 
-  // The page used to map over `orders` twice: once for a 790px table and
-  // again for a second full set of detail cards. That duplication is
-  // what this guards; the disclosure that replaced it has in turn been
-  // replaced by a master-detail layout, where the detail lives in one
-  // panel rather than inside every row.
+  // One pass renders the list (the page once mapped `orders` twice).
   const listRenders = (src.match(/orders\.map\(/g) ?? []).length;
   assert.equal(listRenders, 1, 'exactly one pass renders the list');
 
-  assert.match(src, /selected \? \(/, 'the panel renders the selected order');
-  assert.match(src, /lg:grid-cols-\[/, 'list and panel sit side by side from lg');
-  // Selection is a URL parameter, so the panel survives a reload and can
-  // be linked to.
-  assert.match(src, /params\.selected/);
+  // Board 10: a table (Mã đơn / Khách hàng / Ngày đặt / Tổng / Thanh toán /
+  // Giao hàng) whose rows link to /tenant-admin/orders/[id], not a side panel.
+  assert.match(src, /<table/);
+  assert.match(src, /href=\{`\/tenant-admin\/orders\/\$\{order\.id\}`\}/);
+  assert.doesNotMatch(src, /params\.selected/);
+  assert.doesNotMatch(src, /OrderDetailView/);
 });
 
 test('the selection checkbox keeps its accessible name and bulk-form wiring', () => {
   const src = readCode('src/app/tenant-admin/orders/page.tsx');
-  assert.match(src, /aria-label=\{`Select order \$\{order\.id\}`\}/);
+  assert.match(src, /aria-label=\{`Chọn đơn \$\{order\.id\}`\}/);
   assert.match(src, /form="bulk-orders-form"/);
   assert.match(src, /name="orderIds"/);
+  // Board 10/28: each checkbox also carries its own order status, so
+  // BulkOrderStatusForm can tell a valid selection from an invalid one
+  // without a second fetch.
+  assert.match(src, /data-status=\{order\.status\}/);
 });
 
 test('money uses .money and identifiers use monospace, not the reverse', () => {
@@ -225,8 +254,8 @@ test('dates are machine-readable and unambiguous', () => {
 
 test("the orders list distinguishes 'none yet' from 'none matching'", () => {
   const src = readCode('src/app/tenant-admin/orders/page.tsx');
-  assert.match(src, /No orders match these filters/);
-  assert.match(src, /No orders yet/);
+  assert.match(src, /Không có đơn nào khớp với bộ lọc này/);
+  assert.match(src, /Chưa có đơn hàng nào/);
 });
 
 // ---------- catalog ----------
@@ -237,25 +266,35 @@ test('the catalog has no horizontally-scrolling product table', () => {
 });
 
 test('the catalog keeps its export copy and its no-customer-data note', () => {
+  // Board 14 requires every admin label be Vietnamese — the GUARANTEE (no
+  // customer data in the export) is what must survive translation, not
+  // the literal English sentence. See the orders-export test below for
+  // the same pattern.
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  assert.match(src, /Contains no\s+customer data/);
+  assert.match(src, /Không chứa dữ liệu khách hàng/);
 });
 
 test("the catalog distinguishes 'none yet' from 'none matching'", () => {
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  assert.match(src, /No products match these filters/);
-  assert.match(src, /No products yet/);
+  assert.match(src, /Không có sản phẩm khớp với bộ lọc này/);
+  assert.match(src, /Chưa có sản phẩm nào/);
 });
 
 // ---------- regressions the redesign must not undo ----------
 
-test('the orders export keeps its personal-data warning verbatim', () => {
+test('the orders export keeps its personal-data warning (in the confirm step), translated', () => {
+  // Board 10 requires every admin label be Vietnamese — the GUARANTEE
+  // (customer personal data is named before export) is what must survive
+  // the redesign, not the literal English sentence.
   const src = readFileSync(join(root, 'src/app/tenant-admin/orders/page.tsx'), 'utf8');
-  assert.match(src, /Contains customer personal data/);
-  for (const field of ['name', 'email', 'phone', 'shipping address']) {
+  assert.match(src, /File chứa dữ liệu cá nhân của khách/);
+  for (const field of ['tên', 'email', 'điện thoại', 'địa chỉ giao hàng']) {
     assert.ok(src.includes(field), `the warning must still name ${field}`);
   }
-  assert.match(src, /no longer protected by/);
+  assert.match(src, /không còn được bảo vệ bởi đăng nhập/);
+  // Board 10: "xác nhận xuất CSV nêu dữ liệu cá nhân" — a confirm(), not
+  // just adjacent static text, now gates the export itself.
+  assert.match(src, /confirmMessage=/);
 });
 
 test('bulk confirmation from 664bac2 survives the redesign', () => {
@@ -264,7 +303,9 @@ test('bulk confirmation from 664bac2 survives the redesign', () => {
   assert.match(src, /window\.confirm\(/);
   assert.match(src, /bulkOrderStatusConfirmMessage\(/);
   assert.match(src, /NO_SELECTION_ERROR/);
-  assert.equal((src.match(/disabled=\{pending\}/g) ?? []).length, 2);
+  // Board 10/28 adds a second disable condition (an invalid order in the
+  // selection) alongside `pending` — see bulk-order-status.test.ts.
+  assert.equal((src.match(/disabled=\{pending \|\| blocked\}/g) ?? []).length, 2);
 });
 
 test('the destructive bulk action is styled differently from the safe one', () => {
@@ -290,38 +331,57 @@ test('the danger button variant carries its own focus ring', () => {
 // ---------- dashboard shell: sidebar + mobile disclosure ----------
 
 test('navigation is grouped, and every group is named for assistive tech', () => {
+  // Board 10: two groups — "Kinh doanh" (business) and "Thiết lập"
+  // (settings) — named via the shared dictionary (commerce/settingsGroup),
+  // not hardcoded English, now that AdminNav is i18n-driven.
   const src = readCode('src/app/tenant-admin/AdminNav.tsx');
-  for (const group of ['Commerce', 'Storefront', 'Checkout']) {
-    assert.ok(src.includes(`"${group}"`), `the ${group} group must exist`);
-  }
+  assert.match(src, /labelKey: "commerce"/, 'the Kinh doanh group must exist');
+  assert.match(src, /labelKey: "settingsGroup"/, 'the Thiết lập group must exist');
   // A visible label that also names the list, rather than a heading that
   // would compete with the page's own h1/h2 outline.
-  assert.match(src, /aria-labelledby=\{group\.label/);
+  assert.match(src, /aria-labelledby=\{`\$\{panelId\}-\$\{group\}`\}/);
 });
 
-test('the mobile menu is a DISCLOSURE, not a modal dialog', () => {
-  // A menu that overlays the page behaves as a dialog and then owes the
-  // user a focus trap, aria-modal and an inert background. This one pushes
-  // content down instead, so it owes none of those — and must not quietly
-  // acquire dialog semantics without the handling that implies.
+test('the mobile menu is a real drawer with a focus trap, not a non-modal disclosure', () => {
+  // Board 10 + board 35: "Mobile nav là drawer có focus trap, không đẩy
+  // nội dung" — the previous non-overlay disclosure (which deliberately
+  // avoided dialog semantics) is replaced by a real overlay, so it now
+  // OWES a focus trap, aria-modal and a labelled dialog role — sharing
+  // useOverlayA11y with HelpDrawer and ConfirmDialog rather than a fourth,
+  // subtly different implementation.
   const src = readCode('src/app/tenant-admin/AdminNav.tsx');
   assert.match(src, /aria-expanded=\{open\}/, 'the trigger reports its state');
   assert.match(src, /aria-controls=\{panelId\}/, 'the trigger names what it controls');
-  assert.doesNotMatch(src, /aria-modal/, 'not a dialog');
-  assert.doesNotMatch(src, /role="dialog"/, 'not a dialog');
+  assert.match(src, /role="dialog"/, 'a real overlay now owns dialog semantics');
+  assert.match(src, /aria-modal="true"/);
+  assert.match(
+    src,
+    /import \{ useOverlayA11y \} from "\.\/useOverlayA11y"/,
+    'shares the one focus-trap implementation',
+  );
+  assert.match(src, /useOverlayA11y\(open, \(\) => setOpen\(false\), drawerRef\)/);
+  // It does not push content down any more — it overlays it.
+  assert.match(src, /fixed inset-0/);
 });
 
-test('the menu trigger is a real button with a state-appropriate name', () => {
+test('the menu trigger is a real button that opens the drawer', () => {
   const src = readCode('src/app/tenant-admin/AdminNav.tsx');
   assert.match(src, /<button\s+type="button"/, 'a real button, not a div');
-  assert.match(src, /open \? "Close menu" : "Menu"/, 'the name says what pressing it does');
+  assert.match(src, /onClick=\{\(\) => setOpen\(true\)\}/, 'it opens the drawer');
+  // Closing has its own control inside the drawer (a labelled ✕ button),
+  // so the trigger's name does not need to flip between two states.
+  assert.match(src, /aria-label=\{dict\.common\.closeMenu\}/);
 });
 
 test('Escape closes the mobile menu', () => {
-  const src = readCode('src/app/tenant-admin/AdminNav.tsx');
-  assert.match(src, /event\.key === "Escape"/);
-  assert.match(src, /addEventListener\("keydown"/);
-  assert.match(src, /removeEventListener\("keydown"/, 'the listener is cleaned up');
+  // Handled by the shared useOverlayA11y hook (see useOverlayA11y.ts),
+  // not reimplemented inline here.
+  const hook = readCode('src/app/tenant-admin/useOverlayA11y.ts');
+  assert.match(hook, /event\.key === 'Escape'/);
+  assert.match(hook, /addEventListener\('keydown'/);
+  assert.match(hook, /removeEventListener\('keydown'/, 'the listener is cleaned up');
+  const nav = readCode('src/app/tenant-admin/AdminNav.tsx');
+  assert.match(nav, /useOverlayA11y\(open, \(\) => setOpen\(false\), drawerRef\)/);
 });
 
 test('navigating closes the mobile menu without a state write during render', () => {
@@ -356,7 +416,7 @@ test('touch targets meet the minimum size', () => {
 test('the shell lays out as a grid that cannot overflow horizontally', () => {
   const layout = readCode('src/app/tenant-admin/layout.tsx');
   assert.match(layout, /grid-cols-1/, 'single column on small screens');
-  assert.match(layout, /lg:grid-cols-\[14rem_minmax\(0,1fr\)\]/, 'sidebar only at lg and up');
+  assert.match(layout, /lg:grid-cols-\[260px_minmax\(0,1fr\)\]/, 'sidebar only at lg and up');
   // minmax(0,1fr) is load-bearing: a plain 1fr lets a wide child force the
   // column past the viewport and reintroduce horizontal scrolling.
   assert.match(layout, /minmax\(0,1fr\)/);
@@ -379,14 +439,20 @@ test('every navigable route appears in the grouped navigation', () => {
     // route is per-order and is reached from the order itself.
     // A per-customer page belongs to one record and is reached from the
     // customer list, exactly like a print route is reached from an order.
-    // The user guide is reached from the "?" icon in the shared header,
-    // deliberately not from the sidebar: it is help, not a destination.
+    // Board 10: the user guide is now PINNED at the end of the sidebar
+    // (not skipped — it is asserted reachable like everything else).
+    // fulfillment/payment-operations/bank-transfer/banners are each now a
+    // redirect-only compatibility route into a tab elsewhere, so they are
+    // reachable without being a nav destination in their own right.
     if (
       route.includes('/products/new') ||
       route.includes('/print') ||
       route.includes('/customers/[') ||
       route.includes('/orders/[') ||
-      route.includes('/help')
+      route.includes('/fulfillment') ||
+      route.includes('/payment-operations') ||
+      route.includes('/bank-transfer') ||
+      route.includes('/banners')
     ) {
       continue;
     }
@@ -435,15 +501,18 @@ test('configuration routes group their settings into labelled sections', () => {
 
 test('enabled, default and stock states are words, not only colour', () => {
   const shipping = readCode('src/app/tenant-admin/shipping/page.tsx');
-  assert.match(shipping, /["']Enabled["']/, 'an enabled method says so');
-  assert.match(shipping, /status=["']Default["']/, 'the default method says so');
+  assert.match(shipping, /["']Đã bật["']/, 'an enabled method says so');
+  assert.match(shipping, /status=["']Mặc định["']/, 'the default method says so');
 
   const payments = readCode('src/app/tenant-admin/payments/page.tsx');
   assert.match(payments, /StatusBadge/, 'payment methods use the shared badge');
 
+  // Board 14: translated per the 100%-Vietnamese rule — the guarantee
+  // (stock state is a word, not only colour) is what must survive, not
+  // the literal English words.
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
-  assert.match(catalog, /Low stock/, 'low stock is labelled, not inferred from a figure');
-  assert.match(catalog, /Out of stock/);
+  assert.match(catalog, /Sắp hết hàng/, 'low stock is labelled, not inferred from a figure');
+  assert.match(catalog, /Hết hàng/);
   assert.match(catalog, /LOW_STOCK_THRESHOLD/, 'the threshold is shared, not re-typed here');
 });
 
@@ -453,20 +522,24 @@ test('a store with no shipping method is told checkout is blocked', () => {
   // The copy now lives in the shared predicate the page renders.
   assert.match(src, /blockedReason/);
   const lib = readCode('src/lib/shipping-availability.ts');
-  assert.match(lib, /Checkout is blocked/);
+  assert.match(lib, /Khách không đặt được hàng/);
 });
 
 test('the one-default rule is stated on the control it governs', () => {
   const src = readCode('src/app/tenant-admin/shipping/page.tsx');
-  assert.match(src, /Only one method can be the default/);
+  assert.match(src, /Chỉ một phương thức được là mặc định/);
 });
 
 test('destructive controls stay confirmation-protected and set apart', () => {
-  for (const route of ['shipping', 'banners', 'catalog']) {
+  for (const route of ['shipping', 'catalog']) {
     const src = readCode(`src/app/tenant-admin/${route}/page.tsx`);
     assert.match(src, /ConfirmActionForm/, `${route} must confirm before deleting`);
     assert.match(src, /variant="danger"/, `${route}'s delete must read as destructive`);
   }
+  // Board 10: banners moved into Giao diện's "Banner" tab.
+  const banners = readCode('src/app/tenant-admin/branding/BannersSection.tsx');
+  assert.match(banners, /ConfirmActionForm/, 'banners must confirm before deleting');
+  assert.match(banners, /variant="danger"/, "banners's delete must read as destructive");
   // Separated by a rule from the Save above it, so the two never sit
   // adjacent in the scan path.
   const shipping = readCode('src/app/tenant-admin/shipping/page.tsx');
@@ -475,30 +548,41 @@ test('destructive controls stay confirmation-protected and set apart', () => {
 
 test('the catalog leads with products and keeps options subordinate', () => {
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  const products = src.indexOf('title="Products"');
-  const options = src.indexOf('Variant options');
+  // Board 14: translated — title="Sản phẩm" / "Tùy chọn biến thể" are the
+  // Vietnamese equivalents of the English strings this test used to
+  // check; the ordering guarantee is unchanged.
+  const products = src.indexOf('title="Sản phẩm"');
+  const options = src.indexOf('Tùy chọn biến thể');
   assert.ok(products > 0 && options > 0);
   assert.ok(products < options, 'products must come before the store-wide option settings');
 });
 
 test('empty states say what to do next, not only that nothing is there', () => {
-  const banners = readCode('src/app/tenant-admin/banners/page.tsx');
-  assert.match(banners, /No banners yet/);
-  assert.match(banners, /default welcome banner/, 'it says what the storefront shows meanwhile');
+  // Board 10: banners moved into Giao diện's "Banner" tab. Task 7:
+  // translated — same guarantee (says what the storefront shows
+  // meanwhile), Vietnamese copy.
+  const banners = readCode('src/app/tenant-admin/branding/BannersSection.tsx');
+  assert.match(banners, /Chưa có banner nào/);
+  assert.match(banners, /banner chào mừng mặc định/, 'it says what the storefront shows meanwhile');
 
+  // Board 14: translated per the 100%-Vietnamese rule.
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
-  assert.match(catalog, /No variant options yet/);
+  assert.match(catalog, /Chưa có tùy chọn biến thể nào/);
 });
 
-test('storefront banners and admin crops use a consistent 16:9 ratio', () => {
+test('storefront banners and admin crops use a consistent 16:5 ratio', () => {
+  // Board 16: the recommended ratio moved to 16:5 (QA round, 2026-11-23) —
+  // this test previously asserted the OLDER 16:9 values, which no longer
+  // match either file; both are corrected here to the ratio actually
+  // shipped, carried over unchanged by the board-10 move into
+  // BannersSection.tsx.
   const carousel = readCode('src/app/_storefront/BannerCarousel.tsx');
-  assert.match(carousel, /aspect-video/);
-  assert.doesNotMatch(carousel, /aspect-\[4\/3\]|aspect-\[21\/9\]/);
+  assert.match(carousel, /aspectRatio: "21\/9"/);
 
-  const admin = readCode('src/app/tenant-admin/banners/page.tsx');
-  assert.match(admin, /BANNER_ASPECT_RATIO = 16 \/ 9/);
-  assert.match(admin, /DESKTOP_OUTPUT_WIDTH = 1440/);
-  assert.match(admin, /MOBILE_OUTPUT_WIDTH = 960/);
+  const admin = readCode('src/app/tenant-admin/branding/BannersSection.tsx');
+  assert.match(admin, /BANNER_ASPECT_RATIO = 16 \/ 5/);
+  assert.match(admin, /DESKTOP_OUTPUT_WIDTH = 2688/);
+  assert.match(admin, /MOBILE_OUTPUT_WIDTH = 1344/);
 });
 
 test('the shipping amount field names its currency and its zero case', () => {
@@ -508,9 +592,14 @@ test('the shipping amount field names its currency and its zero case', () => {
 });
 
 test('branding separates store identity from its uploaded assets', () => {
-  const page = readCode('src/app/tenant-admin/branding/page.tsx');
-  assert.match(page, /Store identity/);
-  assert.match(page, /Logo, favicon and design tokens/);
+  // Task 7: translated — same two sections, Vietnamese headings.
+  // Board 10 (Admin-Branding): the identity section (plus the new "Xem
+  // trước cửa hàng" preview beside it) moved into its own component,
+  // BrandIdentitySection, rather than staying inline in page.tsx.
+  const identity = readCode('src/app/tenant-admin/branding/BrandIdentitySection.tsx');
+  assert.match(identity, /Nhận diện cửa hàng/);
+  assert.match(identity, /Logo, favicon và design tokens/);
+  assert.match(identity, /Xem trước cửa hàng/);
   // A Markdown token file is not a third image field, and the upload
   // controls now say so.
   const controls = readCode('src/app/tenant-admin/BrandingUploadControls.tsx');
@@ -560,9 +649,11 @@ test('payment readiness is derived from the predicate checkout already uses', ()
   const page = readCode('src/app/tenant-admin/payments/page.tsx');
   assert.match(page, /isProviderConfigured/, 'no second copy of the configured rule in the UI');
   assert.match(page, /from '@\/lib\/payments\/payment-service'/);
-  // Words, not colour alone.
-  assert.match(page, /Needs setup/);
-  assert.match(page, /'Ready'/);
+  // Words, not colour alone. Board 29: "Sẵn sàng" / "Cần thiết lập: thiếu
+  // …" — the not-ready state now names the gap instead of a bare "needs
+  // setup".
+  assert.match(page, /Cần thiết lập: thiếu/);
+  assert.match(page, /'Sẵn sàng'/);
 
   const service = readCode('src/lib/payments/payment-service.ts');
   assert.match(service, /export function isProviderConfigured/);
@@ -570,16 +661,16 @@ test('payment readiness is derived from the predicate checkout already uses', ()
 
 test('MoMo claims no readiness it cannot determine', () => {
   const page = readCode('src/app/tenant-admin/payments/page.tsx');
-  assert.match(page, /Readiness is not shown for MoMo/);
-  assert.match(page, /platform credentials this page cannot/);
+  assert.match(page, /Không hiện trạng thái sẵn sàng cho MoMo/);
+  assert.match(page, /thông tin cấp nền tảng mà\s+trang này không đọc được/);
 });
 
 test('bank-transfer provider fields are grouped per provider', () => {
   const page = readCode('src/app/tenant-admin/payments/page.tsx');
-  assert.match(page, /<legend[\s\S]*?Manual bank transfer/);
-  assert.match(page, /<legend[\s\S]*?SePay virtual account/);
+  assert.match(page, /<legend[\s\S]*?Chuyển khoản thủ công/);
+  assert.match(page, /<legend[\s\S]*?Tài khoản ảo SePay/);
   // Save behaviour is unchanged, so the form has to SAY what it keeps.
-  assert.match(page, /Only the selected provider/);
+  assert.match(page, /Chỉ các trường của phương thức đang chọn/);
   // The field names checkout reads must not drift.
   for (const name of ['bankName', 'bankAccountNumber', 'bankAccountHolder', 'sepayBaUuid']) {
     assert.match(page, new RegExp(`name="${name}"`), `${name} is still posted`);
@@ -589,8 +680,8 @@ test('bank-transfer provider fields are grouped per provider', () => {
 test('an all-disabled shipping list is announced as blocked too', () => {
   const lib = readCode('src/lib/shipping-availability.ts');
   assert.match(lib, /enabledShippingMethodCount/, 'derived, not assumed from length');
-  assert.match(lib, /no shipping method is configured/);
-  assert.match(lib, /all shipping methods are disabled/);
+  assert.match(lib, /chưa có phương thức vận chuyển nào/);
+  assert.match(lib, /mọi phương thức vận chuyển đều đang tắt/);
 
   const page = readCode('src/app/tenant-admin/shipping/page.tsx');
   assert.match(page, /shippingBlockedReason\(shippingMethods\)/, 'the page uses the predicate');
@@ -599,20 +690,20 @@ test('an all-disabled shipping list is announced as blocked too', () => {
 
 test('a default-but-disabled shipping method shows both states', () => {
   const src = readCode('src/app/tenant-admin/shipping/page.tsx');
-  assert.match(src, /default method but it is disabled/);
+  assert.match(src, /phương thức mặc định nhưng đang tắt/);
   assert.match(src, /method\.enabled \? 'info' : 'neutral'/, 'Default is subordinated, not hidden');
 });
 
 test('the bank-transfer route no longer writes data checkout ignores', () => {
+  // Board 10: the route is now a redirect into Thanh toán's "Phương thức"
+  // tab, which is where the one real editor has always lived — so there
+  // is no form here at all any more to write a dead field.
   const src = readCode('src/app/tenant-admin/bank-transfer/page.tsx');
-  // The whole point: it writes nothing at all now.
   assert.doesNotMatch(src, /updateBankTransferDetails/, 'the dead action is gone');
   assert.doesNotMatch(src, /<ActionForm/, 'no form writes Branding bank fields');
   assert.doesNotMatch(src, /name="bankName"/);
-  assert.doesNotMatch(src, /shown to customers who choose manual bank transfer/);
   // And it sends the merchant to the one place that does own the config.
   assert.match(src, /tenant-admin\/payments/);
-  assert.match(src, /read-only/);
 });
 
 test('the dead branding bank-detail writer is removed everywhere', () => {
@@ -626,30 +717,55 @@ test('the dead branding bank-detail writer is removed everywhere', () => {
 });
 
 test('bank transfer state is read from the source checkout actually uses', () => {
-  const src = readCode('src/app/tenant-admin/bank-transfer/page.tsx');
-  assert.match(src, /tenantPaymentMethod\.findUnique/, 'it reads TenantPaymentMethod');
+  // Board 10: this guarantee now lives on payments/page.tsx's Bank
+  // transfer section (#pm-bank), the one place that both shows and edits
+  // it — unchanged by the move, just no longer duplicated on a second,
+  // read-only page.
+  const src = readCode('src/app/tenant-admin/payments/page.tsx');
+  assert.match(src, /tenantPaymentMethod\.findMany/, 'it reads TenantPaymentMethod');
   assert.match(src, /isProviderConfigured/, 'readiness uses the checkout predicate');
-  assert.doesNotMatch(src, /branding\.findUnique/, 'it no longer reads Branding');
+  assert.doesNotMatch(src, /branding\.findUnique/, 'it does not read Branding for this');
   // Tenant isolation is unchanged: scoped db plus the trusted tenantId.
   assert.match(src, /requireTenantAdmin\(\)/);
   assert.match(src, /getScopedDb\(tenantId\)/);
 });
 
 test('payments and shipping keep exactly one page heading each', () => {
-  for (const rel of [
-    'src/app/tenant-admin/payments/page.tsx',
-    'src/app/tenant-admin/shipping/page.tsx',
-    'src/app/tenant-admin/bank-transfer/page.tsx',
-  ]) {
+  // Board 10 (Admin-Payments): Payments is one page with no "Phương
+  // thức / Giao dịch" tabs any more — "Xem tất cả giao dịch" and
+  // "Cấu hình" open the old tab's content in a modal instead of a
+  // second branch of the page, so there is exactly one AdminPageHeader
+  // in source, not one per tab. bank-transfer/page.tsx is covered
+  // separately above (REDIRECT_ONLY_ROUTES): it renders no heading of
+  // its own at all any more.
+  const expectedHeaderCount: Record<string, number> = {
+    'src/app/tenant-admin/payments/page.tsx': 1,
+    'src/app/tenant-admin/shipping/page.tsx': 1,
+  };
+  for (const [rel, expected] of Object.entries(expectedHeaderCount)) {
     const src = readCode(rel);
     assert.equal((src.match(/<h1/g) ?? []).length, 0, `${rel} must not add a second h1`);
     assert.equal((src.match(/<main/g) ?? []).length, 0, `${rel} must not nest a second main`);
     assert.equal(
       (src.match(/<AdminPageHeader/g) ?? []).length,
-      1,
-      `${rel} has exactly one page header`,
+      expected,
+      `${rel} has exactly ${expected} page header occurrence(s) in source`,
     );
   }
+});
+
+test('payments has no tab branching — one page, with the old "Giao dịch" tab now a modal', () => {
+  // Board 10: the ?tab=phuong-thuc / ?tab=giao-dich branch is gone.
+  // The full transaction table (previously the "Giao dịch" tab) is now
+  // PaymentOperationsSection rendered inside a Modal, gated by
+  // ?modal=giao-dich, so it is reachable without ever branching the
+  // page's own return.
+  const src = readCode('src/app/tenant-admin/payments/page.tsx');
+  assert.doesNotMatch(src, /tab === 'giao-dich'/, 'no more tab branch');
+  assert.doesNotMatch(src, /<AdminTabs/, 'the Phương thức / Giao dịch tabs are gone');
+  assert.match(src, /modal === 'giao-dich'/);
+  assert.match(src, /<PaymentOperationsSection/);
+  assert.match(src, /<Modal\b/);
 });
 
 // --- Catalog CTA hierarchy ---
@@ -665,51 +781,64 @@ test('the catalog has exactly one dominant Add product action', () => {
     1,
     'exactly one primary CTA on the catalog page',
   );
-  assert.match(src, /Add a product/);
+  // Board 14: translated — "Thêm sản phẩm" is the Vietnamese equivalent.
+  assert.match(src, /Thêm sản phẩm/);
 });
 
 test('import and export are secondary tools, not competing primaries', () => {
+  // Board 30: translated to Vietnamese, plus a 4-step indicator added
+  // over the same state machine — both are reflected below without
+  // changing what's actually being guaranteed.
   const importForm = readCode('src/app/tenant-admin/ImportProductsForm.tsx');
   const exportButton = readCode('src/app/tenant-admin/ExportCsvButton.tsx');
   assert.doesNotMatch(exportButton, /bg-foreground/, 'export is not a filled primary');
 
-  // The ENTRY POINT must not compete with "Add a product". "Preview
-  // import" is the first action and is secondary; the filled primary
-  // appears only on the confirm step, which exists solely after a valid
-  // preview and is that workflow's one primary action.
+  // The ENTRY POINT must not compete with "Thêm sản phẩm". "Kiểm tra file"
+  // is the first action and is secondary; the filled primary appears only
+  // on the confirm step, which exists solely after a valid preview and is
+  // that workflow's one primary action.
   const previewButton = importForm.slice(
-    importForm.indexOf('Preview import') - 900,
-    importForm.indexOf('Preview import'),
+    importForm.indexOf("'Đang kiểm tra…' : 'Kiểm tra file'") - 900,
+    importForm.indexOf("'Đang kiểm tra…' : 'Kiểm tra file'"),
   );
-  assert.doesNotMatch(previewButton, /bg-foreground/, 'Preview import is secondary');
+  assert.doesNotMatch(previewButton, /bg-foreground/, 'Kiểm tra file is secondary');
   assert.match(previewButton, /border border-border/);
 
   const confirmButton = importForm.slice(
-    importForm.indexOf('Importing…') - 700,
-    importForm.indexOf('Importing…'),
+    importForm.indexOf("'Đang nhập…' : confirmLabel(preview)") - 700,
+    importForm.indexOf("'Đang nhập…' : confirmLabel(preview)"),
   );
   assert.match(confirmButton, /bg-foreground/, 'confirm is the primary of its own step');
-  // Exactly one filled primary in the whole component.
-  assert.equal((importForm.match(/bg-foreground/g) ?? []).length, 1);
-  // Both are scoped by name. The confirm label also states the count, so a
-  // merchant sees how many rows they are about to create.
-  assert.match(importForm, /Preview import/);
-  // The confirm label states the scope and the count rather than "Import".
+  // Exactly one filled-primary BUTTON. StepIndicator's own completed-step
+  // circles also use bg-foreground now (added by this pass), but as a
+  // progress indicator, not a second competing action — so the count
+  // moves from "once in the whole file" to "once as a <button>". A
+  // bounded [\s\S]{0,400} (not [^>]*, which an arrow function's `=>`
+  // would immediately break) spans the attrs without assuming the tag
+  // closes before its className does.
+  assert.equal((importForm.match(/<button[\s\S]{0,400}?bg-foreground/g) ?? []).length, 1);
+  assert.match(importForm, /Kiểm tra file/);
+  // The confirm label states the scope and the count rather than a bare
+  // "Nhập".
   assert.match(importForm, /function confirmLabel/);
-  assert.match(importForm, /Apply \$\{update\} update/);
-  assert.match(importForm, /Import \$\{create\} product/);
-  assert.match(exportButton, /Export \$\{label\}/);
-  // And both live behind the CSV disclosure rather than beside Add product.
+  assert.match(importForm, /Áp dụng \$\{update\} cập nhật/);
+  assert.match(importForm, /Nhập \$\{create\} sản phẩm/);
+  assert.match(exportButton, /Xuất \$\{label\}/);
+  // And both live behind the CSV disclosure rather than beside Thêm sản phẩm.
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
   assert.ok(
-    catalog.indexOf('CSV import and export') < catalog.indexOf('<ImportProductsForm'),
+    catalog.indexOf('Nhập, xuất CSV') < catalog.indexOf('<ImportProductsForm'),
     'import sits inside the CSV disclosure',
   );
 });
 
 test('no catalog action is labelled with a bare generic verb', () => {
+  // Board 14: translated — the generic-verb list moves to its Vietnamese
+  // equivalents so the guarantee (no bare, un-scoped verb) still holds
+  // post-translation rather than passing vacuously just because the
+  // English words no longer appear anywhere in a Vietnamese page.
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  for (const generic of ['Save', 'Update', 'Submit', 'Remove', 'Delete']) {
+  for (const generic of ['Lưu', 'Cập nhật', 'Gửi', 'Bỏ', 'Xóa']) {
     assert.doesNotMatch(
       src,
       new RegExp(`submitLabel="${generic}"`),
@@ -719,18 +848,19 @@ test('no catalog action is labelled with a bare generic verb', () => {
 });
 
 test('each catalog Server Action has its own scoped label', () => {
+  // Board 14: translated — same scoped labels, in Vietnamese.
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
   for (const label of [
-    'Save product',
-    'Save variant',
-    'Adjust',
-    'Generate variants',
-    'Assign option',
-    'Add option',
-    'Add value',
-    'Remove option',
-    'Delete value',
-    'Remove discount',
+    'Lưu sản phẩm',
+    'Lưu biến thể',
+    'Điều chỉnh',
+    'Tạo biến thể',
+    'Gán tùy chọn',
+    'Thêm tùy chọn',
+    'Thêm giá trị',
+    'Bỏ tùy chọn',
+    'Xóa giá trị',
+    'Bỏ giảm giá',
   ]) {
     assert.match(src, new RegExp(`submitLabel=(\\{)?["']${label}["']`), `${label} is used`);
   }
@@ -761,30 +891,36 @@ test("the product form's single Save matches its single transaction", () => {
 });
 
 test('independent resources keep their own actions rather than being merged', () => {
+  // Board 14: translated — "Lưu sản phẩm" is this page's Save product.
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
   // A variant is a separate resource with a separate action, so it keeps a
-  // separate scoped save instead of being folded into Save product.
+  // separate scoped save instead of being folded into Lưu sản phẩm.
   assert.match(catalog, /action=\{updateProductVariantAction\}/);
-  assert.match(catalog, /submitLabel="Save variant"/);
+  assert.match(catalog, /submitLabel="Lưu biến thể"/);
   // Inventory stays an operational adjustment, never a "Save".
   assert.match(catalog, /action=\{adjustInventoryOnHandAction\}/);
-  assert.match(catalog, /submitLabel="Adjust"/);
-  assert.match(catalog, /Adjust by/, 'the field states what the number does');
+  assert.match(catalog, /submitLabel="Điều chỉnh"/);
+  assert.match(catalog, /Điều chỉnh theo/, 'the field states what the number does');
 });
 
 test('media commits on upload, so it has no Save of its own', () => {
+  // Board 14: translated — same guarantees, Vietnamese copy.
   const gallery = readCode('src/app/tenant-admin/ProductMediaGallery.tsx');
   assert.doesNotMatch(gallery, /submitLabel="Save"/);
-  assert.match(gallery, /Upload media/);
-  assert.match(gallery, /aria-label="Remove media"/);
+  assert.doesNotMatch(gallery, /submitLabel="Lưu"/);
+  assert.match(gallery, /Thêm ảnh\/video/);
+  assert.match(gallery, /aria-label="Xóa ảnh\/video này"/);
   // The WebP wording added by the media pipeline work is still shown here.
-  assert.match(gallery, /stored as WebP/);
+  assert.match(gallery, /lưu trữ dưới dạng WebP/);
 });
 
 test('a collapsed product summarises its own state', () => {
+  // Board 14: translated. Vietnamese has no plural form, so the old
+  // singular/singular-plural ternary for the media count is gone — the
+  // count is still in the summary, just without a ternary to match on.
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  assert.match(src, /image\{product\.media\.length === 1/, 'media count is in the summary');
-  assert.match(src, /'Discounted' : 'No discount'/, 'discount state is in the summary');
+  assert.match(src, /\{product\.media\.length\} ảnh\/video/, 'media count is in the summary');
+  assert.match(src, /'Có giảm giá' : 'Không giảm giá'/, 'discount state is in the summary');
 });
 
 test('destructive catalog actions stay confirmation-protected', () => {
@@ -811,11 +947,12 @@ test('removing a discount requires confirmation, like every other destructive ca
   assert.match(after, /<\/ConfirmActionForm>/, 'it closes as a ConfirmActionForm');
   assert.doesNotMatch(after, /<\/ActionForm>/, 'it is no longer a plain ActionForm');
 
-  assert.match(after, /submitLabel="Remove discount"/, 'the scoped label is kept');
+  // Board 14: translated — "Bỏ giảm giá" is the Vietnamese scoped label.
+  assert.match(after, /submitLabel="Bỏ giảm giá"/, 'the scoped label is kept');
   assert.match(after, /variant="danger"/, 'it still reads as destructive');
   // The confirmation says what will happen, in plain terms.
-  assert.match(after, /confirmMessage="Remove this discount/);
-  assert.match(after, /full price/, 'the consequence is stated');
+  assert.match(after, /confirmMessage="Bỏ giảm giá/);
+  assert.match(after, /giá gốc/, 'the consequence is stated');
   // The payload is untouched.
   assert.match(after, /name="productId"/);
 });
@@ -842,24 +979,26 @@ test('the danger variant is additive, so default callers are unaffected', () => 
 });
 
 test("each variant Save button gets the row's own accessible name", () => {
+  // Board 14: translated — "Lưu biến thể" is the Vietnamese "Save variant".
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
   // Visible text is unchanged...
-  assert.match(src, /submitLabel="Save variant"/);
+  assert.match(src, /submitLabel="Lưu biến thể"/);
   // ...while the accessible name carries the row context.
-  assert.match(src, /submitAriaLabel=\{`Save variant \$\{variantContextLabel\(/);
+  assert.match(src, /submitAriaLabel=\{`Lưu biến thể \$\{variantContextLabel\(/);
   // Built from the human-readable combination, never an id.
   assert.match(src, /return formatCombination\(variant, optionNameById, valueLabelById\);/);
-  assert.doesNotMatch(src, /submitAriaLabel=\{`Save variant \$\{variant\.id/);
+  assert.doesNotMatch(src, /submitAriaLabel=\{`Lưu biến thể \$\{variant\.id/);
 });
 
 test('the variant context label falls back safely on every edge case', () => {
+  // Board 14: translated — 'không có tùy chọn' is "without options".
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
   const fn = src.slice(src.indexOf('function variantContextLabel'));
   const body = fn.slice(0, fn.indexOf('\n}') + 2);
   // No options -> SKU (already user-facing) -> a generic phrase.
   assert.match(body, /variant\.optionValues\.length > 0/);
   assert.match(body, /variant\.sku/);
-  assert.match(body, /'without options'/);
+  assert.match(body, /'không có tùy chọn'/);
   // formatCombination already handles a missing option or value label.
   const formatter = src.slice(src.indexOf('function formatCombination'));
   assert.match(formatter.slice(0, 700), /\?\?\s*'\?'/, 'unknown labels degrade, never throw');
@@ -883,9 +1022,12 @@ test('the danger variant is additive, so default callers are unaffected', () => 
 });
 
 test('import reports pending, success and failure accessibly', () => {
+  // Board 30: translated, plus the 4-step indicator — the accessibility
+  // guarantees below are unchanged, just checked against the Vietnamese
+  // copy that now carries them.
   const src = readCode('src/app/tenant-admin/ImportProductsForm.tsx');
-  assert.match(src, /Checking…/, 'the preview pass shows a pending state');
-  assert.match(src, /Importing…/, 'so does the import pass');
+  assert.match(src, /Đang kiểm tra/, 'the preview pass shows a pending state');
+  assert.match(src, /Đang nhập…/, 'so does the import pass');
   // Every actionable button is disabled while either pass is in flight.
   assert.match(src, /const busy =/);
   assert.equal(
@@ -898,9 +1040,9 @@ test('import reports pending, success and failure accessibly', () => {
   // The import is now one transaction, so there is no partial failure to
   // report — and the UI must say that rather than implying rows can land
   // independently.
-  assert.match(src, /one transaction: if any row fails, nothing is saved/);
+  assert.match(src, /cả file nằm trong một giao dịch/);
   assert.doesNotMatch(src, /summary\.failures/, 'there is no per-row failure list any more');
-  assert.match(src, /blocking|block this import/i, 'blocking rows are announced');
+  assert.match(src, /chặn nhập|đang bị chặn/, 'blocking rows are announced');
 });
 
 test('catalog save feedback uses the shared accessible status conventions', () => {
@@ -921,14 +1063,20 @@ test('the catalog keeps one page heading and adds no landmark', () => {
 // --- Provider switching ---
 
 test('switching a configured payment provider requires confirmation', () => {
+  // Board 29: this ONE form uses the real ConfirmDialog component instead
+  // of ConfirmActionForm's native confirm() — see BankTransferForm.tsx's
+  // own doc comment for why it is scoped to just this form.
   const page = readCode('src/app/tenant-admin/payments/page.tsx');
-  // The bank-transfer form is the confirming variant.
-  assert.match(page, /<ConfirmActionForm/);
-  assert.match(page, /confirmWhen=\{\{ field: 'provider', differsFrom: bankProvider \}\}/);
+  assert.match(page, /<BankTransferForm/);
+  assert.match(page, /bankProvider=\{bankProvider\}/);
+  assert.match(page, /hasStoredBankConfig=\{hasStoredBankConfig\}/);
+
+  const form = readCode('src/app/tenant-admin/payments/BankTransferForm.tsx');
+  assert.match(form, /confirmWhen: \{ field: 'provider', differsFrom: bankProvider \}/);
   // The copy states what is lost, not merely that something will change.
-  assert.match(page, /Switch bank transfer provider\?/);
-  assert.match(page, /is replaced by the fields of the one you picked/);
-  assert.match(page, /cannot be recovered from here/);
+  assert.match(form, /Đổi phương thức chuyển khoản\?/);
+  assert.match(form, /bị thay bằng các trường của phương thức bạn vừa chọn/);
+  assert.match(form, /[Kk]hông khôi phục lại được/);
 });
 
 test('confirmation is skipped when there is nothing to lose', () => {
@@ -936,27 +1084,32 @@ test('confirmation is skipped when there is nothing to lose', () => {
   // Derived from the stored config, on the server.
   assert.match(page, /const hasStoredBankConfig = Object\.values\(bankConfig \?\? \{\}\)/);
   assert.match(page, /value\.trim\(\) !== ''/, 'a half-filled config still counts');
-  assert.match(page, /skipConfirmation=\{!hasStoredBankConfig\}/);
+
+  const form = readCode('src/app/tenant-admin/payments/BankTransferForm.tsx');
+  assert.match(form, /skipConfirmation: !hasStoredBankConfig/);
 });
 
 test('an unchanged provider submits without a dialog', () => {
   // confirmWhen compares the SUBMITTED value against the stored one, so an
-  // ordinary save of the same form is not gated.
+  // ordinary save of the same form is not gated. BankTransferForm reuses
+  // this exact policy function rather than a second copy of the rule.
   const policy = readCode('src/components/confirm-policy.ts');
   assert.match(policy, /if \(options\.skipConfirmation\) return false;/);
   assert.match(policy, /return options\.readField\(when\.field\) !== when\.differsFrom;/);
-  // And the component delegates rather than keeping its own copy.
-  const src = readCode('src/components/ConfirmActionForm.tsx');
+  const src = readCode('src/app/tenant-admin/payments/BankTransferForm.tsx');
   assert.match(src, /shouldRequestConfirmation\(\{/);
   assert.match(src, /if \(!needsConfirmation\) return;/);
 });
 
 test('declining a provider switch sends no request', () => {
-  // Structural: the guard is preventDefault() on the form's own submit, the
-  // same mechanism every destructive control in this admin relies on.
-  const src = readCode('src/components/ConfirmActionForm.tsx');
-  assert.match(src, /e\.preventDefault\(\);/);
-  assert.match(src, /!window\.confirm\(/);
+  // Structural: the guard is preventDefault() on the form's own submit —
+  // same mechanism every destructive control in this admin relies on,
+  // just paired with a real ConfirmDialog instead of window.confirm()
+  // for this one form.
+  const src = readCode('src/app/tenant-admin/payments/BankTransferForm.tsx');
+  assert.match(src, /event\.preventDefault\(\);/);
+  assert.match(src, /setConfirmOpen\(true\)/, 'opens the dialog instead of confirm()');
+  assert.match(src, /onCancel=\{\(\) => setConfirmOpen\(false\)\}/, 'Hủy sends no request');
 });
 
 test('confirming preserves the existing mutation and payload', () => {
@@ -1007,28 +1160,43 @@ test('no admin form is left with a bare generic Save', () => {
   }
 });
 
-test("each payment method's Save says which method it saves", () => {
+test("each payment method's toggle says which method it toggles", () => {
+  // Board 10: COD and MoMo are now a status chip plus a single
+  // Tắt/Bật toggle button (not a "Lưu <method>" Save), so the visible
+  // label is deliberately generic — the accessible name is what has to
+  // carry the method, and it does, via submitAriaLabel.
   const page = readCode('src/app/tenant-admin/payments/page.tsx');
-  assert.doesNotMatch(page, /submitLabel="Save"/, 'no two methods share one name');
-  for (const label of ['Save cash on delivery', 'Save bank transfer', 'Save MoMo']) {
-    assert.match(page, new RegExp(`submitLabel="${label}"`));
+  assert.doesNotMatch(page, /submitLabel="Lưu"$/m, 'no two methods share one bare generic name');
+  for (const label of [
+    'Tắt thanh toán khi nhận hàng',
+    'Bật thanh toán khi nhận hàng',
+    'Tắt MoMo',
+    'Bật MoMo',
+  ]) {
+    assert.match(page, new RegExp(`submitAriaLabel=\\{[^}]*'${label}'`));
   }
+  // Bank transfer's Save is BankTransferForm's own hardcoded button (not
+  // ActionForm's generic submitLabel prop), and names its own method too.
+  const form = readCode('src/app/tenant-admin/payments/BankTransferForm.tsx');
+  assert.match(form, /Lưu chuyển khoản/);
 });
 
 test('repeated per-row saves are distinguished by their own data', () => {
   const shipping = readCode('src/app/tenant-admin/shipping/page.tsx');
-  assert.match(shipping, /submitAriaLabel=\{`Save shipping method \$\{method\.name\}`\}/);
+  assert.match(shipping, /submitAriaLabel=\{`Lưu phương thức giao hàng \$\{method\.name\}`\}/);
 
-  const banners = readCode('src/app/tenant-admin/banners/page.tsx');
+  // Board 10: banners moved into Giao diện's "Banner" tab. Task 7:
+  // translated — same per-row accessible name, Vietnamese text.
+  const banners = readCode('src/app/tenant-admin/branding/BannersSection.tsx');
   assert.match(
     banners,
-    /submitAriaLabel=\{`Save banner with sort order \$\{banner\.sortOrder\}`\}/,
+    /submitAriaLabel=\{`Lưu banner thứ tự \$\{banner\.sortOrder\}`\}/,
   );
 
   // None of these expose an internal id.
   for (const page of [
     'src/app/tenant-admin/shipping/page.tsx',
-    'src/app/tenant-admin/banners/page.tsx',
+    'src/app/tenant-admin/branding/BannersSection.tsx',
   ]) {
     assert.doesNotMatch(readCode(page), /submitAriaLabel=\{`[^`]*\.id\}/);
   }
@@ -1089,24 +1257,27 @@ test('at most one option-less variant can exist per product', () => {
   assert.match(schema, /@@unique\(\[tenantId, productId, combinationKey\]\)/);
 
   // And the fallback chain the label relies on is still in place.
+  // (Board 14: translated — 'không có tùy chọn' is "without options".)
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
   const fn = catalog.slice(catalog.indexOf('function variantContextLabel'));
   const body = fn.slice(0, fn.indexOf('\n}') + 2);
   assert.match(body, /variant\.optionValues\.length > 0/);
   assert.match(body, /variant\.sku/);
-  assert.match(body, /'without options'/);
+  assert.match(body, /'không có tùy chọn'/);
   // Never a database id.
   assert.doesNotMatch(body, /variant\.id/);
 });
 
 test('print routes stay reachable even though they are not in the nav', () => {
   // The exemptions above must not let a print route become unreachable.
-  // Every document type is linked from the order it belongs to — now in
-  // the shared detail view, so both the panel beside the list and the
-  // full page offer all three.
+  // Board 28 merges packing-slip + shipping-note into one document, so
+  // the detail view now offers two links, not three (see
+  // tests/order-print.test.ts for why showing both old query values
+  // would be two identical-looking buttons) — both remain reachable by
+  // URL regardless, via the redirect-compatible 'shipping-note' value.
   const view = readCode('src/app/tenant-admin/orders/OrderDetailView.tsx');
   assert.match(view, /\/tenant-admin\/orders\/\$\{order\.id\}\/print\?document=/);
-  assert.match(view, /PRINT_DOCUMENTS\.map/, 'all three types are offered');
+  assert.match(view, /\(\['order-summary', 'packing-slip'\] as const\)\.map/, 'both are offered');
 });
 
 test('the customer detail route stays reachable from the list', () => {

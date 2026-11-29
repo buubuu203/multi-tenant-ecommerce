@@ -56,20 +56,18 @@ export type ReviewReason =
   | 'cod_awaiting_confirmation';
 
 export const REVIEW_REASON_LABEL: Record<ReviewReason, string> = {
-  pending_past_expiry: 'Payment window has passed while still pending',
-  paid_for_cancelled_order: 'Payment succeeded but the order was cancelled',
-  fulfilled_without_payment: 'Order fulfilled while payment has not succeeded',
-  cod_awaiting_confirmation: 'Cash on delivery — collection is not recorded in the system',
+  pending_past_expiry: 'Đã hết hạn phiên thanh toán nhưng vẫn ở trạng thái chờ',
+  paid_for_cancelled_order: 'Thanh toán thành công nhưng đơn đã bị hủy',
+  fulfilled_without_payment: 'Đơn đã hoàn tất nhưng thanh toán chưa thành công',
+  cod_awaiting_confirmation: 'COD — việc thu tiền không được hệ thống ghi nhận',
 };
 
 /** What a merchant should actually do. No action is taken automatically. */
 export const REVIEW_REASON_ACTION: Record<ReviewReason, string> = {
-  pending_past_expiry:
-    'Check with the provider whether the transfer arrived, then confirm or cancel the order.',
-  paid_for_cancelled_order:
-    'Refund the customer outside this system, then record it in your books.',
-  fulfilled_without_payment: 'Confirm payment on the order, or follow up with the customer.',
-  cod_awaiting_confirmation: 'Confirm the courier remitted the cash. This system cannot verify it.',
+  pending_past_expiry: 'Kiểm tra với nhà cung cấp xem tiền đã chuyển chưa, rồi xác nhận hoặc hủy đơn.',
+  paid_for_cancelled_order: 'Hoàn tiền cho khách ngoài hệ thống này, rồi ghi lại vào sổ sách của bạn.',
+  fulfilled_without_payment: 'Xác nhận thanh toán trên đơn, hoặc liên hệ lại với khách.',
+  cod_awaiting_confirmation: 'Xác nhận người giao đã thu tiền mặt. Hệ thống không thể tự xác minh việc này.',
 };
 
 export type PaymentRow = {
@@ -297,19 +295,17 @@ export const EXCEPTION_CATEGORIES = ['underpaid', 'overpaid', 'invalid', 'duplic
 export type ExceptionCategory = (typeof EXCEPTION_CATEGORIES)[number];
 
 export const EXCEPTION_LABEL: Record<ExceptionCategory, string> = {
-  underpaid: 'Underpaid',
-  overpaid: 'Overpaid',
-  invalid: 'Rejected as invalid',
-  duplicate: 'Repeated rejection',
+  underpaid: 'Trả thiếu',
+  overpaid: 'Trả thừa',
+  invalid: 'Bị từ chối do không hợp lệ',
+  duplicate: 'Bị từ chối lặp lại',
 };
 
 export const EXCEPTION_ACTION: Record<ExceptionCategory, string> = {
-  underpaid:
-    'The customer sent less than the order total. Ask for the difference, or cancel the order.',
-  overpaid:
-    'The customer sent more than the order total. Refund the difference outside this system.',
-  invalid: 'The provider sent something this store could not read. Nothing was applied.',
-  duplicate: 'The same rejected delivery arrived more than once. It was rejected every time.',
+  underpaid: 'Khách chuyển ít hơn tổng đơn. Yêu cầu chuyển thêm phần thiếu, hoặc hủy đơn.',
+  overpaid: 'Khách chuyển nhiều hơn tổng đơn. Hoàn lại phần thừa ngoài hệ thống này.',
+  invalid: 'Nhà cung cấp gửi dữ liệu mà cửa hàng không đọc được. Không có gì được áp dụng.',
+  duplicate: 'Cùng một khoản bị từ chối đã đến nhiều lần. Lần nào cũng bị từ chối.',
 };
 
 /**

@@ -9,10 +9,8 @@ import { Toaster } from '@/components/Toast';
 import { AdminNav } from './AdminNav';
 import {
   adminContainerClassName,
-  adminEyebrowClassName,
   adminButtonSecondaryClassName,
 } from './styles';
-import Link from 'next/link';
 import { AdminAccountBar } from '@/components/AdminAccountBar';
 import { AdminDenied } from '@/components/AdminDenied';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
@@ -87,69 +85,38 @@ export default async function TenantAdminLayout({ children }: { children: ReactN
     <TenantTheme branding={themeBranding} className="admin-chrome flex flex-1 flex-col">
       <Toaster />
 
-      {/* Top bar: global context — which store, who is signed in, how to
-          leave. Deliberately separate from the sidebar, which answers
-          "where can I go": the two layers do different jobs, and letting
-          them share one space is what made the old header crowded. */}
-      <header className="sticky top-0 z-20 border-b border-border bg-surface print:hidden">
-        <div
-          className={`${adminContainerClassName} flex flex-wrap items-center justify-between gap-3 py-3`}
-        >
-          <div className="flex min-w-0 flex-col gap-0.5">
-            {/* The STORE is the h1, not "Tenant Admin". The operator knows
-                which tool they are in; what they need confirmed before
-                changing anything — especially running more than one shop —
-                is which shop this is. */}
-            <p className={adminEyebrowClassName}>{dict.admin.tenantAdmin}</p>
-            <h1 className="truncate text-lg font-semibold tracking-tight">
+      {/* Board 11/12 (glass skin): no separate top bar. One grid owns the
+          body — a glass sidebar card (store, navigation, account) and the
+          page column — so the two cannot drift apart. Single column below
+          lg, where the nav collapses to a focus-trapped drawer. */}
+      <div
+        className={`${adminContainerClassName} grid flex-1 grid-cols-1 items-start gap-5 py-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-6 lg:py-7`}
+      >
+        <aside className="admin-glass flex flex-col gap-3 p-4 print:hidden lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:py-5">
+          <div className="px-2 pt-1">
+            <p className="admin-kicker">{dict.admin.tenantAdmin}</p>
+            <p className="mt-1 truncate text-2xl font-semibold tracking-tight">
               {tenant?.name ?? '(unknown tenant)'}
-            </h1>
+            </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <AdminNav />
+          <div className="flex flex-wrap items-stretch gap-2 border-t border-border pt-3 lg:flex-col">
             {primaryDomain && (
               <a
                 href={`http://${primaryDomain.hostname}:3000/`}
                 target="_blank"
                 rel="noreferrer"
-                className={adminButtonSecondaryClassName}
+                className={`${adminButtonSecondaryClassName} min-w-0 flex-1 lg:w-full lg:flex-none`}
               >
                 {dict.admin.viewStorefront}
                 <span aria-hidden="true">↗</span>
               </a>
             )}
-            {/* Lối vào duy nhất của hướng dẫn sử dụng. Một link bình
-                thường, không cần JavaScript, đặt cạnh phần tài khoản và
-                dùng chung cho mọi trang trong khu vực quản trị. */}
-            <Link
-              href="/tenant-admin/help"
-              aria-label={dict.admin.openUserGuide}
-              title={dict.admin.userGuide}
-              className="inline-flex size-11 items-center justify-center rounded-md border border-border text-sm font-semibold transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground lg:size-9"
-            >
-              <span aria-hidden="true">?</span>
-            </Link>
-            <LocaleSwitcher />
-            <AdminAccountBar />
+            <LocaleSwitcher className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-surface px-5 text-sm font-semibold lg:w-full" />
+            <div className="w-full basis-full">
+              <AdminAccountBar />
+            </div>
           </div>
-        </div>
-      </header>
-
-      {/* One grid owns the whole body, so the sidebar and the content
-          column cannot drift apart or overlap. Single column below lg,
-          where a fixed sidebar would eat most of a 375px screen. */}
-      <div
-        className={`${adminContainerClassName} grid flex-1 grid-cols-1 items-start gap-6 py-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8`}
-      >
-        {/* Sticky on desktop so navigation stays reachable down a long
-            orders list, and never focus-trapped: it is always-visible
-            page furniture, not an overlay. */}
-        {/* top-20 clears the sticky header rather than sliding under it —
-            WCAG 2.4.11 asks that a focused item not be obscured by other
-            content, and a focused nav link scrolled beneath a sticky bar is
-            exactly that. max-h/overflow so a longer menu scrolls on its own
-            instead of pushing the page. */}
-        <aside className="print:hidden lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
-          <AdminNav />
         </aside>
 
         {/* minmax(0,1fr) above is load-bearing: without it a wide child

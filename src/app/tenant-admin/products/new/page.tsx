@@ -3,7 +3,9 @@ import { requireTenantAdmin } from "@/lib/auth/require-tenant-admin";
 import { getScopedDb } from "@/lib/db/tenant-db";
 import { CreateProductForm } from "../../CreateProductForm";
 import { AdminPageHeader } from "../../AdminPageHeader";
-import { adminSectionClassName } from "../../styles";
+import { PageGuide } from "../../PageGuide";
+import { HELP_SECTIONS } from "../../help/help-content";
+import { adminPageClassName, adminButtonSecondaryClassName } from "../../styles";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +24,8 @@ export const dynamic = "force-dynamic";
 // requireTenantAdmin() stays: every admin page authorizes itself before
 // any read, because a layout's gate does not stop a child page segment
 // from rendering and streaming its own payload.
+const addProductGuide = HELP_SECTIONS.find((section) => section.id === 'them-san-pham')!;
+
 export default async function NewProductPage() {
   const { tenantId } = await requireTenantAdmin();
   const categories = await getScopedDb(tenantId).productCategory.findMany({
@@ -31,23 +35,22 @@ export default async function NewProductPage() {
   });
 
   return (
-    <section className={adminSectionClassName}>
+    <div className={adminPageClassName}>
       <AdminPageHeader
-        title="Add a product"
-        description="Create a product with a single price. Variants, media, stock and discounts are set up afterwards in the catalog editor."
+        eyebrow="Danh mục · Thêm sản phẩm"
+        title="Thêm sản phẩm"
+        description="Tạo sản phẩm với một mức giá. Biến thể, ảnh/video, tồn kho và giảm giá được thiết lập sau, ở trang sửa sản phẩm."
+        helpSectionId="them-san-pham"
         actions={
-          <Link
-            href="/tenant-admin/catalog"
-            className="text-sm text-muted-foreground underline transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-          >
-            Back to catalog
+          <Link href="/tenant-admin/catalog" className={adminButtonSecondaryClassName}>
+            ← Về danh mục
           </Link>
         }
       />
 
-      <div className="max-w-2xl">
-        <CreateProductForm categories={categories} />
-      </div>
-    </section>
+      <PageGuide pageId="them-san-pham" use={addProductGuide.use} notUse={addProductGuide.notUse} />
+
+      <CreateProductForm categories={categories} />
+    </div>
   );
 }

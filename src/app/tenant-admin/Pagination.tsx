@@ -9,12 +9,21 @@ export function Pagination({
   page,
   pageSize,
   totalCount,
+  /**
+   * Board 10 (Admin-Customers): "Hiển thị a đến b trong N" instead of
+   * "Trang X / Y · N kết quả" — the range a merchant actually sees on
+   * this page, rather than a page index. Every other caller (Orders,
+   * Catalog) is unaffected: this defaults to false, so their rendered
+   * text is byte-identical to before this prop existed.
+   */
+  showRange = false,
 }: {
   basePath: string;
   searchParams: Record<string, string | string[] | undefined>;
   page: number;
   pageSize: number;
   totalCount: number;
+  showRange?: boolean;
 }) {
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   if (totalPages <= 1) return null;
@@ -33,17 +42,27 @@ export function Pagination({
   const isFirstPage = page <= 1;
   const isLastPage = page >= totalPages;
   const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+  const rangeFrom = (page - 1) * pageSize + 1;
+  const rangeTo = Math.min(page * pageSize, totalCount);
 
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+    <nav aria-label="Phân trang" className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
       <span>
-        Page {page} of {totalPages} · {totalCount} total
+        {showRange ? (
+          <>
+            Hiển thị {rangeFrom} đến {rangeTo} trong {totalCount}
+          </>
+        ) : (
+          <>
+            Trang {page} / {totalPages} · {totalCount} kết quả
+          </>
+        )}
       </span>
       <div className="flex gap-1">
         <Link
           href={hrefFor(Math.max(1, page - 1))}
           aria-disabled={isFirstPage}
-          aria-label="Previous page"
+          aria-label="Trang trước"
           // aria-disabled alone doesn't stop keyboard focus/activation —
           // tabIndex removes it from the tab order entirely when disabled,
           // matching what pointer-events-none already does for a mouse.
@@ -52,18 +71,18 @@ export function Pagination({
             isFirstPage ? "pointer-events-none opacity-40" : "hover:bg-surface-muted hover:text-foreground"
           }`}
         >
-          ‹ Prev
+          ‹ Trước
         </Link>
         <Link
           href={hrefFor(Math.min(totalPages, page + 1))}
           aria-disabled={isLastPage}
-          aria-label="Next page"
+          aria-label="Trang sau"
           tabIndex={isLastPage ? -1 : undefined}
           className={`rounded-md border border-border px-2.5 py-1 transition-colors ${focusRing} ${
             isLastPage ? "pointer-events-none opacity-40" : "hover:bg-surface-muted hover:text-foreground"
           }`}
         >
-          Next ›
+          Sau ›
         </Link>
       </div>
     </nav>

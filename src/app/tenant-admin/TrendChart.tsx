@@ -59,7 +59,7 @@ export function TrendChart({
         <h3 id="trend" className={adminPanelTitleClassName}>
           {title}
         </h3>
-        <p className="text-sm text-muted-foreground">No orders in this range yet.</p>
+        <p className="text-sm text-muted-foreground">Chưa có đơn nào trong kỳ này.</p>
       </section>
     );
   }
@@ -103,11 +103,11 @@ export function TrendChart({
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
         <span>
           <span className="font-semibold tabular-nums">{totalOrders}</span>{' '}
-          <span className="text-muted-foreground">orders</span>
+          <span className="text-muted-foreground">đơn</span>
         </span>
         <span>
           <span className="font-semibold tabular-nums">{formatVnd(totalValue)}</span>{' '}
-          <span className="text-muted-foreground">order value</span>
+          <span className="text-muted-foreground">giá trị đơn</span>
         </span>
       </div>
 
@@ -219,28 +219,27 @@ export function TrendChart({
       <p className="min-h-5 text-xs" aria-live="off">
         {active !== null ? (
           <span className="font-medium">
-            {series[active].date} · {series[active].orders}{' '}
-            {series[active].orders === 1 ? 'order' : 'orders'} ·{' '}
+            {series[active].date} · {series[active].orders} đơn ·{' '}
             {formatVnd(series[active].orderValue)}
           </span>
         ) : (
-          <span className="text-muted-foreground">Hover a day to read its figures.</span>
+          <span className="text-muted-foreground">Rê chuột vào một ngày để xem số liệu.</span>
         )}
       </p>
 
       {/* The numbers, for anyone who cannot read the drawing. */}
       <details className="text-sm">
         <summary className="cursor-pointer text-xs text-muted-foreground">
-          Figures and what they mean
+          Số liệu và ý nghĩa
         </summary>
         {/* The caveats live here rather than under the chart. They are
             not optional — order value is not revenue, and the two axes
             are not comparable — but three paragraphs of them around
             every card is what made this page read as a wall of text. */}
         <p className="mt-2 text-xs text-muted-foreground">
-          Bars are orders placed. The line is order value, scaled to its own peak of{' '}
-          {formatVnd(maxValue)}, so the two axes are not comparable to each other. Order value
-          excludes cancelled orders and includes orders nobody has paid for — it is not revenue.
+          Cột là số đơn đã đặt. Đường là giá trị đơn, co theo đỉnh riêng của nó là{' '}
+          {formatVnd(maxValue)}, nên hai trục không so sánh trực tiếp với nhau. Giá trị đơn không
+          tính đơn đã hủy và có tính đơn chưa ai thanh toán — đây không phải doanh thu.
         </p>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-sm">
@@ -248,13 +247,13 @@ export function TrendChart({
             <thead>
               <tr className="border-b border-border text-left">
                 <th scope="col" className="py-1.5 font-medium">
-                  Day
+                  Ngày
                 </th>
                 <th scope="col" className="py-1.5 text-right font-medium">
-                  Orders
+                  Đơn
                 </th>
                 <th scope="col" className="py-1.5 text-right font-medium">
-                  Order value
+                  Giá trị đơn
                 </th>
               </tr>
             </thead>

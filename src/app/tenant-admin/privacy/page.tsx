@@ -28,74 +28,74 @@ export default async function TenantPrivacyPage() {
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
+        eyebrow="Thiết lập · Quyền riêng tư"
         title={dict.privacy.adminTitle}
         description={dict.privacy.adminDescription}
+        helpSectionId="quyen-rieng-tu"
       />
-
-      <section className={adminPanelClassName}>
-        <h2 className={adminPanelTitleClassName}>{dict.privacy.beforePublishing}</h2>
-        <p className="text-sm text-muted-foreground">{dict.privacy.approvalGuidance}</p>
-        <p className="text-sm text-muted-foreground">{dict.privacy.checkoutRequirement}</p>
-      </section>
 
       <ActionForm
         action={publishPrivacyNoticeAction}
         submitLabel={current ? dict.privacy.publishNewVersion : dict.privacy.publishNotice}
         successMessage={dict.privacy.publishedSuccess}
         pendingLabel={dict.common.working}
-        className="flex max-w-3xl flex-col gap-4"
+        className="flex flex-col gap-4"
       >
         <section className={adminPanelClassName}>
           <h2 className={adminPanelTitleClassName}>{dict.privacy.controllerAndContact}</h2>
-          <label className={adminLabelClassName}>
-            {dict.privacy.controllerName}
-            <input
-              name="controllerName"
-              required
-              maxLength={200}
-              defaultValue={current?.controllerName ?? ''}
-              className={adminInputClassName}
-            />
-          </label>
-          <label className={adminLabelClassName}>
-            {dict.privacy.contactEmail}
-            <input
-              name="contactEmail"
-              type="email"
-              required
-              maxLength={254}
-              defaultValue={current?.contactEmail ?? ''}
-              className={adminInputClassName}
-            />
-          </label>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className={adminLabelClassName}>
+              {dict.privacy.controllerName}
+              <input
+                name="controllerName"
+                required
+                maxLength={200}
+                defaultValue={current?.controllerName ?? ''}
+                className={adminInputClassName}
+              />
+            </label>
+            <label className={adminLabelClassName}>
+              {dict.privacy.contactEmail}
+              <input
+                name="contactEmail"
+                type="email"
+                required
+                maxLength={254}
+                defaultValue={current?.contactEmail ?? ''}
+                className={adminInputClassName}
+              />
+            </label>
+          </div>
         </section>
 
         <section className={adminPanelClassName}>
           <h2 className={adminPanelTitleClassName}>{dict.privacy.noticeTextTitle}</h2>
-          <label className={adminLabelClassName}>
-            {dict.privacy.noticeTextVi}
-            <textarea
-              name="noticeTextVi"
-              required
-              minLength={30}
-              maxLength={20_000}
-              rows={16}
-              defaultValue={current?.noticeTextVi ?? ''}
-              className={`${adminInputClassName} min-h-64 resize-y`}
-            />
-          </label>
-          <label className={adminLabelClassName}>
-            {dict.privacy.noticeTextEn}
-            <textarea
-              name="noticeTextEn"
-              required
-              minLength={30}
-              maxLength={20_000}
-              rows={16}
-              defaultValue={current?.noticeTextEn ?? ''}
-              className={`${adminInputClassName} min-h-64 resize-y`}
-            />
-          </label>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className={adminLabelClassName}>
+              {dict.privacy.noticeTextVi}
+              <textarea
+                name="noticeTextVi"
+                required
+                minLength={30}
+                maxLength={20_000}
+                rows={12}
+                defaultValue={current?.noticeTextVi ?? ''}
+                className={`${adminInputClassName} min-h-48 resize-y`}
+              />
+            </label>
+            <label className={adminLabelClassName}>
+              {dict.privacy.noticeTextEn}
+              <textarea
+                name="noticeTextEn"
+                required
+                minLength={30}
+                maxLength={20_000}
+                rows={12}
+                defaultValue={current?.noticeTextEn ?? ''}
+                className={`${adminInputClassName} min-h-48 resize-y`}
+              />
+            </label>
+          </div>
           <p className="text-xs text-muted-foreground">{dict.privacy.requiredBothLanguages}</p>
         </section>
       </ActionForm>

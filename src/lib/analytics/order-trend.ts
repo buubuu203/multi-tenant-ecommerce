@@ -51,7 +51,7 @@ export async function getDailyOrderTrend(
        SELECT o.id,
               o."createdAt",
               o.status,
-              o."shippingAmount" + COALESCE(SUM(i.price * i.quantity), 0) AS total
+              o."shippingAmount" - o."voucherDiscount" + COALESCE(SUM(i.price * i.quantity), 0) AS total
        FROM orders o
        LEFT JOIN order_items i ON i."orderId" = o.id AND i."tenantId" = o."tenantId"
        WHERE o."tenantId" = $1

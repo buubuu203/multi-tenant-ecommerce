@@ -15,13 +15,6 @@ function formatVnd(price: number): string {
   return `${price.toLocaleString("vi-VN")} ₫`;
 }
 
-function formatDateForInput(date: Date | null): string {
-  if (!date) return "";
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 16);
-}
-
 type ProductOption = { id: string; name: string };
 
 type VoucherData = {
@@ -43,6 +36,48 @@ type VoucherData = {
   createdAt: Date;
 };
 
+/**
+ * Board 20 review note (phát hiện trên local): a voucher can be
+ * "enabled" and still not actually running — scheduled for later, past
+ * its end date, or out of uses — and a bare "Inactive" badge didn't say
+ * which. This names the real reason, computed from data already on the
+ * row (no new query, no API call).
+ */
+function voucherStatusInfo(voucher: VoucherData): {
+  label: string;
+  tone: "success" | "neutral" | "warning";
+} {
+  const now = new Date();
+  if (!voucher.enabled) return { label: "Đã tắt", tone: "neutral" };
+  if (voucher.startsAt && now < voucher.startsAt) {
+    return { label: "Đã lên lịch — chưa tới ngày bắt đầu", tone: "warning" };
+  }
+  if (voucher.endsAt && now > voucher.endsAt) {
+    return { label: "Hết hạn", tone: "neutral" };
+  }
+  if (voucher.maxUses !== null && voucher.usedCount >= voucher.maxUses) {
+    return { label: "Đã dùng hết lượt", tone: "neutral" };
+  }
+  return { label: "Đang chạy", tone: "success" };
+}
+
+const STATUS_TONE_CLASS: Record<"success" | "neutral" | "warning", string> = {
+  success:
+    "border-green-300 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-400",
+  neutral: "border-border bg-surface-muted text-muted-foreground",
+  warning:
+    "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400",
+};
+
+function formatDateRange(startsAt: Date | null, endsAt: Date | null): string | null {
+  if (!startsAt && !endsAt) return null;
+  if (startsAt && endsAt) {
+    return `${startsAt.toLocaleDateString("vi-VN")} – ${endsAt.toLocaleDateString("vi-VN")}`;
+  }
+  if (startsAt) return `Từ ${startsAt.toLocaleDateString("vi-VN")}`;
+  return `Đến ${endsAt!.toLocaleDateString("vi-VN")}`;
+}
+
 function ProductPicker({
   products,
   selectedIds,
@@ -63,12 +98,12 @@ function ProductPicker({
         type="text"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search products…"
+        placeholder="Tìm sản phẩm…"
         className={adminInputClassName}
       />
       <div className="max-h-40 overflow-y-auto rounded-md border border-border">
         {filtered.length === 0 ? (
-          <p className="px-3 py-2 text-xs text-muted-foreground">No products found</p>
+          <p className="px-3 py-2 text-xs text-muted-foreground">Không tìm thấy sản phẩm</p>
         ) : (
           filtered.map((p) => (
             <label
@@ -93,7 +128,7 @@ function ProductPicker({
         )}
       </div>
       {selectedIds.length > 0 && (
-        <p className="text-xs text-muted-foreground">{selectedIds.length} product(s) selected</p>
+        <p className="text-xs text-muted-foreground">Đã chọn {selectedIds.length} sản phẩm</p>
       )}
     </div>
   );
@@ -116,7 +151,7 @@ function VoucherFormFields({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <span className="text-xs font-medium text-muted-foreground">Promotion type</span>
+        <span className="text-xs font-medium text-muted-foreground">Cách áp dụng</span>
         <input type="hidden" name="triggerType" value={triggerType} />
         <div className="flex gap-3">
           <label className="flex items-center gap-1.5 text-sm">
@@ -126,7 +161,7 @@ function VoucherFormFields({
               onChange={() => setTriggerType("code")}
               className="size-3.5"
             />
-            Coupon code
+            Mã nhập tay
           </label>
           <label className="flex items-center gap-1.5 text-sm">
             <input
@@ -135,51 +170,55 @@ function VoucherFormFields({
               onChange={() => setTriggerType("automatic")}
               className="size-3.5"
             />
-            Automatic
+            Tự động
           </label>
         </div>
+        <p className="text-xs text-muted-foreground">
+          Mã nhập tay: khách nhập ở giỏ hàng. Tự động: áp dụng khi đủ điều kiện, không cần nhập.
+        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         {triggerType === "code" ? (
           <label className={adminLabelClassName}>
-            Code
+            Mã
             <input
               name="code"
               defaultValue={defaults?.code ?? ""}
-              placeholder="e.g. SALE10"
+              placeholder="VD: SALE10"
               required
               className={`${adminInputClassName} uppercase`}
             />
+            <span className="text-xs font-normal text-muted-foreground">Chỉ chữ và số, không dấu</span>
           </label>
         ) : (
           <label className={adminLabelClassName}>
-            Label (shown to customer)
+            Nhãn hiển thị cho khách
             <input
               name="label"
               defaultValue={defaults?.label ?? ""}
-              placeholder="e.g. Free shipping over 500K"
+              placeholder="VD: Miễn phí vận chuyển đơn từ 500K"
               required
               className={adminInputClassName}
             />
           </label>
         )}
         <label className={adminLabelClassName}>
-          Type
+          Loại giảm
           <select
             name="discountType"
             value={discountType}
             onChange={(e) => setDiscountType(e.target.value)}
             className={adminInputClassName}
           >
-            <option value="percentage">Percentage (%)</option>
-            <option value="fixed_amount">Fixed amount (₫)</option>
+            <option value="percentage">Phần trăm (%)</option>
+            <option value="fixed_amount">Số tiền cố định (₫)</option>
           </select>
         </label>
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className="text-xs font-medium text-muted-foreground">Scope</span>
+        <span className="text-xs font-medium text-muted-foreground">Phạm vi</span>
         <div className="flex gap-3">
           <label className="flex items-center gap-1.5 text-sm">
             <input
@@ -190,7 +229,7 @@ function VoucherFormFields({
               onChange={() => setScope("order")}
               className="size-3.5"
             />
-            Whole order
+            Toàn đơn
           </label>
           <label className="flex items-center gap-1.5 text-sm">
             <input
@@ -201,14 +240,14 @@ function VoucherFormFields({
               onChange={() => setScope("product")}
               className="size-3.5"
             />
-            Specific products
+            Sản phẩm cụ thể
           </label>
         </div>
       </div>
 
       {scope === "product" && (
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-muted-foreground">Target products</span>
+          <span className="text-xs font-medium text-muted-foreground">Sản phẩm áp dụng</span>
           <ProductPicker
             products={products}
             selectedIds={selectedProductIds}
@@ -222,7 +261,7 @@ function VoucherFormFields({
 
       <div className="grid gap-4 sm:grid-cols-3">
         <label className={adminLabelClassName}>
-          {discountType === "percentage" ? "Percent off" : "Amount (₫)"}
+          {discountType === "percentage" ? "Giảm bao nhiêu %" : "Số tiền (₫)"}
           <input
             name="discountValue"
             type="number"
@@ -234,25 +273,25 @@ function VoucherFormFields({
           />
         </label>
         <label className={adminLabelClassName}>
-          Min order amount
+          Đơn tối thiểu (₫)
           <input
             name="minOrderAmount"
             type="number"
             min={0}
             defaultValue={defaults?.minOrderAmount ?? ""}
-            placeholder="Optional"
+            placeholder="Để trống = không điều kiện"
             className={adminInputClassName}
           />
         </label>
         {discountType === "percentage" && (
           <label className={adminLabelClassName}>
-            Max discount (₫)
+            Giảm tối đa (₫)
             <input
               name="maxDiscount"
               type="number"
               min={0}
               defaultValue={defaults?.maxDiscount ?? ""}
-              placeholder="Optional cap"
+              placeholder="Tùy chọn, giới hạn số tiền giảm"
               className={adminInputClassName}
             />
           </label>
@@ -260,30 +299,30 @@ function VoucherFormFields({
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <label className={adminLabelClassName}>
-          Max uses
+          Số lần dùng tối đa
           <input
             name="maxUses"
             type="number"
             min={1}
             defaultValue={defaults?.maxUses ?? ""}
-            placeholder="Unlimited"
+            placeholder="Để trống = không giới hạn"
             className={adminInputClassName}
           />
         </label>
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-muted-foreground">Starts at</span>
+          <span className="text-xs font-medium text-muted-foreground">Bắt đầu</span>
           <DateTimePicker
             name="startsAt"
             defaultValue={defaults?.startsAt ?? null}
-            placeholder="Optional"
+            placeholder="Không giới hạn"
           />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-muted-foreground">Ends at</span>
+          <span className="text-xs font-medium text-muted-foreground">Kết thúc</span>
           <DateTimePicker
             name="endsAt"
             defaultValue={defaults?.endsAt ?? null}
-            placeholder="Optional"
+            placeholder="Không giới hạn"
           />
         </div>
       </div>
@@ -294,7 +333,7 @@ function VoucherFormFields({
           defaultChecked={defaults?.enabled ?? true}
           className="size-4 rounded border-border"
         />
-        Enabled
+        Bật
       </label>
     </>
   );
@@ -311,7 +350,7 @@ export function VoucherForm({ products }: { products: ProductOption[] }) {
       <VoucherFormFields products={products} />
       <div>
         <button type="submit" disabled={pending} className={adminButtonPrimaryClassName}>
-          {pending ? "Creating…" : "Create voucher"}
+          {pending ? "Đang tạo…" : "Tạo khuyến mãi"}
         </button>
       </div>
       {state && !state.success && (
@@ -336,12 +375,8 @@ export function VoucherRow({ voucher, products }: { voucher: VoucherData; produc
     null,
   );
 
-  const now = new Date();
-  const isActive =
-    voucher.enabled &&
-    (!voucher.startsAt || now >= voucher.startsAt) &&
-    (!voucher.endsAt || now <= voucher.endsAt) &&
-    (voucher.maxUses === null || voucher.usedCount < voucher.maxUses);
+  const status = voucherStatusInfo(voucher);
+  const dateRange = formatDateRange(voucher.startsAt, voucher.endsAt);
 
   const targetedProductNames = voucher.products
     .map((vp) => products.find((p) => p.id === vp.productId)?.name)
@@ -354,10 +389,10 @@ export function VoucherRow({ voucher, products }: { voucher: VoucherData; produc
           <VoucherFormFields defaults={voucher} products={products} />
           <div className="flex gap-2">
             <button type="submit" disabled={updatePending} className={adminButtonPrimaryClassName}>
-              {updatePending ? "Saving…" : "Save"}
+              {updatePending ? "Đang lưu…" : "Lưu"}
             </button>
             <button type="button" onClick={() => setEditing(false)} className={adminButtonSecondaryClassName}>
-              Cancel
+              Hủy
             </button>
           </div>
           {updateState && !updateState.success && (
@@ -373,46 +408,44 @@ export function VoucherRow({ voucher, products }: { voucher: VoucherData; produc
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-sm font-semibold">
-            {voucher.triggerType === "automatic" ? (voucher.label ?? "Auto") : voucher.code}
+            {voucher.triggerType === "automatic" ? (voucher.label ?? "Tự động") : voucher.code}
           </span>
           <span
-            className={`rounded-full border px-2 py-0.5 text-xs font-medium ${
-              isActive
-                ? "border-green-300 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-400"
-                : "border-border bg-surface-muted text-muted-foreground"
-            }`}
+            className={`rounded-full border px-2 py-0.5 text-xs font-medium ${STATUS_TONE_CLASS[status.tone]}`}
           >
-            {isActive ? "Active" : "Inactive"}
+            {status.label}
           </span>
           <span className="rounded-full border border-border bg-surface-muted px-2 py-0.5 text-xs text-muted-foreground">
-            {voucher.triggerType === "automatic" ? "Auto" : "Code"}
+            {voucher.triggerType === "automatic" ? "Tự động" : "Mã"}
           </span>
           <span className="rounded-full border border-border bg-surface-muted px-2 py-0.5 text-xs text-muted-foreground">
-            {voucher.scope === "product" ? "Product" : "Order"}
+            {voucher.scope === "product" ? "Sản phẩm" : "Toàn đơn"}
           </span>
         </div>
         <p className="text-xs text-muted-foreground">
           {voucher.discountType === "percentage"
-            ? `${voucher.discountValue}% off`
-            : `${formatVnd(voucher.discountValue)} off`}
-          {voucher.minOrderAmount ? ` · min ${formatVnd(voucher.minOrderAmount)}` : ""}
-          {voucher.maxDiscount ? ` · max ${formatVnd(voucher.maxDiscount)}` : ""}
-          {voucher.maxUses !== null ? ` · ${voucher.usedCount}/${voucher.maxUses} used` : ` · ${voucher.usedCount} used`}
-          {voucher.endsAt ? ` · until ${voucher.endsAt.toLocaleDateString("vi-VN")}` : ""}
+            ? `Giảm ${voucher.discountValue}%`
+            : `Giảm ${formatVnd(voucher.discountValue)}`}
+          {voucher.minOrderAmount ? ` · tối thiểu ${formatVnd(voucher.minOrderAmount)}` : ""}
+          {voucher.maxDiscount ? ` · tối đa ${formatVnd(voucher.maxDiscount)}` : ""}
+          {voucher.maxUses !== null
+            ? ` · dùng ${voucher.usedCount}/${voucher.maxUses}`
+            : ` · đã dùng ${voucher.usedCount}`}
+          {dateRange ? ` · ${dateRange}` : ""}
         </p>
         {targetedProductNames.length > 0 && (
           <p className="text-xs text-muted-foreground">
-            Applies to: {targetedProductNames.join(", ")}
+            Áp dụng cho: {targetedProductNames.join(", ")}
           </p>
         )}
       </div>
       <div className="flex gap-2">
         <button type="button" onClick={() => setEditing(true)} className={adminButtonSecondaryClassName}>
-          Edit
+          Sửa
         </button>
         <form action={deleteAction}>
           <button type="submit" disabled={deletePending} className={adminButtonDangerClassName}>
-            {deletePending ? "…" : "Delete"}
+            {deletePending ? "…" : "Xóa"}
           </button>
         </form>
       </div>

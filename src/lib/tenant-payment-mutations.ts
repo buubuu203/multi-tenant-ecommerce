@@ -34,7 +34,7 @@ export async function updateTenantPaymentMethod(tenantId: string, input: TenantP
     const bankAccountNumber = trimToNull(input.bankAccountNumber ?? "");
     const bankAccountHolder = trimToNull(input.bankAccountHolder ?? "");
     if (input.enabled && (!bankName || !bankAccountNumber || !bankAccountHolder)) {
-      return { success: false, error: "Bank name, account number, and account holder are all required to enable manual bank transfer." };
+      return { success: false, error: "Cần nhập đủ tên ngân hàng, số tài khoản và chủ tài khoản để bật chuyển khoản thủ công." };
     }
     config = { bankName: bankName ?? "", accountNumber: bankAccountNumber ?? "", accountHolder: bankAccountHolder ?? "" };
   } else if (input.provider === "bank_transfer_sepay_va") {

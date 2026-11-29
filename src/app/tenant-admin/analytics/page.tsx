@@ -9,10 +9,13 @@ import {
 import {
   resolveAnalyticsRange,
   ANALYTICS_TIMEZONE_LABEL,
+  toAnalyticsDate,
   MAX_RANGE_DAYS,
   RANGE_ADJUSTMENT_MESSAGE,
 } from '@/lib/analytics/date-range';
 import { AdminPageHeader } from '../AdminPageHeader';
+import { TrendChart } from '../TrendChart';
+import { getDailyOrderTrend } from '@/lib/analytics/order-trend';
 import { formatVnd } from '../format';
 import {
   adminPageClassName,
@@ -24,7 +27,6 @@ import {
   adminLabelClassName,
   adminButtonPrimaryClassName,
   adminButtonQuietClassName,
-  adminEyebrowClassName,
 } from '../styles';
 
 export const dynamic = 'force-dynamic';
@@ -42,41 +44,79 @@ export const metadata: Metadata = { title: 'Phân tích' };
  */
 
 const ORDER_STATUS_LABEL: Record<string, string> = {
-  pending: 'Pending',
-  fulfilled: 'Fulfilled',
-  cancelled: 'Cancelled',
+  pending: 'Chờ xử lý',
+  fulfilled: 'Đã hoàn tất',
+  cancelled: 'Đã hủy',
 };
 
 const PAYMENT_STATUS_LABEL: Record<string, string> = {
-  pending: 'Pending',
-  succeeded: 'Succeeded',
-  failed: 'Failed',
-  expired: 'Expired',
-  cancelled: 'Cancelled',
+  pending: 'Chờ xử lý',
+  succeeded: 'Đã thanh toán',
+  failed: 'Thất bại',
+  expired: 'Hết hạn',
+  cancelled: 'Đã hủy',
 };
 
 const REJECTION_REASON_LABEL: Record<string, string> = {
-  amount_mismatch: 'Amount mismatch',
-  unknown_payment: 'Unknown payment',
-  invalid_payload: 'Invalid payload',
+  amount_mismatch: 'Sai lệch số tiền',
+  unknown_payment: 'Thanh toán không xác định',
+  invalid_payload: 'Dữ liệu không hợp lệ',
 };
 
-/** One figure with its own definition attached, never a bare number. */
+/** One headline figure: a label, the number, and an optional one-line caveat. */
 function Metric({
   label,
   value,
-  definition,
+  hint,
 }: {
   label: string;
   value: string;
-  definition: string;
+  hint?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-border bg-surface-muted p-3">
-      <p className={adminEyebrowClassName}>{label}</p>
-      <p className="text-xl font-semibold tabular-nums">{value}</p>
-      <p className="text-xs text-muted-foreground">{definition}</p>
+    <div className="admin-glass flex flex-col gap-1 p-5">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p
+        className={`money font-bold whitespace-nowrap tabular-nums ${
+          value.length > 8 ? 'text-2xl' : 'text-4xl'
+        }`}
+      >
+        {value}
+      </p>
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
+  );
+}
+
+/** One row of a "Chỉ số / Giá trị" table. */
+function Row({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <tr>
+      <th scope="row" className="py-2.5 text-left font-normal">
+        {label}
+        {note && <span className="block text-xs text-muted-foreground">{note}</span>}
+      </th>
+      <td className="py-2.5 text-right tabular-nums">{value}</td>
+    </tr>
+  );
+}
+
+function KeyValueTable({ caption, children }: { caption: string; children: React.ReactNode }) {
+  return (
+    <table className="w-full text-sm">
+      <caption className="sr-only">{caption}</caption>
+      <thead>
+        <tr className="border-b border-border text-left">
+          <th scope="col" className="py-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            Chỉ số
+          </th>
+          <th scope="col" className="py-1.5 text-right text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            Giá trị
+          </th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-border">{children}</tbody>
+    </table>
   );
 }
 
@@ -109,17 +149,17 @@ function Breakdown({
       <thead>
         <tr className="border-b border-border text-left">
           <th scope="col" className="py-1.5 font-medium">
-            Status
+            Trạng thái
           </th>
           <th scope="col" className="py-1.5 text-right font-medium">
-            Count
+            Số lượng
           </th>
         </tr>
       </thead>
       <tbody className="divide-y divide-border">
         {rows.map((row) => (
           <tr key={row.key}>
-            <th scope="row" className="py-1.5 font-normal">
+            <th scope="row" className="py-1.5 text-left font-normal">
               {labels[row.key] ?? row.key}
             </th>
             <td className="py-1.5 text-right tabular-nums">{row.count}</td>
@@ -128,8 +168,8 @@ function Breakdown({
       </tbody>
       <tfoot>
         <tr className="border-t border-border">
-          <th scope="row" className="py-1.5 font-medium">
-            Total
+          <th scope="row" className="py-1.5 text-left font-medium">
+            Tổng
           </th>
           <td className="py-1.5 text-right font-medium tabular-nums">{total}</td>
         </tr>
@@ -162,6 +202,13 @@ function Panel({
   );
 }
 
+const RANGE_CHIPS = [7, 30, 90] as const;
+
+function shiftDate(date: string, days: number): string {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
 export default async function AnalyticsPage({
   searchParams,
 }: {
@@ -174,7 +221,8 @@ export default async function AnalyticsPage({
 
   const params = await searchParams;
   const range = resolveAnalyticsRange({ from: params.from, to: params.to });
-  const metrics: OperationalMetrics = await getOperationalMetrics(tenantId, range);
+  const [metrics, trend]: [OperationalMetrics, Awaited<ReturnType<typeof getDailyOrderTrend>>] =
+    await Promise.all([getOperationalMetrics(tenantId, range), getDailyOrderTrend(tenantId, range)]);
   const { snapshot } = metrics;
 
   const averageOrderValue =
@@ -182,271 +230,314 @@ export default async function AnalyticsPage({
       ? Math.round(metrics.orderValue / metrics.orderValueOrderCount)
       : 0;
 
+  const today = toAnalyticsDate(new Date());
+  const isPreset = (RANGE_CHIPS as readonly number[]).includes(range.days) && range.toDate === today;
+  const chipClass = (active: boolean) =>
+    `flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
+      active ? 'bg-foreground text-background' : 'hover:bg-surface-muted'
+    }`;
+
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
-        title="Analytics"
-        description="Exact counts over the orders, payments, customers and stock this store has already recorded. Every figure is defined on this page."
-        meta={
-          <span className={adminEyebrowClassName}>
-            {range.fromDate} → {range.toDate}
-          </span>
+        eyebrow="Kinh doanh · Phân tích"
+        title="Phân tích"
+        helpSectionId="phan-tich"
+        actions={
+          <nav
+            aria-label="Chọn khoảng thời gian"
+            className="flex flex-wrap items-center gap-1 whitespace-nowrap rounded-full sm:flex-nowrap border border-border bg-surface-muted p-1"
+          >
+            {RANGE_CHIPS.map((days) => {
+              const active = isPreset && range.days === days;
+              return (
+                <Link
+                  key={days}
+                  href={`/tenant-admin/analytics?from=${shiftDate(today, -(days - 1))}&to=${today}`}
+                  aria-current={active ? 'true' : undefined}
+                  className={chipClass(active)}
+                >
+                  {days} ngày
+                </Link>
+              );
+            })}
+            <details className="relative">
+              <summary
+                className={`${chipClass(!isPreset)} cursor-pointer list-none marker:content-none`}
+              >
+                Tùy chọn
+              </summary>
+              <section
+                aria-labelledby="range"
+                className="admin-glass absolute right-0 top-full z-20 mt-2 flex w-[min(92vw,420px)] flex-col gap-3 p-4"
+              >
+                <h3 id="range" className={adminPanelTitleClassName}>
+                  Khoảng thời gian
+                </h3>
+                {/* A plain GET form: no JavaScript needed, the range lives in the
+                    URL, and the page is shareable and reloadable. */}
+                <form
+                  method="get"
+                  aria-label="Lọc phân tích theo khoảng thời gian"
+                  className="flex flex-wrap items-end gap-3"
+                >
+                  <label className={adminLabelClassName}>
+                    <span className="font-medium">Từ ngày</span>
+                    <input
+                      type="date"
+                      name="from"
+                      defaultValue={range.fromDate}
+                      className={adminInputClassName}
+                    />
+                  </label>
+                  <label className={adminLabelClassName}>
+                    <span className="font-medium">Đến ngày</span>
+                    <input
+                      type="date"
+                      name="to"
+                      defaultValue={range.toDate}
+                      className={adminInputClassName}
+                    />
+                  </label>
+                  <button type="submit" className={adminButtonPrimaryClassName}>
+                    Áp dụng
+                  </button>
+                  <Link href="/tenant-admin/analytics" className={adminButtonQuietClassName}>
+                    Đặt lại
+                  </Link>
+                </form>
+              </section>
+            </details>
+            {/* Múi giờ và giới hạn khoảng ngày — gom vào một nút ⓘ cạnh
+                bộ lọc ngày, thay vì một dòng chữ riêng dưới tiêu đề. */}
+            <details className="relative">
+              <summary
+                aria-label="Thông tin về khoảng thời gian"
+                className="flex size-9 cursor-pointer list-none items-center justify-center rounded-full text-sm marker:content-none hover:bg-surface"
+              >
+                <span aria-hidden="true">ⓘ</span>
+              </summary>
+              <section
+                aria-label="Thông tin về khoảng thời gian"
+                className="admin-glass absolute right-0 top-full z-20 mt-2 w-[min(92vw,320px)] p-4 text-xs text-muted-foreground"
+              >
+                Tính cả hai ngày đầu và cuối. Ranh giới ngày theo {ANALYTICS_TIMEZONE_LABEL}, cố
+                định cho mọi cửa hàng, không cấu hình riêng từng cửa hàng. Một khoảng tối đa{' '}
+                {MAX_RANGE_DAYS} ngày.
+              </section>
+            </details>
+          </nav>
         }
       />
 
-      <section aria-labelledby="range" className={adminPanelClassName}>
-        <h3 id="range" className={adminPanelTitleClassName}>
-          Date range
-        </h3>
-        {/* A plain GET form: no JavaScript needed, the range lives in the
-            URL, and the page is shareable and reloadable. */}
-        <form
-          method="get"
-          aria-label="Filter analytics by date range"
-          className="flex flex-wrap items-end gap-3"
+      {range.adjustment && (
+        // Never silently show a different window from the one asked
+        // for. role=status so it is announced without stealing focus.
+        <p role="status" className="px-1 text-xs font-medium">
+          {RANGE_ADJUSTMENT_MESSAGE[range.adjustment]}
+        </p>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric label="Đơn đã đặt" value={String(metrics.ordersTotal)} hint="Gồm cả đơn đã hủy." />
+        <Metric
+          label="Giá trị đơn hàng"
+          value={formatVnd(metrics.orderValue)}
+          hint="Không tính đơn đã hủy · không phải doanh thu."
+        />
+        <Metric
+          label="Giá trị đơn trung bình"
+          value={formatVnd(averageOrderValue)}
+          hint={`Trên ${metrics.orderValueOrderCount} đơn được tính.`}
+        />
+        <Metric
+          label="Tổng khách hàng"
+          value={String(snapshot.customersTotal)}
+          hint="Tính đến hiện tại."
+        />
+      </div>
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Panel
+          id="orders"
+          title="Đơn hàng trong kỳ"
+          note="Đơn theo ngày đặt. Trạng thái là vòng đời đơn hàng của chính ứng dụng này."
         >
-          <label className={adminLabelClassName}>
-            <span className="font-medium">From</span>
-            <input
-              type="date"
-              name="from"
-              defaultValue={range.fromDate}
-              className={adminInputClassName}
-            />
-          </label>
-          <label className={adminLabelClassName}>
-            <span className="font-medium">To</span>
-            <input
-              type="date"
-              name="to"
-              defaultValue={range.toDate}
-              className={adminInputClassName}
-            />
-          </label>
-          <button type="submit" className={adminButtonPrimaryClassName}>
-            Apply
-          </button>
-          <Link href="/tenant-admin/analytics" className={adminButtonQuietClassName}>
-            Reset
-          </Link>
-        </form>
-        <p className="text-xs text-muted-foreground">
-          Both dates are included. Day boundaries use {ANALYTICS_TIMEZONE_LABEL}, which is fixed for
-          every store rather than configured per store. A range may cover at most {MAX_RANGE_DAYS}{' '}
-          days.
-        </p>
-        {range.adjustment && (
-          // Never silently show a different window from the one asked
-          // for. role=status so it is announced without stealing focus.
-          <p role="status" className="text-xs font-medium">
-            {RANGE_ADJUSTMENT_MESSAGE[range.adjustment]}
+          <TrendChart
+            series={trend}
+            title="Đơn theo ngày"
+            caption={`Từ ${range.fromDate} đến ${range.toDate}`}
+          />
+          <Breakdown
+            caption="Đơn theo trạng thái"
+            rows={metrics.ordersByStatus}
+            labels={ORDER_STATUS_LABEL}
+            total={metrics.ordersTotal}
+            emptyNote="Không có đơn nào được đặt trong kỳ này."
+          />
+          <p className={adminHelpTextClassName}>
+            <Link href="/tenant-admin/orders" className="underline">
+              Mở Đơn hàng
+            </Link>{' '}
+            để xử lý các đơn này, hoặc{' '}
+            <Link href="/tenant-admin/orders?tab=ready_to_fulfill" className="underline">
+              Chuẩn bị giao hàng
+            </Link>{' '}
+            để xem đơn cần chuẩn bị.
           </p>
-        )}
-      </section>
+        </Panel>
 
-      <Panel
-        id="orders"
-        title="Orders in range"
-        note="Orders by the date they were placed. Status is this application's own order lifecycle."
-      >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Metric
-            label="Orders placed"
-            value={String(metrics.ordersTotal)}
-            definition="Every order created in the range, cancelled ones included."
+        <Panel
+          id="payments"
+          title="Thanh toán"
+          note="Bản ghi thanh toán theo ngày được mở. Trạng thái thanh toán tách biệt với trạng thái đơn hàng."
+        >
+          <Breakdown
+            caption="Thanh toán theo trạng thái"
+            rows={metrics.paymentsByStatus}
+            labels={PAYMENT_STATUS_LABEL}
+            total={metrics.paymentsTotal}
+            emptyNote="Không có thanh toán nào được mở trong kỳ này."
           />
-          <Metric
-            label="Order value"
-            value={formatVnd(metrics.orderValue)}
-            definition="Items plus shipping, excluding cancelled orders. Not revenue — see below."
+          <Breakdown
+            caption="Bằng chứng webhook bị từ chối theo lý do"
+            rows={metrics.rejectionsByReason}
+            labels={REJECTION_REASON_LABEL}
+            total={metrics.rejectionsTotal}
+            emptyNote="Không có webhook nào của nhà cung cấp bị từ chối lần đầu trong kỳ này."
           />
-          <Metric
-            label="Average order value"
-            value={formatVnd(averageOrderValue)}
-            definition={`Order value divided by the ${metrics.orderValueOrderCount} order(s) it covers.`}
-          />
+          <p className="text-xs text-muted-foreground">
+            <Link href="/tenant-admin/payments?modal=giao-dich" className="underline">
+              Mở Theo dõi thanh toán
+            </Link>
+            .
+          </p>
+        </Panel>
+      </div>
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Panel
+          id="catalog"
+          title="Danh mục và tồn kho"
+          note="Tính đến hiện tại, nên khoảng thời gian ở trên không áp dụng."
+        >
+          <KeyValueTable caption="Danh mục và tồn kho">
+            <Row label="Sản phẩm đang bán" value={String(snapshot.activeProducts)} />
+            <Row label="Sản phẩm nháp" value={String(snapshot.draftProducts)} />
+            <Row label="Biến thể đang bán" value={String(snapshot.activeVariants)} />
+            <Row label="Hết hàng" value={String(snapshot.variantsOutOfStock)} />
+            <Row
+              label="Sắp hết hàng"
+              value={String(snapshot.variantsLowStock)}
+              note={`Còn từ 1 đến ${snapshot.lowStockThreshold} có thể bán`}
+            />
+            <Row
+              label="Tồn kho thực tế"
+              value={String(snapshot.onHandUnits)}
+              note={`${snapshot.reservedUnits} đã giữ chỗ cho các đơn đã đặt`}
+            />
+          </KeyValueTable>
+          <p className={adminHelpTextClassName}>
+            <Link href="/tenant-admin/catalog" className="underline">
+              Mở Danh mục
+            </Link>
+          </p>
+        </Panel>
+
+        <Panel
+          id="customers"
+          title="Khách hàng"
+          note="Mỗi khách hàng là một địa chỉ email. Chỉ là số đếm — không chấm điểm, phân hạng hay phân nhóm."
+        >
+          <KeyValueTable caption="Khách hàng">
+            <Row label="Mới trong kỳ" value={String(metrics.customersCreated)} />
+            <Row label="Đã có đơn" value={String(snapshot.customersWithOrders)} />
+            <Row label="Có từ hai đơn trở lên" value={String(snapshot.customersWithRepeatOrders)} />
+          </KeyValueTable>
+          <p className={adminHelpTextClassName}>
+            <Link href="/tenant-admin/customers" className="underline">
+              Mở Khách hàng
+            </Link>
+          </p>
+        </Panel>
+      </div>
+
+      {/* Board 20: bốn đoạn định nghĩa cố định gom vào MỘT nút ⓘ. The words
+          are unchanged — only where they live. */}
+      <details className="admin-glass group p-5">
+        <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold marker:content-none">
+          <span
+            aria-hidden="true"
+            className="inline-flex size-6 items-center justify-center rounded-full border border-border text-xs"
+          >
+            i
+          </span>
+          Giải thích các số liệu
+        </summary>
+        <div className="mt-4 flex flex-col gap-4">
+          <div>
+            <h4 className={adminPanelTitleClassName}>Giá trị đơn hàng là gì</h4>
+            <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-xs text-muted-foreground">
+              <li>Đã gồm phí vận chuyển và trừ giảm giá, theo số tiền lưu trên từng đơn.</li>
+              <li>Không tính đơn đã hủy. Đơn chờ xử lý và đã hoàn tất đều được tính.</li>
+              <li>
+                Đơn chưa thanh toán vẫn được tính — không số liệu nào ở đây phụ thuộc trạng thái
+                thanh toán.
+              </li>
+              <li>Giảm giá đã được phản ánh: mỗi dòng lưu giá thực sự đã tính.</li>
+              <li>
+                Được tính lại từ ảnh chụp từng dòng hàng mỗi lần xem, nên không bao giờ lệch so với
+                các đơn mà nó mô tả.
+              </li>
+              <li className="font-medium text-foreground">
+                Đây không phải doanh thu, doanh số ròng, tiền đã nhận hay lợi nhuận. Ứng dụng này
+                không bao giờ nhìn thấy tài khoản ngân hàng, nên không con số nào ở đây có nghĩa là
+                tiền đã về.
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4 className={adminPanelTitleClassName}>Ý nghĩa các trạng thái thanh toán</h4>
+            <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-xs text-muted-foreground">
+              <li>
+                <span className="font-medium text-foreground">Thành công</span> nghĩa là ứng dụng đã
+                nhận xác nhận từ nhà cung cấp và số tiền báo về khớp. Điều đó không chứng minh tiền
+                đã về tài khoản ngân hàng — việc quyết toán không bao giờ được ghi nhận.
+              </li>
+              <li>
+                <span className="font-medium text-foreground">
+                  Chờ xử lý trên đơn COD là bình thường
+                </span>
+                , không phải lỗi. Tiền mặt được thanh toán với bên giao hàng và không có gì ghi lại
+                việc đã thu hay chưa, nên thanh toán COD luôn ở trạng thái chờ xử lý.
+              </li>
+              <li>Hết hạn và đã hủy mô tả lần thanh toán, không phải đơn hàng.</li>
+            </ul>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Các lần từ chối riêng biệt lần đầu xuất hiện trong kỳ, mỗi lần chỉ đếm một lần dù nhà
+              cung cấp gửi lại bao nhiêu lần. Đây là bằng chứng một webhook đã bị từ chối — không
+              phải đối soát, và chưa có gì được khôi phục hay giải quyết. Các lần từ chối không gắn
+              được với cửa hàng nào thuộc cấp nền tảng và không bao giờ hiện ở đây.
+            </p>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Có thể bán là tồn kho trừ đã giữ chỗ. Hàng giữ chỗ nằm ở các đơn đã đặt nhưng chưa hoàn
+            tất hoặc hủy. Đây là mức tồn kho hệ thống ghi nhận; không phải kiểm kê thực tế, và ở
+            đây không dự báo hay đề xuất nhập thêm hàng.
+          </p>
         </div>
-
-        <Breakdown
-          caption="Orders by status"
-          rows={metrics.ordersByStatus}
-          labels={ORDER_STATUS_LABEL}
-          total={metrics.ordersTotal}
-          emptyNote="No orders were placed in this range."
-        />
-
-        <div className={adminSubtleClassName}>
-          <h4 className={adminPanelTitleClassName}>What order value is</h4>
-          <ul className="flex list-disc flex-col gap-1 pl-5 text-xs text-muted-foreground">
-            <li>Shipping is included, using the amount stored on each order.</li>
-            <li>Cancelled orders are excluded. Pending and fulfilled are both included.</li>
-            <li>Unpaid orders are included — nothing here depends on payment state.</li>
-            <li>Discounts are already reflected: each line stores the price actually charged.</li>
-            <li>
-              It is recalculated from stored line snapshots on every view, so it never drifts from
-              the orders it describes.
-            </li>
-            <li className="font-medium text-foreground">
-              It is not revenue, net sales, cash received or profit. This application never observes
-              a bank account, so no figure here can mean money arrived.
-            </li>
-          </ul>
-        </div>
-
-        <p className={adminHelpTextClassName}>
-          <Link href="/tenant-admin/orders" className="underline">
-            Open Orders
-          </Link>{' '}
-          to act on any of these, or{' '}
-          <Link href="/tenant-admin/fulfillment" className="underline">
-            Fulfillment
-          </Link>{' '}
-          for what needs preparing.
-        </p>
-      </Panel>
-
-      <Panel
-        id="payments"
-        title="Payments in range"
-        note="Payment records by the date they were opened. A payment's state is separate from its order's state."
-      >
-        <Breakdown
-          caption="Payments by status"
-          rows={metrics.paymentsByStatus}
-          labels={PAYMENT_STATUS_LABEL}
-          total={metrics.paymentsTotal}
-          emptyNote="No payments were opened in this range."
-        />
-
-        <div className={adminSubtleClassName}>
-          <h4 className={adminPanelTitleClassName}>What these statuses mean</h4>
-          <ul className="flex list-disc flex-col gap-1 pl-5 text-xs text-muted-foreground">
-            <li>
-              <span className="font-medium text-foreground">Succeeded</span> means this application
-              accepted a provider confirmation and the reported amount matched. It does not prove
-              the money reached a bank account — no settlement is ever observed.
-            </li>
-            <li>
-              <span className="font-medium text-foreground">Pending on a COD order is normal</span>,
-              not a failure. Cash is settled with the courier, and nothing records whether it was
-              collected, so a COD payment stays pending permanently.
-            </li>
-            <li>Expired and cancelled describe the payment attempt, not the order.</li>
-          </ul>
-        </div>
-
-        <Breakdown
-          caption="Rejected webhook evidence by reason"
-          rows={metrics.rejectionsByReason}
-          labels={REJECTION_REASON_LABEL}
-          total={metrics.rejectionsTotal}
-          emptyNote="No rejected provider webhooks were first seen in this range."
-        />
-        <p className="text-xs text-muted-foreground">
-          Distinct rejections first seen in the range, counted once each however many times the
-          provider retried. This is evidence that a webhook was refused — it is not reconciliation,
-          and nothing here has been recovered or resolved. Rejections that could not be attributed
-          to a store are platform-level and never appear here.{' '}
-          <Link href="/tenant-admin/payment-operations" className="underline">
-            Open Payment operations
-          </Link>
-          .
-        </p>
-      </Panel>
-
-      <Panel
-        id="customers"
-        title="Customers"
-        note="Customer identity is one row per email address in this store. Counts only — no scoring, tiers or segments."
-      >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Metric
-            label="New in range"
-            value={String(metrics.customersCreated)}
-            definition="Customers first stored in the range."
-          />
-          <Metric
-            label="Total customers"
-            value={String(snapshot.customersTotal)}
-            definition="As of now, not limited to the range."
-          />
-          <Metric
-            label="With an order"
-            value={String(snapshot.customersWithOrders)}
-            definition="At least one stored order, as of now."
-          />
-          <Metric
-            label="With two or more orders"
-            value={String(snapshot.customersWithRepeatOrders)}
-            definition="A count of stored orders, not a loyalty or value judgement."
-          />
-        </div>
-        <p className={adminHelpTextClassName}>
-          <Link href="/tenant-admin/customers" className="underline">
-            Open Customers
-          </Link>
-        </p>
-      </Panel>
-
-      <Panel
-        id="catalog"
-        title="Catalog and stock"
-        note="Counted as of now. These are current totals, so the date range above does not apply to them."
-      >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Metric
-            label="Active products"
-            value={String(snapshot.activeProducts)}
-            definition="Products customers can currently see."
-          />
-          <Metric
-            label="Draft products"
-            value={String(snapshot.draftProducts)}
-            definition="Not visible on the storefront."
-          />
-          <Metric
-            label="Active variants"
-            value={String(snapshot.activeVariants)}
-            definition="Sellable units across all active and draft products."
-          />
-          <Metric
-            label="Out of stock"
-            value={String(snapshot.variantsOutOfStock)}
-            definition="Variants with nothing available (on hand minus reserved is zero or less)."
-          />
-          <Metric
-            label="Low stock"
-            value={String(snapshot.variantsLowStock)}
-            definition={`Variants with between 1 and ${snapshot.lowStockThreshold} available.`}
-          />
-          <Metric
-            label="Units on hand"
-            value={String(snapshot.onHandUnits)}
-            definition={`Physically counted stock, of which ${snapshot.reservedUnits} is reserved for placed orders.`}
-          />
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Available means on hand minus reserved. Reserved stock is held by orders that have been
-          placed but not yet fulfilled or cancelled. These are the stock levels this system records;
-          they are not a physical audit, and nothing here forecasts or recommends replenishment.
-        </p>
-        <p className={adminHelpTextClassName}>
-          <Link href="/tenant-admin/catalog" className="underline">
-            Open Catalog
-          </Link>
-        </p>
-      </Panel>
+      </details>
 
       <section aria-labelledby="not-measured" className={adminSubtleClassName}>
         <h3 id="not-measured" className={adminPanelTitleClassName}>
-          What this page cannot tell you
+          Trang này không thể cho bạn biết điều gì
         </h3>
         <p className="text-xs text-muted-foreground">
-          These are not missing screens — the application does not record the underlying facts, so
-          no figure could be honest: bank settlement, COD cash collection, delivery or shipment
-          progress, carrier fees, returns, refunds, profit, margin, tax, marketing attribution,
-          conversion rate, and customer consent. Nothing here is an accounting, VAT or banking
-          record.
+          Đây không phải các màn hình còn thiếu — ứng dụng không ghi nhận dữ kiện nền, nên không
+          con số nào có thể trung thực: quyết toán ngân hàng, thu tiền mặt COD, tiến độ giao hàng
+          hoặc vận chuyển, phí của đơn vị vận chuyển, đổi trả, hoàn tiền, lợi nhuận,
+          biên lợi nhuận, thuế, attribution marketing, tỷ lệ chuyển đổi và sự đồng ý của khách
+          hàng. Không có gì ở đây là chứng từ kế toán, VAT hay ngân hàng.
         </p>
       </section>
     </div>

@@ -6,12 +6,11 @@ import {
   CUSTOMER_PAGE_SIZE,
   CUSTOMER_SORTS,
   CUSTOMER_SORT_LABEL,
-  getCustomerSignupStats,
   DEFAULT_CUSTOMER_SORT,
   isCustomerSort,
 } from '@/lib/customer-queries';
 import { AdminPageHeader } from '../AdminPageHeader';
-import { StatusBadge, toneForStatus } from '../StatusBadge';
+import { StatusChip } from '../StatusChip';
 import { formatVnd } from '../format';
 import { ExportCsvButton } from '../ExportCsvButton';
 import { Pagination } from '../Pagination';
@@ -21,10 +20,7 @@ import {
   adminPanelTitleClassName,
   adminSubtleClassName,
   adminInputClassName,
-  adminLabelClassName,
   adminButtonSecondaryClassName,
-  adminEyebrowClassName,
-  adminCardClassName,
 } from '../styles';
 
 // Renders names, phone numbers and email addresses: never cached.
@@ -52,219 +48,163 @@ export default async function CustomersPage({
   // erroring or widening the query — it never reaches SQL.
   const sort = isCustomerSort(params.sort) ? params.sort : DEFAULT_CUSTOMER_SORT;
 
-  const [{ rows, totalCount }, stats] = await Promise.all([
-    listCustomers(tenantId, { search: params.search, page, sort }),
-    getCustomerSignupStats(tenantId),
-  ]);
+  const { rows, totalCount } = await listCustomers(tenantId, { search: params.search, page, sort });
 
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
-        title="Customers"
-        description="Everyone who has ordered from this store, built from their order history. Read-only."
-        meta={
-          <span className={adminEyebrowClassName}>
-            {totalCount} {totalCount === 1 ? 'customer' : 'customers'}
-          </span>
+        eyebrow="Kinh doanh · Khách hàng"
+        title="Khách hàng"
+        helpSectionId="khach-hang"
+        actions={
+          <ExportCsvButton
+            dataset="customers"
+            label="khách hàng"
+            confirmMessage="Xuất CSV khách hàng? File chứa tên, số điện thoại và email của khách và không còn được bảo vệ bởi đăng nhập cửa hàng sau khi tải về."
+          />
         }
       />
 
-      <form
-        method="get"
-        className={`${adminPanelClassName} sm:flex-row sm:flex-wrap sm:items-end`}
-        aria-label="Search customers"
-      >
-        <label className={adminLabelClassName}>
-          Search
-          <input
-            name="search"
-            defaultValue={params.search ?? ''}
-            placeholder="Name, phone or email"
-            className={`${adminInputClassName} sm:w-80`}
-          />
-        </label>
-        <label className={adminLabelClassName}>
-          Sort customers by
-          <select name="sort" defaultValue={sort} className={adminInputClassName}>
-            {CUSTOMER_SORTS.map((option) => (
-              <option key={option} value={option}>
-                {CUSTOMER_SORT_LABEL[option]}
-              </option>
-            ))}
-          </select>
-        </label>
-        {/* Submitting the form drops `page`, so changing the sort or the
-            search always lands on the first page — the same behaviour the
-            other admin filter forms have. */}
-        <button type="submit" className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}>
-          Search customers
-        </button>
-        {params.search && (
-          <Link
-            href="/tenant-admin/customers"
-            className="pb-2 text-xs font-medium text-muted-foreground underline transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-          >
-            Clear search
-          </Link>
-        )}
-      </form>
-
-      {/* Counts first, list second. A merchant arriving here usually
-          wants to know how many customers they have and whether that is
-          growing, which the paged list cannot answer. */}
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          { label: 'Total customers', value: stats.total, hint: 'as of now' },
-          { label: 'New in 7 days', value: stats.last7Days, hint: 'by Asia/Ho_Chi_Minh days' },
-          { label: 'New in 30 days', value: stats.last30Days, hint: 'by Asia/Ho_Chi_Minh days' },
-          { label: 'Have ordered', value: stats.withOrders, hint: 'at least one order' },
-        ].map((stat) => (
-          <div key={stat.label} className={adminCardClassName}>
-            <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-            <dd className="text-xl font-semibold tabular-nums">{stat.value}</dd>
-            <dd className="text-xs text-muted-foreground">{stat.hint}</dd>
+      {/* Board 10 (Admin-Customers): one card — search, a note on how to
+          act, the table, and its own pagination — rather than a search
+          bar, four KPI tiles and an expand-per-row list above it. */}
+      <section aria-labelledby="customers-list" className={adminPanelClassName}>
+        {/* One GET form for both search and sort — submitting either
+            drops `page`, landing back on page 1, same as every other
+            admin filter form. Sort sits beside the card's own title
+            (compact: a small select, not its own row), search below it. */}
+        <form method="get" className="flex flex-col gap-3" aria-label="Tìm và sắp xếp khách hàng">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="customers-list" className={`${adminPanelTitleClassName} text-base`}>
+              Danh sách{totalCount > 0 ? ` · ${totalCount}` : ''}
+            </h2>
+            <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              Sắp xếp theo
+              <select name="sort" defaultValue={sort} className={`${adminInputClassName} py-1`}>
+                {CUSTOMER_SORTS.map((option) => (
+                  <option key={option} value={option}>
+                    {CUSTOMER_SORT_LABEL[option]}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-        ))}
-      </dl>
 
-      <p className="text-xs text-muted-foreground">
-        <strong className="font-semibold text-foreground">A customer is one email address.</strong>{' '}
-        That is what identifies them in this store, so the same person using a second email counts
-        as a second customer, and two customers may share a phone number. Nothing is ever merged.
-      </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs sm:max-w-sm">
+              <span className="sr-only">Tìm kiếm</span>
+              <input
+                name="search"
+                defaultValue={params.search ?? ''}
+                placeholder="Tên, số điện thoại hoặc email"
+                className={`w-full ${adminInputClassName}`}
+              />
+            </label>
+            <button type="submit" className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}>
+              Tìm
+            </button>
+            {params.search && (
+              <Link
+                href="/tenant-admin/customers"
+                className="text-xs font-medium text-muted-foreground underline transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              >
+                Xóa tìm kiếm
+              </Link>
+            )}
+          </div>
+        </form>
+        <p className="text-xs text-muted-foreground">Bấm một dòng để mở chi tiết khách.</p>
 
-      <p className="text-xs text-muted-foreground">
-        Phone search matches both <code>0912…</code> and <code>+84912…</code> forms. Order value
-        means items plus shipping for orders that were not cancelled — it is not settled revenue.
-        Sorting by last order puts customers who have never ordered at the end, rather than
-        pretending they ordered long ago.
-      </p>
-
-      {rows.length === 0 ? (
-        <div className={adminSubtleClassName}>
-          <p className={adminPanelTitleClassName}>
-            {params.search ? 'No customer matches that search' : 'No customers yet'}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {params.search
-              ? 'Try a phone number, an email address, or part of a name.'
-              : 'A customer appears here once they place their first order.'}
-          </p>
-        </div>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {rows.map((customer) => (
-            <li key={customer.id}>
-              <details className={`group ${adminPanelClassName}`}>
-                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 marker:content-none">
-                  <span className="inline-flex min-w-0 items-center gap-1.5">
-                    <span className="text-muted-foreground transition-transform group-open:rotate-90">
-                      ›
-                    </span>
-                    <span className="flex min-w-0 flex-col">
-                      <span className="truncate font-medium">{customer.name}</span>
-                      {/* The email is the identity, so it belongs in the
-                          summary. It used to be hidden inside the
-                          disclosure while the phone — which is NOT
-                          unique and can be shared by two customers — was
-                          the only contact on show. */}
-                      <span className="truncate text-xs text-muted-foreground">
-                        {customer.email}
-                      </span>
-                      <span className="text-xs text-muted-foreground">{customer.phone}</span>
-                    </span>
-                  </span>
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-muted-foreground tabular-nums">
-                      {customer.orderCount} {customer.orderCount === 1 ? 'order' : 'orders'}
-                    </span>
-                    <span className="money text-sm font-medium whitespace-nowrap">
-                      {formatVnd(customer.orderValue)}
-                    </span>
-                    {/* Flagged in the summary rather than only inside the
-                        disclosure: a merchant scanning for a duplicate
-                        should not have to open every row to find one. */}
-                    {customer.possibleDuplicatePhone && (
-                      <StatusBadge status="Trùng SĐT" tone="warning" />
-                    )}
-                    {customer.latestOrderStatus && (
-                      <StatusBadge
-                        status={customer.latestOrderStatus}
-                        tone={toneForStatus(customer.latestOrderStatus)}
+        {rows.length === 0 ? (
+          <div className={adminSubtleClassName}>
+            <p className={adminPanelTitleClassName}>
+              {params.search ? 'Không có khách hàng khớp với tìm kiếm này' : 'Chưa có khách hàng nào'}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {params.search
+                ? 'Thử số điện thoại, địa chỉ email, hoặc một phần tên.'
+                : 'Khách hàng sẽ xuất hiện ở đây ngay khi họ đặt đơn đầu tiên.'}
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[42rem] text-sm">
+              <caption className="sr-only">Danh sách khách hàng</caption>
+              <thead>
+                <tr className="border-b border-border text-left text-xs tracking-wide text-muted-foreground uppercase">
+                  <th scope="col" className="py-2 pr-3 font-medium">
+                    Khách
+                  </th>
+                  <th scope="col" className="py-2 pr-3 font-medium">
+                    Email
+                  </th>
+                  <th scope="col" className="py-2 pr-3 font-medium whitespace-nowrap">
+                    Điện thoại
+                  </th>
+                  <th scope="col" className="py-2 pr-3 text-right font-medium">
+                    Đơn
+                  </th>
+                  <th scope="col" className="py-2 pr-3 text-right font-medium">
+                    Tổng chi
+                  </th>
+                  <th scope="col" className="py-2 font-medium whitespace-nowrap">
+                    Đơn gần nhất
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {rows.map((customer) => (
+                  <tr key={customer.id} className="relative transition-colors hover:bg-surface-muted/60">
+                    <td className="max-w-[12rem] py-3 pr-3 align-middle">
+                      {/* Stretched link: the whole row opens the
+                          customer's detail page, not just this cell —
+                          "Bấm một dòng để mở chi tiết khách" above. */}
+                      <Link
+                        href={`/tenant-admin/customers/${customer.id}`}
+                        aria-label={`Mở chi tiết khách ${customer.name}`}
+                        className="absolute inset-0 z-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                       />
-                    )}
-                  </span>
-                </summary>
+                      <span className="relative block truncate font-medium">{customer.name}</span>
+                      {customer.possibleDuplicatePhone && (
+                        <span className="relative z-10 mt-1 block w-fit">
+                          <StatusChip
+                            label="Trùng SĐT"
+                            tone="warning"
+                            definition="Một khách hàng khác trong cửa hàng này có cùng số điện thoại. Hai khách vẫn được giữ riêng vì mỗi người có địa chỉ email riêng — cửa hàng này không gộp hồ sơ khách hàng."
+                          />
+                        </span>
+                      )}
+                    </td>
+                    <td className="max-w-[14rem] truncate py-3 pr-3 align-middle text-xs text-muted-foreground">
+                      {customer.email}
+                    </td>
+                    <td className="py-3 pr-3 align-middle text-xs whitespace-nowrap text-muted-foreground">
+                      {customer.phone}
+                    </td>
+                    <td className="py-3 pr-3 text-right align-middle tabular-nums">
+                      {customer.orderCount}
+                    </td>
+                    <td className="money py-3 pr-3 text-right align-middle font-semibold whitespace-nowrap">
+                      {formatVnd(customer.orderValue)}
+                    </td>
+                    <td className="py-3 align-middle text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                      {formatDate(customer.lastOrderAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-                <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
-                  <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                    <dt className="text-muted-foreground">Email</dt>
-                    <dd className="break-all">{customer.email}</dd>
-                    <dt className="text-muted-foreground">First order</dt>
-                    <dd className="tabular-nums">{formatDate(customer.firstOrderAt)}</dd>
-                    <dt className="text-muted-foreground">Last order</dt>
-                    <dd className="tabular-nums">{formatDate(customer.lastOrderAt)}</dd>
-                    <dt className="text-muted-foreground">Cancelled orders</dt>
-                    <dd className="tabular-nums">{customer.cancelledCount}</dd>
-                    <dt className="text-muted-foreground">Latest payment</dt>
-                    <dd>{customer.latestPaymentStatus ?? 'not recorded'}</dd>
-                  </dl>
-
-                  {customer.possibleDuplicatePhone && (
-                    <p className="text-xs text-amber-700 dark:text-amber-500">
-                      Another customer in this store has the same phone number. They are kept
-                      separate because each has its own email address — this store does not merge
-                      customer records.
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap gap-2">
-                    <Link
-                      href={`/tenant-admin/customers/${customer.id}`}
-                      aria-label={`View order history for ${customer.name}`}
-                      className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}
-                    >
-                      Order history
-                    </Link>
-                    <Link
-                      href={`/tenant-admin/orders?search=${encodeURIComponent(customer.phone)}`}
-                      aria-label={`Open orders for ${customer.name}`}
-                      className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}
-                    >
-                      Open in orders
-                    </Link>
-                  </div>
-                </div>
-              </details>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <Pagination
-        basePath="/tenant-admin/customers"
-        searchParams={params}
-        page={page}
-        pageSize={CUSTOMER_PAGE_SIZE}
-        totalCount={totalCount}
-      />
-
-      <section aria-labelledby="customer-export" className={adminPanelClassName}>
-        <h3 id="customer-export" className={adminPanelTitleClassName}>
-          Export customers (CSV)
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          One row per customer: name, phone, email, order count, order value, first and last order
-          dates, and latest statuses.
-        </p>
-        <p role="note" className="text-xs text-amber-700 dark:text-amber-500">
-          <strong className="font-semibold">This file contains personal data.</strong> Names, phone
-          numbers and email addresses leave the app&apos;s access controls as soon as it is
-          downloaded. Store it somewhere you would be comfortable storing a customer list.
-        </p>
-        <div>
-          <ExportCsvButton dataset="customers" label="customers" />
-        </div>
+        <Pagination
+          basePath="/tenant-admin/customers"
+          searchParams={params}
+          page={page}
+          pageSize={CUSTOMER_PAGE_SIZE}
+          totalCount={totalCount}
+          showRange
+        />
       </section>
     </div>
   );

@@ -446,19 +446,32 @@ test('the customer pages use the shared shell and add no landmark', () => {
 });
 
 test('the export warns about personal data before download', () => {
+  // Task 8: translated per the 100%-Vietnamese rule — the guarantee (the
+  // export is preceded by a personal-data warning) is what must survive.
   const src = source('../src/app/tenant-admin/customers/page.tsx');
-  assert.match(src, /This file contains personal data/);
-  assert.match(src, /role="note"/);
+  assert.match(src, /dataset="customers"/);
+  assert.match(src, /confirmMessage="Xuất CSV khách hàng\? File chứa tên, số điện thoại và email/);
 });
 
 test('links to orders and print documents have precise names', () => {
   const list = source('../src/app/tenant-admin/customers/page.tsx');
-  assert.match(list, /aria-label=\{`View order history for \$\{customer\.name\}`\}/);
-  assert.match(list, /aria-label=\{`Open orders for \$\{customer\.name\}`\}/);
+  assert.match(list, /aria-label=\{`Lịch sử đơn hàng của \$\{customer\.name\}`\}/);
+  assert.match(list, /aria-label=\{`Xem đơn hàng của \$\{customer\.name\}`\}/);
 
+  // This page is dictionary-driven (dict.customerDetail.*) rather than
+  // literal template strings — the aria-label is built from a translated
+  // "{reference}" template via .replace(), not interpolated inline.
+  // vi.json's own openOrderLabel/printOrderLabel are already Vietnamese
+  // ("Mở đơn hàng {reference}" / "In thông tin đơn hàng {reference}").
   const detail = source('../src/app/tenant-admin/customers/[customerId]/page.tsx');
-  assert.match(detail, /aria-label=\{`Open order \$\{order\.reference\}`\}/);
-  assert.match(detail, /aria-label=\{`Print order summary for order \$\{order\.reference\}`\}/);
+  assert.match(
+    detail,
+    /aria-label=\{dict\.customerDetail\.openOrderLabel\.replace\(\s*'\{reference\}',\s*order\.reference,?\s*\)\}/,
+  );
+  assert.match(
+    detail,
+    /aria-label=\{dict\.customerDetail\.printOrderLabel\.replace\(\s*'\{reference\}',\s*order\.reference,?\s*\)\}/,
+  );
 });
 
 test('no customer mutation action was added', () => {
@@ -472,8 +485,10 @@ test('no customer mutation action was added', () => {
 });
 
 test('the search form carries a visible label and an accessible name', () => {
+  // Task 8: translated — same two guarantees (a real aria-label on the
+  // form, a visible label on the input), Vietnamese copy.
   const src = source('../src/app/tenant-admin/customers/page.tsx');
-  assert.match(src, /aria-label="Search customers"/);
-  assert.match(src, /Search\n/, 'the input has a visible label');
-  assert.match(src, /Search customers\s*<\/button>/, 'the submit names what it searches');
+  assert.match(src, /aria-label="Tìm khách hàng"/);
+  assert.match(src, /Tìm kiếm\n/, 'the input has a visible label');
+  assert.match(src, /Tìm khách hàng\s*<\/button>/, 'the submit names what it searches');
 });

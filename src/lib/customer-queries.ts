@@ -116,10 +116,10 @@ export function isCustomerSort(value: string | undefined): value is CustomerSort
 }
 
 export const CUSTOMER_SORT_LABEL: Record<CustomerSort, string> = {
-  newest: 'Newest customers',
-  last_order: 'Last order',
-  order_count: 'Order count',
-  order_value: 'Order value',
+  newest: 'Khách mới nhất',
+  last_order: 'Đơn gần nhất',
+  order_count: 'Số đơn',
+  order_value: 'Giá trị đơn',
 };
 
 /**
@@ -243,7 +243,7 @@ async function orderedCustomerIds(
              o."customerId",
              o.status::text AS status,
              o."createdAt",
-             o."shippingAmount" + COALESCE(SUM(i.price * i.quantity), 0) AS total
+             o."shippingAmount" - o."voucherDiscount" + COALESCE(SUM(i.price * i.quantity), 0) AS total
       FROM orders o
       LEFT JOIN order_items i ON i."orderId" = o.id AND i."tenantId" = o."tenantId"
       WHERE o."tenantId" = $1
@@ -322,6 +322,7 @@ export async function listCustomers(
       customerId: true,
       status: true,
       shippingAmount: true,
+      voucherDiscount: true,
       createdAt: true,
       payment: { select: { status: true } },
       items: { select: { price: true, quantity: true } },
@@ -337,7 +338,7 @@ export async function listCustomers(
       current.cancelledCount += 1;
     } else {
       const items = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-      current.orderValue += items + order.shippingAmount;
+      current.orderValue += items + order.shippingAmount - order.voucherDiscount;
     }
 
     // Orders arrive newest-first, so the first one seen is the latest.
@@ -427,6 +428,7 @@ export async function getCustomerDetail(
         status: true,
         paymentMethod: true,
         shippingAmount: true,
+        voucherDiscount: true,
         shippingMethodName: true,
         privacyConsentAt: true,
         privacyNoticeVersion: { select: { version: true } },
@@ -452,7 +454,7 @@ export async function getCustomerDetail(
   let cancelledCount = 0;
   const history: CustomerOrderSummary[] = orders.map((order) => {
     const items = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const total = items + order.shippingAmount;
+    const total = items + order.shippingAmount - order.voucherDiscount;
     const cancelled = order.status === 'cancelled';
     if (cancelled) cancelledCount += 1;
     else orderValue += total;

@@ -76,11 +76,11 @@ export type RangeAdjustment =
   'defaulted' | 'invalid_from' | 'invalid_to' | 'reversed' | 'clamped_to_max';
 
 export const RANGE_ADJUSTMENT_MESSAGE: Record<RangeAdjustment, string> = {
-  defaulted: `Showing the last ${DEFAULT_RANGE_DAYS} days.`,
-  invalid_from: `The start date was not a valid YYYY-MM-DD date, so the last ${DEFAULT_RANGE_DAYS} days are shown instead.`,
-  invalid_to: `The end date was not a valid YYYY-MM-DD date, so the last ${DEFAULT_RANGE_DAYS} days are shown instead.`,
-  reversed: 'The start date was after the end date, so the two were swapped.',
-  clamped_to_max: `A range may cover at most ${MAX_RANGE_DAYS} days, so the start date was moved forward.`,
+  defaulted: `Đang hiển thị ${DEFAULT_RANGE_DAYS} ngày gần nhất.`,
+  invalid_from: `Ngày bắt đầu không phải ngày hợp lệ dạng YYYY-MM-DD nên hiển thị ${DEFAULT_RANGE_DAYS} ngày gần nhất.`,
+  invalid_to: `Ngày kết thúc không phải ngày hợp lệ dạng YYYY-MM-DD nên hiển thị ${DEFAULT_RANGE_DAYS} ngày gần nhất.`,
+  reversed: 'Ngày bắt đầu sau ngày kết thúc nên hai ngày đã được đổi chỗ.',
+  clamped_to_max: `Một khoảng tối đa ${MAX_RANGE_DAYS} ngày nên ngày bắt đầu đã được dời lên.`,
 };
 
 /**

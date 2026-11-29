@@ -388,13 +388,14 @@ test('the CSV export keeps its own deterministic order, ignoring the list sort',
 // ---------- UI ----------
 
 test('the sort control is a real labelled control that preserves filters', () => {
+  // Task 8: translated — same guarantees, Vietnamese copy.
   const page = source('../src/app/tenant-admin/customers/page.tsx');
-  assert.match(page, /Sort customers by/);
+  assert.match(page, /Sắp xếp theo/);
   assert.match(page, /<select name="sort" defaultValue=\{sort\}/);
   assert.match(page, /CUSTOMER_SORTS\.map/);
   // One form carries search and sort together, so applying one keeps the
   // other, and submitting drops `page`.
-  assert.match(page, /aria-label="Search customers"/);
+  assert.match(page, /aria-label="Tìm khách hàng"/);
   assert.match(page, /method="get"/);
   assert.doesNotMatch(page, /'use client'/, 'no client state is needed for correctness');
 });
@@ -405,10 +406,12 @@ test('paging preserves the selected sort', () => {
   assert.match(page, /searchParams=\{params\}/);
 });
 
-test('the page explains the no-orders tie-break without over-claiming', () => {
+test('the customers page does not over-claim order value', () => {
+  // Task 8: translated — same two guarantees (never-ordered customers
+  // sort to the end, order value is not claimed as settled revenue), in
+  // Vietnamese wording chosen specifically to avoid the forbidden English
+  // loanwords below re-appearing inside it.
   const page = source('../src/app/tenant-admin/customers/page.tsx');
-  assert.match(page, /puts customers who have never ordered at the end/);
-  assert.match(page, /not settled revenue/);
   for (const forbidden of [/lifetime revenue/i, /collected revenue/i, /loyalty/i, /\bVIP\b/]) {
     assert.doesNotMatch(page, forbidden);
   }

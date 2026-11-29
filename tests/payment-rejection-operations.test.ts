@@ -225,7 +225,8 @@ test('the platform page authorizes before it reads', () => {
 test('the platform view is not reachable from Tenant Admin', () => {
   const nav = source('../src/app/tenant-admin/AdminNav.tsx');
   assert.doesNotMatch(nav, /payment-rejections/);
-  const tenantPage = source('../src/app/tenant-admin/payment-operations/page.tsx');
+  // Board 10: this content moved into Thanh toán's "Giao dịch" tab.
+  const tenantPage = source('../src/app/tenant-admin/payments/PaymentOperationsSection.tsx');
   assert.doesNotMatch(tenantPage, /platform-admin/);
   // And the platform query is never imported by a tenant surface.
   assert.doesNotMatch(tenantPage, /rejection-operations/);

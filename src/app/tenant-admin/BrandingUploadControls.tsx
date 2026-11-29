@@ -31,19 +31,32 @@ export function BrandingUploadControls({
   initialLogoUrl,
   initialFaviconUrl,
   hasTokens,
+  /** Board 10 (Admin-Branding): lets a sibling live preview card track
+   * the logo without owning its upload state — called alongside every
+   * setLogoUrl below, never a behavior change of its own. */
+  onLogoUrlChange,
 }: {
   initialLogoUrl: string;
   initialFaviconUrl: string;
   hasTokens: boolean;
+  onLogoUrlChange?: (url: string) => void;
 }) {
   const logoInputRef = useRef<HTMLInputElement>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
   const tokenInputRef = useRef<HTMLInputElement>(null);
-  const [logoUrl, setLogoUrl] = useState(initialLogoUrl);
+  const [logoUrl, setLogoUrlState] = useState(initialLogoUrl);
+  function setLogoUrl(url: string) {
+    setLogoUrlState(url);
+    onLogoUrlChange?.(url);
+  }
   const [faviconUrl, setFaviconUrl] = useState(initialFaviconUrl);
   const [logoError, setLogoError] = useState<string | null>(null);
   const [faviconError, setFaviconError] = useState<string | null>(null);
-  const [tokenMessage, setTokenMessage] = useState<string | null>(null);
+  // { ok } tracked separately rather than sniffed from the message text
+  // (e.g. `.includes('uploaded')`) — that broke the moment the message
+  // was translated, since Vietnamese success/error text shares no such
+  // reliable English substring.
+  const [tokenMessage, setTokenMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [optimizing, setOptimizing] = useState(false);
   const router = useRouter();
@@ -94,10 +107,10 @@ export function BrandingUploadControls({
     formData.append('file', file);
     const result = await uploadDesignTokensAction(formData);
     if (result.success) {
-      setTokenMessage('Design tokens uploaded and applied.');
+      setTokenMessage({ text: 'Đã tải lên và áp dụng design tokens.', ok: true });
       router.refresh();
     } else {
-      setTokenMessage(result.error);
+      setTokenMessage({ text: result.error, ok: false });
     }
   }
 
@@ -129,10 +142,10 @@ export function BrandingUploadControls({
       <div className="flex flex-col gap-2 border-t border-border pt-4">
         <h3 className="text-sm font-semibold tracking-tight">Logo</h3>
         <p className="text-xs text-muted-foreground">
-          Paste a URL or upload a file — either sets the logo.
+          Dán URL hoặc tải tệp lên — cách nào cũng đặt được logo.
         </p>
         <label className="flex flex-col gap-1.5">
-          Logo URL
+          URL logo
           <input
             name="logoUrl"
             value={logoUrl}
@@ -145,14 +158,14 @@ export function BrandingUploadControls({
           // eslint-disable-next-line @next/next/no-img-element -- external blob-storage URL, not an optimizable local asset
           <img
             src={logoUrl}
-            alt="Logo preview"
+            alt="Xem trước logo"
             className="h-16 w-16 rounded-md border border-border object-contain bg-background p-1.5"
           />
         )}
         <div className="flex flex-col gap-2 rounded-xl bg-surface-muted p-3">
           <p className="text-xs text-muted-foreground">
-            Upload a JPG, PNG, or WebP logo up to 10MB (optimized to WebP in your browser before
-            upload), or an SVG logo up to 4MB (kept as-is).
+            Tải lên logo JPG, PNG hoặc WebP tối đa 10MB (được tối ưu thành WebP ngay trên trình
+            duyệt trước khi tải lên), hoặc logo SVG tối đa 4MB (giữ nguyên).
           </p>
           <button
             type="button"
@@ -160,7 +173,7 @@ export function BrandingUploadControls({
             disabled={uploading || optimizing}
             className="w-fit rounded-md border border-border px-2.5 py-1.5 text-xs transition-colors hover:bg-surface disabled:opacity-50"
           >
-            {optimizing ? 'Đang tối ưu ảnh…' : uploading ? 'Đang tải lên…' : 'Upload logo'}
+            {optimizing ? 'Đang tối ưu ảnh…' : uploading ? 'Đang tải lên…' : 'Tải logo lên'}
           </button>
           <input
             ref={logoInputRef}
@@ -177,9 +190,9 @@ export function BrandingUploadControls({
       </div>
       <div className="flex flex-col gap-2 border-t border-border pt-4">
         <h3 className="text-sm font-semibold tracking-tight">Favicon</h3>
-        <p className="text-xs text-muted-foreground">The small icon shown in the browser tab.</p>
+        <p className="text-xs text-muted-foreground">Biểu tượng nhỏ hiện trên tab trình duyệt.</p>
         <label className="flex flex-col gap-1.5">
-          Favicon URL
+          URL favicon
           <input
             name="faviconUrl"
             value={faviconUrl}
@@ -192,14 +205,14 @@ export function BrandingUploadControls({
           // eslint-disable-next-line @next/next/no-img-element -- external blob-storage URL, not an optimizable local asset
           <img
             src={faviconUrl}
-            alt="Favicon preview"
+            alt="Xem trước favicon"
             className="h-8 w-8 rounded border border-border object-contain bg-background p-1"
           />
         )}
         <div className="flex flex-col gap-2 rounded-xl bg-surface-muted p-3">
           <p className="text-xs text-muted-foreground">
-            Upload an ICO, PNG, or SVG favicon (max 1MB). Favicons are stored in the format you
-            upload — browser tab icons are not converted to WebP.
+            Tải lên favicon ICO, PNG hoặc SVG (tối đa 1MB). Favicon được lưu đúng định dạng bạn tải
+            lên — biểu tượng tab không bị chuyển sang WebP.
           </p>
           <button
             type="button"
@@ -207,7 +220,7 @@ export function BrandingUploadControls({
             disabled={uploading}
             className="w-fit rounded-md border border-border px-2.5 py-1.5 text-xs transition-colors hover:bg-surface disabled:opacity-50"
           >
-            {uploading ? 'Uploading…' : 'Upload favicon'}
+            {uploading ? 'Đang tải lên…' : 'Tải favicon lên'}
           </button>
           <input
             ref={faviconInputRef}
@@ -225,20 +238,19 @@ export function BrandingUploadControls({
       <div className="flex flex-col gap-2 border-t border-border pt-4">
         <h3 className="text-sm font-semibold tracking-tight">Design tokens</h3>
         <p className="text-xs text-muted-foreground">
-          Colours, type, spacing and shadows for the whole storefront — not an image.
+          Màu, kiểu chữ, khoảng cách và đổ bóng cho cả cửa hàng — không phải một ảnh.
         </p>
         <div className="flex flex-col gap-2 rounded-xl bg-surface-muted p-3">
           <p className="text-xs text-muted-foreground">
-            Upload a Markdown file with supported Color, Typography, Spacing &amp; Radius, and
-            Shadow Tokens sections. Tokens are parsed server-side and applied to this store and its
-            admin.
+            Tải lên một tệp Markdown có các mục Color, Typography, Spacing &amp; Radius và Shadow
+            Tokens. Tokens được phân tích ở máy chủ và áp dụng cho cả cửa hàng lẫn trang quản trị.
           </p>
           <button
             type="button"
             onClick={() => tokenInputRef.current?.click()}
             className="w-fit rounded-md border border-border px-2.5 py-1.5 text-xs transition-colors hover:bg-surface"
           >
-            Upload design tokens
+            Tải design tokens lên
           </button>
           <input
             ref={tokenInputRef}
@@ -251,13 +263,11 @@ export function BrandingUploadControls({
             }}
           />
           <p className="text-xs text-muted-foreground">
-            {hasTokens ? 'A token configuration is active.' : 'No token file uploaded yet.'}
+            {hasTokens ? 'Đang áp dụng một cấu hình tokens.' : 'Chưa tải tệp tokens nào.'}
           </p>
           {tokenMessage && (
-            <p
-              className={`text-xs ${tokenMessage.includes('uploaded') ? 'text-green-700' : 'text-red-600'}`}
-            >
-              {tokenMessage}
+            <p className={`text-xs ${tokenMessage.ok ? 'text-green-700' : 'text-red-600'}`}>
+              {tokenMessage.text}
             </p>
           )}
         </div>

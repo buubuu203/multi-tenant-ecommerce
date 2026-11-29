@@ -33,12 +33,14 @@ export function isFulfillmentCategory(value: string | undefined): value is Fulfi
   return typeof value === 'string' && (FULFILLMENT_CATEGORIES as readonly string[]).includes(value);
 }
 
+// Board 28: these are now also the Đơn hàng tab labels (plus "Tất cả",
+// which is not a FulfillmentCategory — it is every order, unfiltered).
 export const CATEGORY_LABEL: Record<FulfillmentCategory, string> = {
-  ready_to_fulfill: 'Ready to prepare',
-  needs_payment: 'Awaiting payment',
-  needs_review: 'Needs review',
-  fulfilled: 'Fulfilled',
-  cancelled: 'Cancelled',
+  ready_to_fulfill: 'Cần chuẩn bị',
+  needs_payment: 'Chờ thanh toán',
+  needs_review: 'Cần xem lại',
+  fulfilled: 'Đã hoàn tất',
+  cancelled: 'Đã hủy',
 };
 
 /** Why an order cannot simply be prepared. Text, never colour alone. */
@@ -46,18 +48,18 @@ export type BlockerReason =
   'no_shipping_method' | 'payment_failed' | 'payment_expired' | 'payment_cancelled';
 
 export const BLOCKER_LABEL: Record<BlockerReason, string> = {
-  no_shipping_method: 'No shipping method recorded on this order',
-  payment_failed: 'Payment failed',
-  payment_expired: 'Payment window expired',
-  payment_cancelled: 'Payment was cancelled',
+  no_shipping_method: 'Đơn chưa ghi nhận phương thức giao hàng',
+  payment_failed: 'Thanh toán thất bại',
+  payment_expired: 'Hết hạn thanh toán',
+  payment_cancelled: 'Thanh toán đã bị hủy',
 };
 
 export const BLOCKER_ACTION: Record<BlockerReason, string> = {
   no_shipping_method:
-    'This order predates configurable shipping, or was placed without one. Confirm how it will be sent before preparing it.',
-  payment_failed: 'Ask the customer to pay again, or cancel the order.',
-  payment_expired: 'The provider window closed. Ask the customer to pay again, or cancel.',
-  payment_cancelled: 'The payment was cancelled. Confirm with the customer before preparing.',
+    'Đơn này có từ trước khi có cấu hình vận chuyển, hoặc đặt mà không chọn phương thức. Xác nhận cách giao trước khi chuẩn bị.',
+  payment_failed: 'Nhờ khách thanh toán lại, hoặc hủy đơn.',
+  payment_expired: 'Phiên thanh toán của nhà cung cấp đã đóng. Nhờ khách thanh toán lại, hoặc hủy đơn.',
+  payment_cancelled: 'Thanh toán đã bị hủy. Xác nhận lại với khách trước khi chuẩn bị.',
 };
 
 /** The inputs a classification needs — all stored columns. */
@@ -235,6 +237,7 @@ export async function listFulfillmentQueue(
         paymentMethod: true,
         shippingMethodName: true,
         shippingAmount: true,
+        voucherDiscount: true,
         shippingDistrict: true,
         shippingCity: true,
         createdAt: true,
@@ -273,7 +276,7 @@ export async function listFulfillmentQueue(
           .join(', '),
         customerName: order.customer.name,
         customerPhone: order.customer.phone,
-        total: items + order.shippingAmount,
+        total: items + order.shippingAmount - order.voucherDiscount,
       };
     })
     .filter((row) => (filters.category ? row.category === filters.category : true));

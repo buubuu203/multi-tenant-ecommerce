@@ -32,15 +32,23 @@ const REVOKE_DELAY_MS = 1000;
 export function ExportCsvButton({
   dataset,
   label,
+  confirmMessage,
 }: {
   dataset: "products" | "orders" | "customers";
   label: string;
+  /** Board 10/30: "xác nhận xuất CSV nêu dữ liệu cá nhân" — shown via a
+   * plain confirm() before the download starts, for the two datasets that
+   * carry customer personal data (orders, customers). Omitted entirely
+   * for products, which has none (admin-ui.test.ts's "Contains no
+   * customer data" note on Catalog already says so). */
+  confirmMessage?: string;
 }) {
   const [pending, setPending] = useState(false);
 
   async function handleExport() {
     // Second layer against a double-click; the button is also disabled.
     if (pending) return;
+    if (confirmMessage && !window.confirm(confirmMessage)) return;
     setPending(true);
     try {
       const response = await fetch(`/tenant-admin/exports/${dataset}`, {
@@ -55,8 +63,8 @@ export function ExportCsvButton({
         // signed-in user means they are not this store's admin.
         showToast(
           response.status === 404
-            ? "Export not available for this account."
-            : `Export failed (${response.status}). Please try again.`,
+            ? "Không thể xuất với tài khoản này."
+            : `Xuất thất bại (${response.status}). Vui lòng thử lại.`,
           "error",
         );
         return;
@@ -88,9 +96,9 @@ export function ExportCsvButton({
       // blob is released whether or not this component is still mounted.
       setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
 
-      showToast(`${label} exported.`, "success");
+      showToast(`Đã xuất ${label}.`, "success");
     } catch {
-      showToast("Export failed. Please check your connection and try again.", "error");
+      showToast("Xuất thất bại. Vui lòng kiểm tra kết nối và thử lại.", "error");
     } finally {
       setPending(false);
     }
@@ -104,7 +112,7 @@ export function ExportCsvButton({
       aria-busy={pending}
       className="w-fit rounded-md border border-border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-surface-muted disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
     >
-      {pending ? "Preparing…" : `Export ${label} (CSV)`}
+      {pending ? "Đang chuẩn bị…" : `Xuất ${label} (CSV)`}
     </button>
   );
 }

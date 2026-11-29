@@ -16,10 +16,10 @@
 export type ShippingMethodAvailability = { enabled: boolean };
 
 export const NO_METHODS_BLOCKED_REASON =
-  'Checkout is blocked because no shipping method is configured.';
+  'Khách không đặt được hàng vì chưa có phương thức vận chuyển nào.';
 
 export const ALL_DISABLED_BLOCKED_REASON =
-  'Checkout is blocked because all shipping methods are disabled.';
+  'Khách không đặt được hàng vì mọi phương thức vận chuyển đều đang tắt.';
 
 /** The number of methods a customer could actually choose. */
 export function enabledShippingMethodCount(methods: readonly ShippingMethodAvailability[]): number {
