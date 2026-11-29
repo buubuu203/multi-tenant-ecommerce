@@ -36,6 +36,7 @@ export default async function OrderDetailPage({
       <AdminPageHeader
         eyebrow="Kinh doanh · Đơn hàng"
         title={`Đơn ${order.id.slice(0, 8).toUpperCase()}`}
+        titleIsProperNoun
         description={
           <>
             Đặt lúc {formatOrderDateTime(order.placedAt)} ·{' '}

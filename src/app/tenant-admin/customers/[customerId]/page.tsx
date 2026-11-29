@@ -71,6 +71,7 @@ export default async function CustomerDetailPage({
     <div className={adminPageClassName}>
       <AdminPageHeader
         title={customer.anonymizedAt ? dict.customerDetail.anonymizedCustomer : customer.name}
+        titleIsProperNoun
         description={dict.customerDetail.description}
         helpSectionId="khach-hang"
         actions={
