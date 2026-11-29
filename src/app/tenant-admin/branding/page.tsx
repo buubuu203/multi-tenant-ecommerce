@@ -105,7 +105,7 @@ export default async function BrandingPage({
         action={updateBrandingAction}
         submitLabel="Lưu thương hiệu"
         successMessage="Đã lưu thương hiệu."
-        className="flex max-w-xl flex-col gap-4"
+        className="flex max-w-3xl flex-col gap-4"
         stickyFooter
       >
         <div className={`flex flex-col gap-4 ${hiddenUnless('thuong-hieu')}`}>
