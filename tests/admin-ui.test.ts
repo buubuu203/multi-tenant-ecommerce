@@ -33,7 +33,7 @@ const TENANT_PAGES = adminPages('src/app/tenant-admin');
 test('a status renders its LABEL as text, never colour alone', () => {
   // WCAG 1.4.1: colour must not be the only way meaning is conveyed.
   const el = StatusBadge({ status: 'fulfilled' });
-  assert.equal(el.props.children, 'fulfilled', 'the label itself must be rendered');
+  assert.equal(el.props.children, 'Đã hoàn tất', 'the (Vietnamese) label itself must be rendered');
 });
 
 test('the status-to-tone mapping is shared, so one status reads the same everywhere', () => {
@@ -67,12 +67,11 @@ test('an explicit tone can override the shared mapping', () => {
 
 // ---------- AdminPageHeader ----------
 
-test('the page header renders its title as an h2, not a second h1', () => {
-  // The layout owns the h1 (the store name), so a page heading must be h2
-  // or the page ends up with two top-level headings.
+test('the page header owns the single h1 of each page', () => {
+  // The sidebar card carries the store name as plain text, so the page title
+  // in AdminPageHeader is the page's one h1.
   const src = readCode('src/app/tenant-admin/AdminPageHeader.tsx');
-  assert.match(src, /<h2/);
-  assert.doesNotMatch(src, /<h1/);
+  assert.equal((src.match(/<h1/g) ?? []).length, 1);
 });
 
 test('the page header wraps rather than overflowing on narrow screens', () => {
@@ -132,9 +131,9 @@ test("no route renders its own shell inside the layout's", () => {
 
 // ---------- heading hierarchy and landmarks ----------
 
-test('exactly one h1 lives in the admin layout, and no page adds another', () => {
+test('exactly one h1 per page, owned by AdminPageHeader, and no page adds another', () => {
   const layout = readCode('src/app/tenant-admin/layout.tsx');
-  assert.equal((layout.match(/<h1/g) ?? []).length, 1, 'the layout owns the single h1');
+  assert.equal((layout.match(/<h1/g) ?? []).length, 0, 'the layout renders no h1');
   for (const page of TENANT_PAGES) {
     assert.doesNotMatch(readCode(page), /<h1/, `${page} must not render a second h1`);
   }
@@ -142,7 +141,7 @@ test('exactly one h1 lives in the admin layout, and no page adds another', () =>
 
 test('the admin layout provides header, nav and main landmarks', () => {
   const layout = readCode('src/app/tenant-admin/layout.tsx');
-  assert.match(layout, /<header/, 'header landmark');
+  assert.match(layout, /<aside|<header/, 'sidebar/header landmark');
   assert.match(layout, /<main/, 'main landmark');
   const nav = readCode('src/app/tenant-admin/AdminNav.tsx');
   assert.match(nav, /<nav/, 'nav landmark');
@@ -420,7 +419,7 @@ test('touch targets meet the minimum size', () => {
 test('the shell lays out as a grid that cannot overflow horizontally', () => {
   const layout = readCode('src/app/tenant-admin/layout.tsx');
   assert.match(layout, /grid-cols-1/, 'single column on small screens');
-  assert.match(layout, /lg:grid-cols-\[14rem_minmax\(0,1fr\)\]/, 'sidebar only at lg and up');
+  assert.match(layout, /lg:grid-cols-\[260px_minmax\(0,1fr\)\]/, 'sidebar only at lg and up');
   // minmax(0,1fr) is load-bearing: a plain 1fr lets a wide child force the
   // column past the viewport and reintroduce horizontal scrolling.
   assert.match(layout, /minmax\(0,1fr\)/);
