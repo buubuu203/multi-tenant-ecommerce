@@ -4,7 +4,8 @@ import { requireTenantAdmin } from '@/lib/auth/require-tenant-admin';
 import { getOrderDetail } from '@/lib/order-detail';
 import { AdminPageHeader } from '../../AdminPageHeader';
 import { StatusBadge } from '../../StatusBadge';
-import { OrderDetailView, formatOrderDateTime } from '../OrderDetailView';
+import { OrderDetailView } from '../OrderDetailView';
+import { formatOrderDateTime } from '../../format';
 import { adminPageClassName, adminButtonSecondaryClassName } from '../../styles';
 
 export const dynamic = 'force-dynamic';
@@ -12,14 +13,9 @@ export const dynamic = 'force-dynamic';
 /**
  * One order on a page of its own.
  *
- * The orders list now shows the same detail in a panel beside itself,
- * so this page is no longer the only way to read an order. It stays
- * because a panel cannot be linked to, bookmarked or opened in a second
- * tab, and because print and Fulfillment both need somewhere definite
- * to send an operator.
- *
- * The body is OrderDetailView, shared with that panel so the two cannot
- * drift apart.
+ * The orders list links each row here rather than showing the detail
+ * itself — a dedicated page can be linked to, bookmarked or opened in a
+ * second tab, which print and Fulfillment both rely on.
  */
 export default async function OrderDetailPage({
   params,

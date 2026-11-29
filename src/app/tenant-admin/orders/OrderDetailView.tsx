@@ -4,7 +4,7 @@ import { actorLabel, eventTypeLabel, type OrderEventType } from '@/lib/order-eve
 import { markManualPaymentReceivedAction, updateOrderStatusAction } from '../actions';
 import { ActionForm } from '@/components/ActionForm';
 import { OrderStatusForm } from '../OrderStatusForm';
-import { formatVnd } from '../format';
+import { formatVnd, formatOrderDateTime } from '../format';
 import { statusLabel } from '../StatusBadge';
 import { DOCUMENT_TITLE } from '@/lib/order-print';
 import {
@@ -16,23 +16,13 @@ import {
 } from '../styles';
 
 /**
- * Everything about one order below its title, shared by the full page at
- * /tenant-admin/orders/[orderId] and by the detail panel beside the
- * orders list.
+ * Everything about one order below its title, used by the full page at
+ * /tenant-admin/orders/[orderId].
  *
- * Extracted rather than duplicated: the two surfaces must not drift,
- * and the wording here is load-bearing — several lines exist to stop a
+ * The wording here is load-bearing — several lines exist to stop a
  * reader inferring a shipment, a delivery or a settled payment that
  * this application cannot observe.
  */
-
-export function formatOrderDateTime(value: Date): string {
-  return new Intl.DateTimeFormat('vi-VN', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Ho_Chi_Minh',
-  }).format(value);
-}
 
 const PAYMENT_METHOD_VI: Record<string, string> = {
   cod: 'Thanh toán khi nhận hàng (COD)',

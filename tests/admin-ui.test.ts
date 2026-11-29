@@ -211,22 +211,19 @@ test('the orders list has no horizontally-scrolling wide table', () => {
   assert.doesNotMatch(src, /min-w-\[790px\]/);
 });
 
-test('each order is rendered once, beside a detail panel', () => {
+test('each order is rendered once, as a table row that opens its own page', () => {
   const src = readCode('src/app/tenant-admin/orders/page.tsx');
 
-  // The page used to map over `orders` twice: once for a 790px table and
-  // again for a second full set of detail cards. That duplication is
-  // what this guards; the disclosure that replaced it has in turn been
-  // replaced by a master-detail layout, where the detail lives in one
-  // panel rather than inside every row.
+  // One pass renders the list (the page once mapped `orders` twice).
   const listRenders = (src.match(/orders\.map\(/g) ?? []).length;
   assert.equal(listRenders, 1, 'exactly one pass renders the list');
 
-  assert.match(src, /selected \? \(/, 'the panel renders the selected order');
-  assert.match(src, /lg:grid-cols-\[/, 'list and panel sit side by side from lg');
-  // Selection is a URL parameter, so the panel survives a reload and can
-  // be linked to.
-  assert.match(src, /params\.selected/);
+  // Board 10: a table (Mã đơn / Khách hàng / Ngày đặt / Tổng / Thanh toán /
+  // Giao hàng) whose rows link to /tenant-admin/orders/[id], not a side panel.
+  assert.match(src, /<table/);
+  assert.match(src, /href=\{`\/tenant-admin\/orders\/\$\{order\.id\}`\}/);
+  assert.doesNotMatch(src, /params\.selected/);
+  assert.doesNotMatch(src, /OrderDetailView/);
 });
 
 test('the selection checkbox keeps its accessible name and bulk-form wiring', () => {
