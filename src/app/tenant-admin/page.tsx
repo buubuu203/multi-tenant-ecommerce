@@ -111,7 +111,7 @@ export default async function TenantAdminOverviewPage({
       // nhận được tiền chưa chắc đã về.
       label: `Giá trị đơn (${kpis.windowDays} ngày)`,
       value: formatVnd(kpis.revenueInWindow),
-      hint: 'Gồm phí vận chuyển, kể cả đơn chưa thanh toán',
+      hint: 'Đã trừ giảm giá, gồm phí vận chuyển, kể cả đơn chưa thanh toán',
       href: '/tenant-admin/orders',
       change: delta(kpis.change.orderValue),
     },

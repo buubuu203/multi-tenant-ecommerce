@@ -52,7 +52,7 @@ const ORDER_STATUS_LABEL: Record<string, string> = {
 
 const PAYMENT_STATUS_LABEL: Record<string, string> = {
   pending: 'Chờ xử lý',
-  succeeded: 'Thành công',
+  succeeded: 'Đã thanh toán',
   failed: 'Thất bại',
   expired: 'Hết hạn',
   cancelled: 'Đã hủy',
@@ -61,7 +61,7 @@ const PAYMENT_STATUS_LABEL: Record<string, string> = {
 const REJECTION_REASON_LABEL: Record<string, string> = {
   amount_mismatch: 'Sai lệch số tiền',
   unknown_payment: 'Thanh toán không xác định',
-  invalid_payload: 'Payload không hợp lệ',
+  invalid_payload: 'Dữ liệu không hợp lệ',
 };
 
 /** One headline figure: a label, the number, and an optional one-line caveat. */
@@ -470,7 +470,7 @@ export default async function AnalyticsPage({
           <div>
             <h4 className={adminPanelTitleClassName}>Giá trị đơn hàng là gì</h4>
             <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-xs text-muted-foreground">
-              <li>Đã gồm phí vận chuyển, theo số tiền lưu trên từng đơn.</li>
+              <li>Đã gồm phí vận chuyển và trừ giảm giá, theo số tiền lưu trên từng đơn.</li>
               <li>Không tính đơn đã hủy. Đơn chờ xử lý và đã hoàn tất đều được tính.</li>
               <li>
                 Đơn chưa thanh toán vẫn được tính — không số liệu nào ở đây phụ thuộc trạng thái
