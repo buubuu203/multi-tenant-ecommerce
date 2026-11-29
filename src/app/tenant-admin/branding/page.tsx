@@ -105,7 +105,7 @@ export default async function BrandingPage({
         action={updateBrandingAction}
         submitLabel="Lưu thương hiệu"
         successMessage="Đã lưu thương hiệu."
-        className="flex max-w-3xl flex-col gap-4"
+        className="flex max-w-5xl flex-col gap-4"
         stickyFooter
       >
         <div className={`flex flex-col gap-4 ${hiddenUnless('thuong-hieu')}`}>
@@ -170,72 +170,74 @@ export default async function BrandingPage({
           <h3 id="brand-footer" className={adminPanelTitleClassName}>
             Thông tin liên hệ ở chân trang
           </h3>
-          <label className={adminLabelClassName}>
-            Địa chỉ
-            <input
-              name="address"
-              defaultValue={branding?.address ?? ''}
-              className={adminInputClassName}
-            />
-          </label>
-          <label className={adminLabelClassName}>
-            Điện thoại
-            <input
-              name="phone"
-              defaultValue={branding?.phone ?? ''}
-              className={adminInputClassName}
-            />
-          </label>
-          <label className={adminLabelClassName}>
-            Email liên hệ
-            <input
-              name="contactEmail"
-              type="email"
-              defaultValue={branding?.contactEmail ?? ''}
-              className={adminInputClassName}
-            />
-          </label>
-          <label className={adminLabelClassName}>
-            Mã số kinh doanh
-            <input
-              name="businessId"
-              defaultValue={branding?.businessId ?? ''}
-              className={adminInputClassName}
-            />
-          </label>
-          <label className={adminLabelClassName}>
-            Liên kết Facebook
-            <input
-              name="facebookUrl"
-              defaultValue={branding?.facebookUrl ?? ''}
-              className={adminInputClassName}
-            />
-          </label>
-          <label className={adminLabelClassName}>
-            Liên kết Instagram
-            <input
-              name="instagramUrl"
-              placeholder="https://www.instagram.com/..."
-              defaultValue={branding?.instagramUrl ?? ''}
-              className={adminInputClassName}
-            />
-          </label>
-          <label className={adminLabelClassName}>
-            Liên kết TikTok Shop
-            <input
-              name="tiktokUrl"
-              defaultValue={branding?.tiktokUrl ?? ''}
-              className={adminInputClassName}
-            />
-          </label>
-          <label className={adminLabelClassName}>
-            Liên kết Zalo
-            <input
-              name="zaloUrl"
-              defaultValue={branding?.zaloUrl ?? ''}
-              className={adminInputClassName}
-            />
-          </label>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className={adminLabelClassName}>
+              Địa chỉ
+              <input
+                name="address"
+                defaultValue={branding?.address ?? ''}
+                className={adminInputClassName}
+              />
+            </label>
+            <label className={adminLabelClassName}>
+              Điện thoại
+              <input
+                name="phone"
+                defaultValue={branding?.phone ?? ''}
+                className={adminInputClassName}
+              />
+            </label>
+            <label className={adminLabelClassName}>
+              Email liên hệ
+              <input
+                name="contactEmail"
+                type="email"
+                defaultValue={branding?.contactEmail ?? ''}
+                className={adminInputClassName}
+              />
+            </label>
+            <label className={adminLabelClassName}>
+              Mã số kinh doanh
+              <input
+                name="businessId"
+                defaultValue={branding?.businessId ?? ''}
+                className={adminInputClassName}
+              />
+            </label>
+            <label className={adminLabelClassName}>
+              Liên kết Facebook
+              <input
+                name="facebookUrl"
+                defaultValue={branding?.facebookUrl ?? ''}
+                className={adminInputClassName}
+              />
+            </label>
+            <label className={adminLabelClassName}>
+              Liên kết Instagram
+              <input
+                name="instagramUrl"
+                placeholder="https://www.instagram.com/..."
+                defaultValue={branding?.instagramUrl ?? ''}
+                className={adminInputClassName}
+              />
+            </label>
+            <label className={adminLabelClassName}>
+              Liên kết TikTok Shop
+              <input
+                name="tiktokUrl"
+                defaultValue={branding?.tiktokUrl ?? ''}
+                className={adminInputClassName}
+              />
+            </label>
+            <label className={adminLabelClassName}>
+              Liên kết Zalo
+              <input
+                name="zaloUrl"
+                defaultValue={branding?.zaloUrl ?? ''}
+                className={adminInputClassName}
+              />
+            </label>
+          </div>
         </section>
 
         <section
