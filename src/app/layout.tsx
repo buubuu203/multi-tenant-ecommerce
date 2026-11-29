@@ -133,7 +133,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
             }}
           />
         </head>
-        <body className="min-h-full flex flex-col">
+        <body className="min-h-full flex flex-col" suppressHydrationWarning>
           <LocaleProvider locale={locale}>
             <DictionaryProvider dictionary={dictionary}>
               {children}
