@@ -27,7 +27,6 @@ import {
   adminLabelClassName,
   adminButtonPrimaryClassName,
   adminButtonQuietClassName,
-  adminEyebrowClassName,
 } from '../styles';
 
 export const dynamic = 'force-dynamic';
@@ -243,7 +242,6 @@ export default async function AnalyticsPage({
       <AdminPageHeader
         eyebrow="Kinh doanh · Phân tích"
         title="Phân tích"
-        description="Số liệu đếm chính xác từ đơn hàng, thanh toán, khách hàng và tồn kho mà cửa hàng này đã ghi nhận."
         helpSectionId="phan-tich"
         actions={
           <nav
@@ -308,20 +306,30 @@ export default async function AnalyticsPage({
                     Đặt lại
                   </Link>
                 </form>
-                <p className="text-xs text-muted-foreground">
-                  Tính cả hai ngày đầu và cuối. Ranh giới ngày theo {ANALYTICS_TIMEZONE_LABEL}, cố
-                  định cho mọi cửa hàng, không cấu hình riêng từng cửa hàng. Một khoảng tối đa{' '}
-                  {MAX_RANGE_DAYS} ngày.
-                </p>
+              </section>
+            </details>
+            {/* Múi giờ và giới hạn khoảng ngày — gom vào một nút ⓘ cạnh
+                bộ lọc ngày, thay vì một dòng chữ riêng dưới tiêu đề. */}
+            <details className="relative">
+              <summary
+                aria-label="Thông tin về khoảng thời gian"
+                className="flex size-9 cursor-pointer list-none items-center justify-center rounded-full text-sm marker:content-none hover:bg-surface"
+              >
+                <span aria-hidden="true">ⓘ</span>
+              </summary>
+              <section
+                aria-label="Thông tin về khoảng thời gian"
+                className="admin-glass absolute right-0 top-full z-20 mt-2 w-[min(92vw,320px)] p-4 text-xs text-muted-foreground"
+              >
+                Tính cả hai ngày đầu và cuối. Ranh giới ngày theo {ANALYTICS_TIMEZONE_LABEL}, cố
+                định cho mọi cửa hàng, không cấu hình riêng từng cửa hàng. Một khoảng tối đa{' '}
+                {MAX_RANGE_DAYS} ngày.
               </section>
             </details>
           </nav>
         }
       />
 
-      <p className="px-1 text-xs text-muted-foreground">
-        {range.fromDate} → {range.toDate} · {range.days} ngày
-      </p>
       {range.adjustment && (
         // Never silently show a different window from the one asked
         // for. role=status so it is announced without stealing focus.
@@ -358,7 +366,7 @@ export default async function AnalyticsPage({
           <TrendChart
             series={trend}
             title="Đơn theo ngày"
-            caption={`Từ ${range.fromDate} đến ${range.toDate}, theo ${ANALYTICS_TIMEZONE_LABEL}`}
+            caption={`Từ ${range.fromDate} đến ${range.toDate}`}
           />
           <Breakdown
             caption="Đơn theo trạng thái"
