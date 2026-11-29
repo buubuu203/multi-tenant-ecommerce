@@ -39,7 +39,7 @@ export default async function OrderDetailPage({
     <div className={adminPageClassName}>
       <AdminPageHeader
         eyebrow="Kinh doanh · Đơn hàng"
-        title="Đơn hàng"
+        title={`Đơn ${order.id.slice(0, 8).toUpperCase()}`}
         description={
           <>
             Đặt lúc {formatOrderDateTime(order.placedAt)} ·{' '}
@@ -68,7 +68,7 @@ export default async function OrderDetailPage({
         }
       />
 
-      <OrderDetailView order={order} />
+      <OrderDetailView order={order} twoColumn />
     </div>
   );
 }
