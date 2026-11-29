@@ -31,15 +31,24 @@ export function BrandingUploadControls({
   initialLogoUrl,
   initialFaviconUrl,
   hasTokens,
+  /** Board 10 (Admin-Branding): lets a sibling live preview card track
+   * the logo without owning its upload state — called alongside every
+   * setLogoUrl below, never a behavior change of its own. */
+  onLogoUrlChange,
 }: {
   initialLogoUrl: string;
   initialFaviconUrl: string;
   hasTokens: boolean;
+  onLogoUrlChange?: (url: string) => void;
 }) {
   const logoInputRef = useRef<HTMLInputElement>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
   const tokenInputRef = useRef<HTMLInputElement>(null);
-  const [logoUrl, setLogoUrl] = useState(initialLogoUrl);
+  const [logoUrl, setLogoUrlState] = useState(initialLogoUrl);
+  function setLogoUrl(url: string) {
+    setLogoUrlState(url);
+    onLogoUrlChange?.(url);
+  }
   const [faviconUrl, setFaviconUrl] = useState(initialFaviconUrl);
   const [logoError, setLogoError] = useState<string | null>(null);
   const [faviconError, setFaviconError] = useState<string | null>(null);

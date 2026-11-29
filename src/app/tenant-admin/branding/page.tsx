@@ -4,7 +4,6 @@ import { getScopedDb } from '@/lib/db/tenant-db';
 import { getDictionary, getLocale } from '@/lib/i18n';
 import { ActionForm } from '@/components/ActionForm';
 import { updateBrandingAction } from '../actions';
-import { BrandingUploadControls } from '../BrandingUploadControls';
 import { TelegramTestButton } from '../TelegramTestButton';
 import {
   adminInputClassName,
@@ -16,6 +15,8 @@ import {
 import { AdminPageHeader } from '../AdminPageHeader';
 import { AdminTabs } from '../AdminTabs';
 import { BannersSection } from './BannersSection';
+import { BrandIdentitySection } from './BrandIdentitySection';
+import { resolveBranding } from '../../_storefront/resolve-branding';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Giao diện' };
@@ -84,6 +85,9 @@ export default async function BrandingPage({
   const db = getScopedDb(tenantId);
   const tenant = await db.tenant.findUnique({ where: { id: tenantId } });
   const branding = await db.branding.findUnique({ where: { tenantId } });
+  // Same resolver the storefront itself uses, so the preview's colour
+  // can never show something checkout and the buyer pages would not.
+  const resolvedBranding = resolveBranding(tenant ?? { name: 'Store' }, branding);
 
   const hiddenUnless = (key: TabKey) => (tab === key ? '' : 'hidden');
 
@@ -105,58 +109,20 @@ export default async function BrandingPage({
         action={updateBrandingAction}
         submitLabel="Lưu thương hiệu"
         successMessage="Đã lưu thương hiệu."
-        className="flex max-w-5xl flex-col gap-4"
+        className="flex max-w-6xl flex-col gap-4"
         stickyFooter
       >
-        <div className={`flex flex-col gap-4 ${hiddenUnless('thuong-hieu')}`}>
-          <section aria-labelledby="brand-identity" className={adminPanelClassName}>
-            <h3 id="brand-identity" className={adminPanelTitleClassName}>
-              Nhận diện cửa hàng
-            </h3>
-            <label className={adminLabelClassName}>
-              Tên cửa hàng
-              <input
-                name="storeName"
-                defaultValue={branding?.storeName ?? ''}
-                placeholder={tenant?.name}
-                className={adminInputClassName}
-              />
-            </label>
-            <label className={adminLabelClassName}>
-              Khẩu hiệu (không bắt buộc)
-              <input
-                name="tagline"
-                defaultValue={branding?.tagline ?? ''}
-                placeholder="Một dòng ngắn hiện dưới tên cửa hàng ở chân trang"
-                className={adminInputClassName}
-              />
-            </label>
-            <label className={adminLabelClassName}>
-              Mô tả SEO / chia sẻ mạng xã hội (không bắt buộc)
-              <textarea
-                name="ogDescription"
-                defaultValue={branding?.ogDescription ?? ''}
-                placeholder="Một câu dài hơn cho kết quả tìm kiếm Google và bản xem trước liên kết trên Facebook/Zalo — để trống thì dùng khẩu hiệu ở trên"
-                rows={2}
-                className={adminInputClassName}
-              />
-              <span className="text-xs text-muted-foreground">
-                Hiện trên Google và bản xem trước liên kết (Facebook, Zalo, Messenger). Khẩu hiệu ở
-                trên giữ ngắn gọn cho chân trang và tiêu đề thẻ chia sẻ; ô này có thể là một câu đầy
-                đủ.
-              </span>
-            </label>
-          </section>
-          <section aria-labelledby="brand-assets" className={adminPanelClassName}>
-            <h3 id="brand-assets" className={adminPanelTitleClassName}>
-              Logo, favicon và design tokens
-            </h3>
-            <BrandingUploadControls
-              initialLogoUrl={branding?.logoUrl ?? ''}
-              initialFaviconUrl={branding?.faviconUrl ?? ''}
-              hasTokens={Boolean(branding?.designTokens)}
-            />
-          </section>
+        <div className={hiddenUnless('thuong-hieu')}>
+          <BrandIdentitySection
+            initialStoreName={branding?.storeName ?? ''}
+            tenantNameFallback={tenant?.name ?? 'Store'}
+            initialTagline={branding?.tagline ?? ''}
+            initialOgDescription={branding?.ogDescription ?? ''}
+            initialLogoUrl={branding?.logoUrl ?? ''}
+            initialFaviconUrl={branding?.faviconUrl ?? ''}
+            hasTokens={Boolean(branding?.designTokens)}
+            primaryColor={resolvedBranding.primaryColor}
+          />
         </div>
 
         {/* Storefront footer (UI/UX revamp, Board 5): every field here is

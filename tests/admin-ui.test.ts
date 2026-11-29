@@ -593,9 +593,13 @@ test('the shipping amount field names its currency and its zero case', () => {
 
 test('branding separates store identity from its uploaded assets', () => {
   // Task 7: translated — same two sections, Vietnamese headings.
-  const page = readCode('src/app/tenant-admin/branding/page.tsx');
-  assert.match(page, /Nhận diện cửa hàng/);
-  assert.match(page, /Logo, favicon và design tokens/);
+  // Board 10 (Admin-Branding): the identity section (plus the new "Xem
+  // trước cửa hàng" preview beside it) moved into its own component,
+  // BrandIdentitySection, rather than staying inline in page.tsx.
+  const identity = readCode('src/app/tenant-admin/branding/BrandIdentitySection.tsx');
+  assert.match(identity, /Nhận diện cửa hàng/);
+  assert.match(identity, /Logo, favicon và design tokens/);
+  assert.match(identity, /Xem trước cửa hàng/);
   // A Markdown token file is not a third image field, and the upload
   // controls now say so.
   const controls = readCode('src/app/tenant-admin/BrandingUploadControls.tsx');
