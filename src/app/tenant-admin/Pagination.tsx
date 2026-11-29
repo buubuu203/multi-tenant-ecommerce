@@ -9,12 +9,21 @@ export function Pagination({
   page,
   pageSize,
   totalCount,
+  /**
+   * Board 10 (Admin-Customers): "Hiển thị a đến b trong N" instead of
+   * "Trang X / Y · N kết quả" — the range a merchant actually sees on
+   * this page, rather than a page index. Every other caller (Orders,
+   * Catalog) is unaffected: this defaults to false, so their rendered
+   * text is byte-identical to before this prop existed.
+   */
+  showRange = false,
 }: {
   basePath: string;
   searchParams: Record<string, string | string[] | undefined>;
   page: number;
   pageSize: number;
   totalCount: number;
+  showRange?: boolean;
 }) {
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   if (totalPages <= 1) return null;
@@ -33,11 +42,21 @@ export function Pagination({
   const isFirstPage = page <= 1;
   const isLastPage = page >= totalPages;
   const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+  const rangeFrom = (page - 1) * pageSize + 1;
+  const rangeTo = Math.min(page * pageSize, totalCount);
 
   return (
     <nav aria-label="Phân trang" className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
       <span>
-        Trang {page} / {totalPages} · {totalCount} kết quả
+        {showRange ? (
+          <>
+            Hiển thị {rangeFrom} đến {rangeTo} trong {totalCount}
+          </>
+        ) : (
+          <>
+            Trang {page} / {totalPages} · {totalCount} kết quả
+          </>
+        )}
       </span>
       <div className="flex gap-1">
         <Link
