@@ -399,7 +399,7 @@ export default async function AnalyticsPage({
             emptyNote="Không có webhook nào của nhà cung cấp bị từ chối lần đầu trong kỳ này."
           />
           <p className="text-xs text-muted-foreground">
-            <Link href="/tenant-admin/payments?tab=giao-dich" className="underline">
+            <Link href="/tenant-admin/payments?modal=giao-dich" className="underline">
               Mở Theo dõi thanh toán
             </Link>
             .

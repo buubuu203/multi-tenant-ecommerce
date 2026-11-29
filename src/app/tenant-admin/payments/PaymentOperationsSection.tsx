@@ -162,7 +162,7 @@ export async function PaymentOperationsSection({
                   {/* The only safe action is to go where the existing,
                       audited controls already live. No new mutation. */}
                   <Link
-                    href={`/tenant-admin/orders?search=${encodeURIComponent(row.orderReference)}`}
+                    href={`/tenant-admin/orders/${row.orderReference}`}
                     aria-label={`Mở đơn ${row.orderReference}`}
                     className={`${adminButtonSecondaryClassName} min-h-11 lg:min-h-9`}
                   >
@@ -190,7 +190,7 @@ export async function PaymentOperationsSection({
           {RECONCILIATION_CATEGORIES.map((key) => (
             <Link
               key={key}
-              href={`/tenant-admin/payments?tab=giao-dich&category=${key}`}
+              href={`/tenant-admin/payments?modal=giao-dich&category=${key}`}
               className="flex flex-col gap-1 rounded-2xl bg-surface p-5 shadow-sm transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               <span className="text-xs font-medium text-muted-foreground">
@@ -228,7 +228,7 @@ export async function PaymentOperationsSection({
         className={`${adminPanelClassName} sm:flex-row sm:flex-wrap sm:items-end`}
         aria-label="Lọc thanh toán"
       >
-        <input type="hidden" name="tab" value="giao-dich" />
+        <input type="hidden" name="modal" value="giao-dich" />
         <label className={adminLabelClassName}>
           Nhà cung cấp
           <select
@@ -358,7 +358,7 @@ export async function PaymentOperationsSection({
                     </dl>
                     {row.orderReference && (
                       <Link
-                        href={`/tenant-admin/orders?search=${encodeURIComponent(row.orderReference)}`}
+                        href={`/tenant-admin/orders/${row.orderReference}`}
                         aria-label={`Mở đơn ${row.orderReference}`}
                         className={`${adminButtonSecondaryClassName} w-fit min-h-11 lg:min-h-9`}
                       >

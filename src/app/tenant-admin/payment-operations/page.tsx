@@ -13,5 +13,5 @@ import { requireTenantAdmin } from '@/lib/auth/require-tenant-admin';
  */
 export default async function PaymentOperationsRedirect() {
   await requireTenantAdmin();
-  redirect('/tenant-admin/payments?tab=giao-dich');
+  redirect('/tenant-admin/payments?modal=giao-dich');
 }

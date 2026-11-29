@@ -152,7 +152,7 @@ export default async function TenantAdminOverviewPage({
       title: 'Giao dịch cần xem lại',
       detail:
         'Thanh toán và đơn hàng đang mâu thuẫn nhau — ví dụ chuyển khoản chưa tự động đối soát được.',
-      href: '/tenant-admin/payments?tab=giao-dich',
+      href: '/tenant-admin/payments?modal=giao-dich',
     },
     {
       id: 'low-stock',

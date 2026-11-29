@@ -727,14 +727,15 @@ test('bank transfer state is read from the source checkout actually uses', () =>
 });
 
 test('payments and shipping keep exactly one page heading each', () => {
-  // Payments now branches on `tab` into two mutually-exclusive returns
-  // (board 10: "Phương thức" / "Giao dịch"), each with its own single
-  // AdminPageHeader call — so its SOURCE legitimately has two occurrences,
-  // one per branch, never both in the same render. bank-transfer/page.tsx
-  // is covered separately above (REDIRECT_ONLY_ROUTES): it renders no
-  // heading of its own at all any more.
+  // Board 10 (Admin-Payments): Payments is one page with no "Phương
+  // thức / Giao dịch" tabs any more — "Xem tất cả giao dịch" and
+  // "Cấu hình" open the old tab's content in a modal instead of a
+  // second branch of the page, so there is exactly one AdminPageHeader
+  // in source, not one per tab. bank-transfer/page.tsx is covered
+  // separately above (REDIRECT_ONLY_ROUTES): it renders no heading of
+  // its own at all any more.
   const expectedHeaderCount: Record<string, number> = {
-    'src/app/tenant-admin/payments/page.tsx': 2,
+    'src/app/tenant-admin/payments/page.tsx': 1,
     'src/app/tenant-admin/shipping/page.tsx': 1,
   };
   for (const [rel, expected] of Object.entries(expectedHeaderCount)) {
@@ -749,17 +750,18 @@ test('payments and shipping keep exactly one page heading each', () => {
   }
 });
 
-test("payments' two tabs each return their own single header, never both at once", () => {
-  // The structural guarantee the count above cannot express: each branch
-  // of the if/return is its own early return, so only one AdminPageHeader
-  // is ever part of the same JSX tree.
+test('payments has no tab branching — one page, with the old "Giao dịch" tab now a modal', () => {
+  // Board 10: the ?tab=phuong-thuc / ?tab=giao-dich branch is gone.
+  // The full transaction table (previously the "Giao dịch" tab) is now
+  // PaymentOperationsSection rendered inside a Modal, gated by
+  // ?modal=giao-dich, so it is reachable without ever branching the
+  // page's own return.
   const src = readCode('src/app/tenant-admin/payments/page.tsx');
-  const giaoDichBranch = src.slice(
-    src.indexOf("if (tab === 'giao-dich')"),
-    src.indexOf('const db = getScopedDb'),
-  );
-  assert.equal((giaoDichBranch.match(/<AdminPageHeader/g) ?? []).length, 1);
-  assert.match(giaoDichBranch, /return \(/, 'the Giao dịch tab is its own early return');
+  assert.doesNotMatch(src, /tab === 'giao-dich'/, 'no more tab branch');
+  assert.doesNotMatch(src, /<AdminTabs/, 'the Phương thức / Giao dịch tabs are gone');
+  assert.match(src, /modal === 'giao-dich'/);
+  assert.match(src, /<PaymentOperationsSection/);
+  assert.match(src, /<Modal\b/);
 });
 
 // --- Catalog CTA hierarchy ---
@@ -1154,11 +1156,20 @@ test('no admin form is left with a bare generic Save', () => {
   }
 });
 
-test("each payment method's Save says which method it saves", () => {
+test("each payment method's toggle says which method it toggles", () => {
+  // Board 10: COD and MoMo are now a status chip plus a single
+  // Tắt/Bật toggle button (not a "Lưu <method>" Save), so the visible
+  // label is deliberately generic — the accessible name is what has to
+  // carry the method, and it does, via submitAriaLabel.
   const page = readCode('src/app/tenant-admin/payments/page.tsx');
-  assert.doesNotMatch(page, /submitLabel="Lưu"$/m, 'no two methods share one bare name');
-  for (const label of ['Lưu COD', 'Lưu MoMo']) {
-    assert.match(page, new RegExp(`submitLabel="${label}"`));
+  assert.doesNotMatch(page, /submitLabel="Lưu"$/m, 'no two methods share one bare generic name');
+  for (const label of [
+    'Tắt thanh toán khi nhận hàng',
+    'Bật thanh toán khi nhận hàng',
+    'Tắt MoMo',
+    'Bật MoMo',
+  ]) {
+    assert.match(page, new RegExp(`submitAriaLabel=\\{[^}]*'${label}'`));
   }
   // Bank transfer's Save is BankTransferForm's own hardcoded button (not
   // ActionForm's generic submitLabel prop), and names its own method too.
