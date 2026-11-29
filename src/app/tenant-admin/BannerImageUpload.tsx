@@ -175,7 +175,7 @@ export function BannerImageUpload({
           {error}
         </p>
       )}
-      {required && !url && <p className="text-xs text-red-600">An image is required.</p>}
+      {required && !url && <p className="text-xs text-red-600">Chưa chọn ảnh desktop. Cần có ảnh để thêm banner.</p>}
 
       {pendingCropFile && (
         <ImageCropModal

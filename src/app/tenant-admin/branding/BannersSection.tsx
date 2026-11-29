@@ -7,7 +7,6 @@ import {
   adminInputClassName,
   adminLabelClassName,
   adminPanelClassName,
-  adminPanelFlushClassName,
   adminPanelTitleClassName,
 } from '../styles';
 import { StatusBadge } from '../StatusBadge';
@@ -53,30 +52,14 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <p className="text-sm text-muted-foreground">
-        Hiện dạng carousel ở đầu trang cửa hàng, thay cho banner chào mừng mặc định. Chỉ banner đang
-        bật mới hiện, xếp theo thứ tự tăng dần. Ảnh là toàn bộ banner — không chèn chữ lên trên, nên
-        hãy chọn ảnh tự nó đã rõ nghĩa.
-      </p>
-      <p className="text-sm text-muted-foreground">{dict.admin.bannerExistingImageNote}</p>
-
-      {/* The one creating action on the page, kept collapsed so the
-          banners a merchant already has stay the first thing read. */}
-      <details className={`group ${adminPanelFlushClassName}`}>
-        <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium marker:content-none">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="text-muted-foreground transition-transform group-open:rotate-90">
-              ›
-            </span>
-            Thêm banner
-          </span>
-        </summary>
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <section className="admin-glass order-2 flex flex-col gap-4 p-5 lg:order-2">
+        <h2 className="text-base font-semibold tracking-tight">Thêm banner</h2>
         <ActionForm
           action={createBannerAction}
           submitLabel="Thêm banner"
           successMessage="Đã tạo banner."
-          className="flex max-w-md flex-col gap-4 px-4 pb-4"
+          className="flex flex-col gap-4"
         >
           <BannerImageUpload
             fieldName="imageUrl"
@@ -125,13 +108,14 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
             </label>
           </div>
         </ActionForm>
-      </details>
+      </section>
 
-      <div className="flex flex-col gap-3">
+      <section className="admin-glass order-1 flex flex-col gap-3 p-5">
+        <h2 className="text-base font-semibold tracking-tight">Đang hiển thị</h2>
         {banners.map((banner) => (
           <details key={banner.id} className={`group ${adminPanelClassName}`}>
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 marker:content-none">
-              <span className="inline-flex items-center gap-1.5 font-medium">
+            <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 marker:content-none">
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-medium">
                 <span className="text-muted-foreground transition-transform group-open:rotate-90">
                   ›
                 </span>
@@ -237,10 +221,13 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
         {banners.length === 0 && (
           <EmptyState
             title="Chưa có banner nào"
-            reason='Cửa hàng đang hiện banner chào mừng mặc định. Dùng "Thêm banner" ở trên để thay bằng ảnh của riêng bạn.'
+            reason='Cửa hàng đang hiện banner chào mừng mặc định. Dùng form "Thêm banner" bên cạnh để thay bằng ảnh của riêng bạn.'
           />
         )}
-      </div>
+        <p className="text-xs text-muted-foreground">
+          Chỉ banner đang bật mới hiện, xếp theo thứ tự tăng dần.
+        </p>
+      </section>
     </div>
   );
 }

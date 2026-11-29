@@ -23,6 +23,15 @@ import {
  */
 export const dynamic = 'force-dynamic';
 
+// One destination per QUICK_START step, same order.
+const QUICK_START_ROUTES = [
+  '/tenant-admin',
+  '/tenant-admin/orders',
+  '/tenant-admin/orders?tab=ready_to_fulfill',
+  '/tenant-admin/orders',
+  '/tenant-admin/payments',
+];
+
 // Never indexed: it sits behind authorization and describes internal tools.
 export const metadata: Metadata = {
   title: 'Hướng dẫn sử dụng',
@@ -36,13 +45,14 @@ export default async function HelpPage() {
     <div className={adminPageClassName}>
       <AdminPageHeader
         title="Hướng dẫn sử dụng"
-        description="Giải thích từng trang trong khu vực quản trị cửa hàng: dùng để làm gì, các bước thường dùng, và những giới hạn cần biết."
-      />
+/>
 
-      <section aria-labelledby="gioi-thieu" className={adminPanelClassName}>
-        <h3 id="gioi-thieu" className={adminPanelTitleClassName}>
-          Trước khi bắt đầu
-        </h3>
+      <details className={`${adminPanelClassName} group`}>
+        <summary className="cursor-pointer list-none marker:content-none">
+          <h3 id="gioi-thieu" className={`${adminPanelTitleClassName} inline`}>
+            Trước khi bắt đầu
+          </h3>
+        </summary>
         <p className="text-sm text-muted-foreground">
           Khu vực quản trị này chỉ làm việc với dữ liệu của đúng cửa hàng bạn đang đăng nhập. Bạn
           không nhìn thấy đơn hàng, khách hàng hay sản phẩm của cửa hàng khác. Bấm dấu{' '}
@@ -54,15 +64,33 @@ export default async function HelpPage() {
           hoá đơn VAT hay hoá đơn điện tử, không phải hệ thống đối soát ngân hàng, và không kết nối
           với đơn vị vận chuyển nào.
         </p>
-      </section>
+      </details>
 
       <section aria-labelledby="bat-dau-nhanh" className={adminPanelClassName}>
         <h3 id="bat-dau-nhanh" className={adminPanelTitleClassName}>
           Bắt đầu nhanh
         </h3>
-        <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm">
-          {QUICK_START.map((step) => (
-            <li key={step}>{step}</li>
+        <ol className="flex flex-col divide-y divide-border">
+          {QUICK_START.map((step, index) => (
+            <li key={step} className="flex items-center justify-between gap-4 py-3 text-sm">
+              <span className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-semibold text-background"
+                >
+                  {index + 1}
+                </span>
+                <span>{step}</span>
+              </span>
+              {QUICK_START_ROUTES[index] && (
+                <Link
+                  href={QUICK_START_ROUTES[index]}
+                  className={`${adminButtonSecondaryClassName} min-h-11 shrink-0 lg:min-h-9`}
+                >
+                  Đi tới
+                </Link>
+              )}
+            </li>
           ))}
         </ol>
       </section>
@@ -71,12 +99,12 @@ export default async function HelpPage() {
         <h3 id="muc-luc" className={adminPanelTitleClassName}>
           Mục lục
         </h3>
-        <ol className="grid list-decimal gap-1.5 pl-5 text-sm sm:grid-cols-2">
+        <ol className="flex flex-wrap gap-2 text-sm">
           {HELP_SECTIONS.map((section) => (
             <li key={section.id}>
               <a
                 href={`#${section.id}`}
-                className="underline transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                className="inline-flex min-h-11 items-center rounded-full border border-border px-3 py-1 transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground lg:min-h-9"
               >
                 {section.title}
               </a>
