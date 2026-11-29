@@ -368,10 +368,9 @@ export default async function CatalogPage({
             <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
               <h3 className="text-sm font-medium">Nhập sản phẩm (CSV)</h3>
               <p className="text-xs text-muted-foreground">
-                Đơn giản: tên, giá, trạng thái (không bắt buộc, mặc định là bản nháp). Mở rộng:
-                thêm sku để cập nhật sản phẩm hiện có theo SKU, cùng mô tả, phân loại, tồn kho và
-                cách tính tồn. Tối đa 500 dòng, 1 MB. Có thể thêm ảnh/video sau, ở trang sửa sản
-                phẩm.
+                Đơn giản: tên, giá, trạng thái (không bắt buộc, mặc định là bản nháp). Mở rộng: thêm
+                sku để cập nhật sản phẩm hiện có theo SKU, cùng mô tả, phân loại, tồn kho và cách
+                tính tồn. Tối đa 500 dòng, 1 MB. Có thể thêm ảnh/video sau, ở trang sửa sản phẩm.
               </p>
               <ImportProductsForm
                 previewAction={previewProductsImportAction}
@@ -382,9 +381,9 @@ export default async function CatalogPage({
             <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
               <h3 className="text-sm font-medium">Xuất sản phẩm (CSV)</h3>
               <p className="text-xs text-muted-foreground">
-                Mỗi dòng là một biến thể, gồm cả bản nháp và biến thể đã lưu trữ, có SKU, giá,
-                giảm giá (nếu có), trọng lượng sản phẩm và tồn kho hiện tại. Mở được trong Excel,
-                giữ nguyên tiếng Việt có dấu. Không chứa dữ liệu khách hàng.
+                Mỗi dòng là một biến thể, gồm cả bản nháp và biến thể đã lưu trữ, có SKU, giá, giảm
+                giá (nếu có), trọng lượng sản phẩm và tồn kho hiện tại. Mở được trong Excel, giữ
+                nguyên tiếng Việt có dấu. Không chứa dữ liệu khách hàng.
               </p>
               <div className="mt-auto">
                 <ExportCsvButton dataset="products" label="sản phẩm" />
@@ -429,20 +428,14 @@ export default async function CatalogPage({
                 ))}
               </select>
             </label>
-            <button
-              type="submit"
-              className={adminButtonSecondaryClassName}
-            >
+            <button type="submit" className={adminButtonSecondaryClassName}>
               Lọc
             </button>
             {/* Board 30 review note: "đưa [quản lý phân loại] cạnh bộ lọc
                 phân loại để chủ shop hiểu hai thứ cùng một chuỗi việc" —
                 jumps straight to the management disclosure below via the
                 browser's native details-revealing algorithm (no JS). */}
-            <a
-              href="#manage-categories"
-              className={`${adminButtonSecondaryClassName} sm:ml-auto`}
-            >
+            <a href="#manage-categories" className={`${adminButtonSecondaryClassName} sm:ml-auto`}>
               Quản lý phân loại ({categories.length})
             </a>
           </form>
@@ -477,7 +470,6 @@ export default async function CatalogPage({
               Thiếu ảnh{missingMediaCount > 0 ? ` · ${missingMediaCount}` : ''}
             </Link>
           </div>
-
         </section>
 
         <details id="manage-categories" className="admin-glass">
@@ -715,465 +707,477 @@ export default async function CatalogPage({
                     </span>
                   </summary>
 
-                  <div className="flex flex-col gap-6 border-t border-border p-6">
-                    <div className={adminSubtleClassName}>
-                      <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                        Kiểm tra nhanh
-                      </h4>
-                      <ul className="flex flex-col gap-1 text-sm">
-                        {checklist.map((item) => (
-                          <li key={item.label} className="flex items-center gap-2">
-                            <span aria-hidden="true">{item.ok ? '✓' : '○'}</span>
-                            <span className={item.ok ? '' : 'text-muted-foreground'}>
-                              {item.label}
-                            </span>
-                          </li>
-                        ))}
-                        {outOfStockVariantCount > 0 && (
-                          <li className="flex items-center gap-2 text-amber-700 dark:text-amber-500">
-                            <span aria-hidden="true">!</span>
-                            <span>
-                              {outOfStockVariantCount === 1
-                                ? 'Có 1 biến thể hết hàng'
-                                : `Có ${outOfStockVariantCount} biến thể hết hàng`}
-                            </span>
-                          </li>
-                        )}
-                      </ul>
-                    </div>
-
-                    <ActionForm
-                      action={updateProductAction}
-                      // One Server Action persists name, price, status and
-                      // description together, so this IS the product-level save
-                      // for this editor — named for what it commits rather than
-                      // left as a generic "Save" competing with every other
-                      // button in the panel.
-                      submitLabel="Lưu sản phẩm"
-                      successMessage="Đã lưu sản phẩm."
-                      className="flex max-w-2xl flex-col gap-8"
-                      footerNote={
-                        // Board 17: "Hủy thay đổi" beside "Lưu thay đổi" —
-                        // a real native form reset, not a styling-only
-                        // button. DescriptionEditor listens for this
-                        // form's "reset" event itself so its own
-                        // React-controlled state resyncs too (see that
-                        // file's doc comment) — every other field here is
-                        // a plain uncontrolled input/select, which the
-                        // browser already resets on its own.
-                        <button type="reset" className={adminButtonSecondaryClassName}>
-                          Hủy thay đổi
-                        </button>
-                      }
-                    >
-                      <input type="hidden" name="productId" value={product.id} />
-                      <div className={productFieldGroupClassName}>
-                        <h4 className={productSectionHeadingClassName}>Thông tin cơ bản</h4>
-                        <label className={productLabelClassName}>
-                          Tên
-                          <input
-                            name="name"
-                            defaultValue={product.name}
-                            className={productInputClassName}
-                          />
-                        </label>
-                        <label className={productLabelClassName}>
-                          Phân loại
-                          <select
-                            name="categoryId"
-                            defaultValue={product.categoryId ?? ''}
-                            className={productInputClassName}
-                          >
-                            <option value="">Chưa phân loại</option>
-                            {categories.map((option) => (
-                              <option key={option.id} value={option.id}>
-                                {option.name}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        {simpleVariant ? (
+                  <div className="grid gap-6 border-t border-border p-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:items-start">
+                    <div className="flex min-w-0 flex-col gap-6">
+                      <ActionForm
+                        action={updateProductAction}
+                        // One Server Action persists name, price, status and
+                        // description together, so this IS the product-level save
+                        // for this editor — named for what it commits rather than
+                        // left as a generic "Save" competing with every other
+                        // button in the panel.
+                        submitLabel="Lưu sản phẩm"
+                        successMessage="Đã lưu sản phẩm."
+                        className="flex flex-col gap-8"
+                        footerNote={
+                          // Board 17: "Hủy thay đổi" beside "Lưu thay đổi" —
+                          // a real native form reset, not a styling-only
+                          // button. DescriptionEditor listens for this
+                          // form's "reset" event itself so its own
+                          // React-controlled state resyncs too (see that
+                          // file's doc comment) — every other field here is
+                          // a plain uncontrolled input/select, which the
+                          // browser already resets on its own.
+                          <button type="reset" className={adminButtonSecondaryClassName}>
+                            Hủy thay đổi
+                          </button>
+                        }
+                      >
+                        <input type="hidden" name="productId" value={product.id} />
+                        <div className={productFieldGroupClassName}>
+                          <h4 className={productSectionHeadingClassName}>Thông tin cơ bản</h4>
                           <label className={productLabelClassName}>
-                            Giá bán (₫)
+                            Tên
                             <input
-                              name="price"
-                              inputMode="numeric"
-                              defaultValue={String(simpleVariant.price)}
+                              name="name"
+                              defaultValue={product.name}
                               className={productInputClassName}
                             />
                           </label>
-                        ) : (
-                          <input type="hidden" name="price" value="0" />
-                        )}
-                        <label className={productLabelClassName}>
-                          {dict.products.weightInputLabel}
-                          <input
-                            name="weightGrams"
-                            type="number"
-                            min="1"
-                            step="1"
-                            required
-                            defaultValue={String(product.weightGrams)}
-                            className={productInputClassName}
-                          />
-                          <span className="text-xs text-muted-foreground">
-                            {dict.products.weightInputHint}
-                          </span>
-                        </label>
-                        <label className={productLabelClassName}>
-                          Trạng thái
-                          <select
-                            name="status"
-                            defaultValue={product.status}
-                            className={productInputClassName}
-                          >
-                            {PRODUCT_STATUSES.map((status) => (
-                              <option key={status} value={status}>
-                                {PRODUCT_STATUS_LABELS[status]}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      </div>
-                      <div className={productFieldGroupClassName}>
-                        <h4 className={productSectionHeadingClassName}>Mô tả</h4>
-                        <label className={productLabelClassName}>
-                          Không bắt buộc — hỗ trợ định dạng Markdown
-                          <DescriptionEditor defaultValue={product.description ?? ''} />
-                        </label>
-                      </div>
-                    </ActionForm>
-
-                    {(() => {
-                      const discount = discountByProduct.get(product.id);
-                      return (
-                        <div className="flex flex-col gap-2 border-t border-border pt-3">
-                          <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                            Giảm giá
-                          </h4>
-                          <p className="text-xs text-muted-foreground">
-                            Mỗi sản phẩm chỉ có một giảm giá — lưu lại sẽ thay cái cũ, không cộng
-                            dồn.
-                          </p>
-                          <ActionForm
-                            action={upsertProductDiscountAction}
-                            successMessage="Đã lưu giảm giá."
-                            submitLabel={discount ? 'Lưu giảm giá' : 'Thêm giảm giá'}
-                            className="flex flex-wrap items-end gap-2"
-                          >
-                            <input type="hidden" name="productId" value={product.id} />
-                            <label className={adminLabelClassName}>
-                              Loại
-                              <select
-                                name="discountType"
-                                defaultValue={discount?.discountType ?? 'percentage'}
-                                className={`w-28 ${adminInputClassName}`}
-                              >
-                                <option value="percentage">Giảm %</option>
-                                <option value="fixed_amount">Giảm ₫</option>
-                              </select>
-                            </label>
-                            <label className={adminLabelClassName}>
-                              Giá trị
-                              <input
-                                name="discountValue"
-                                inputMode="numeric"
-                                placeholder={
-                                  discount?.discountType === 'fixed_amount' ? '50000' : '10'
-                                }
-                                defaultValue={discount ? String(discount.discountValue) : ''}
-                                className={`w-24 ${adminInputClassName}`}
-                              />
-                            </label>
-                            <div className="flex flex-col gap-1">
-                              <span className="text-xs font-medium text-muted-foreground">
-                                Bắt đầu (không bắt buộc)
-                              </span>
-                              <DateTimePicker
-                                name="startsAt"
-                                defaultValue={discount?.startsAt ?? null}
-                                placeholder="Chưa đặt ngày bắt đầu"
-                              />
-                            </div>
-                            <div className="flex flex-col gap-1">
-                              <span className="text-xs font-medium text-muted-foreground">
-                                Kết thúc (không bắt buộc)
-                              </span>
-                              <DateTimePicker
-                                name="endsAt"
-                                defaultValue={discount?.endsAt ?? null}
-                                placeholder="Chưa đặt ngày kết thúc"
-                              />
-                            </div>
-                            <label className="flex items-center gap-2 pb-1.5 text-xs">
-                              <input
-                                type="checkbox"
-                                name="enabled"
-                                defaultChecked={discount?.enabled ?? true}
-                              />
-                              Bật
-                            </label>
-                          </ActionForm>
-                          {discount && (
-                            // Destructive, so it follows the same pattern as
-                            // option removal and value deletion: danger
-                            // treatment plus a confirmation step. The action,
-                            // its payload and its authorization are unchanged —
-                            // only a gate in front of the submit.
-                            <ConfirmActionForm
-                              action={deleteProductDiscountAction}
-                              submitLabel="Bỏ giảm giá"
-                              variant="danger"
-                              successMessage="Đã bỏ giảm giá."
-                              confirmMessage="Bỏ giảm giá của sản phẩm này? Giảm giá sẽ ngừng áp dụng ngay, khách sẽ trả đúng giá gốc. Bạn vẫn có thể thêm giảm giá mới sau đó."
+                          <label className={productLabelClassName}>
+                            Phân loại
+                            <select
+                              name="categoryId"
+                              defaultValue={product.categoryId ?? ''}
+                              className={productInputClassName}
                             >
-                              <input type="hidden" name="productId" value={product.id} />
-                            </ConfirmActionForm>
-                          )}
-                        </div>
-                      );
-                    })()}
-
-                    <div id={`product-media-${product.id}`} className="border-t border-border pt-3">
-                      <ProductMediaGallery
-                        productId={product.id}
-                        initialMedia={product.media.map((m) => ({
-                          id: m.id,
-                          type: m.type,
-                          url: m.url,
-                        }))}
-                      />
-                    </div>
-
-                    {simpleVariant && (
-                      <div className="border-t border-border pt-3">
-                        <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                          Tồn kho
-                        </h4>
-                        <StockControl
-                          productVariantId={simpleVariant.id}
-                          inventory={inventoryByVariant.get(simpleVariant.id)}
-                        />
-                      </div>
-                    )}
-
-                    <div className="flex flex-col gap-2 border-t border-border pt-3">
-                      <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                        Tùy chọn
-                      </h4>
-                      {assignedOptions.length === 0 ? (
-                        <p className="text-xs text-muted-foreground">
-                          Chưa gán tùy chọn — sản phẩm đơn giản.
-                        </p>
-                      ) : (
-                        <div className="flex flex-col gap-1">
-                          {assignedOptions.map((po) => (
-                            <div
-                              key={po.id}
-                              className="flex items-center justify-between gap-2 rounded-md border border-border px-2.5 py-1.5"
-                            >
-                              <span>
-                                {optionNameById.get(po.variantOptionId) ?? '(tùy chọn không rõ)'}
-                              </span>
-                              <ConfirmActionForm
-                                action={removeProductOptionAction}
-                                submitLabel="Bỏ tùy chọn"
-                                successMessage="Đã bỏ tùy chọn."
-                                confirmMessage="Bỏ tùy chọn này khỏi sản phẩm? Biến thể được tạo từ tùy chọn này cũng sẽ bị xóa. Không thể hoàn tác."
-                                variant="danger"
-                              >
-                                <input type="hidden" name="productOptionId" value={po.id} />
-                              </ConfirmActionForm>
-                            </div>
-                          ))}
-                          <p className="text-xs text-amber-700 dark:text-amber-500">
-                            Bỏ tùy chọn sẽ xóa luôn các biến thể được tạo từ tùy chọn đó.
-                          </p>
-                        </div>
-                      )}
-                      {availableOptions.length > 0 && (
-                        <ActionForm
-                          action={assignProductOptionAction}
-                          successMessage="Đã gán tùy chọn."
-                          submitLabel="Gán tùy chọn"
-                          className="flex items-end gap-2"
-                        >
-                          <input type="hidden" name="productId" value={product.id} />
-                          <label className={adminLabelClassName}>
-                            Tùy chọn
-                            <select name="variantOptionId" className={adminInputClassName}>
-                              {availableOptions.map((o) => (
-                                <option key={o.id} value={o.id}>
-                                  {o.name}
+                              <option value="">Chưa phân loại</option>
+                              {categories.map((option) => (
+                                <option key={option.id} value={option.id}>
+                                  {option.name}
                                 </option>
                               ))}
                             </select>
                           </label>
-                        </ActionForm>
-                      )}
-                    </div>
+                          {simpleVariant ? (
+                            <label className={productLabelClassName}>
+                              Giá bán (₫)
+                              <input
+                                name="price"
+                                inputMode="numeric"
+                                defaultValue={String(simpleVariant.price)}
+                                className={productInputClassName}
+                              />
+                            </label>
+                          ) : (
+                            <input type="hidden" name="price" value="0" />
+                          )}
+                          <label className={productLabelClassName}>
+                            {dict.products.weightInputLabel}
+                            <input
+                              name="weightGrams"
+                              type="number"
+                              min="1"
+                              step="1"
+                              required
+                              defaultValue={String(product.weightGrams)}
+                              className={productInputClassName}
+                            />
+                            <span className="text-xs text-muted-foreground">
+                              {dict.products.weightInputHint}
+                            </span>
+                          </label>
+                          <label className={productLabelClassName}>
+                            Trạng thái
+                            <select
+                              name="status"
+                              defaultValue={product.status}
+                              className={productInputClassName}
+                            >
+                              {PRODUCT_STATUSES.map((status) => (
+                                <option key={status} value={status}>
+                                  {PRODUCT_STATUS_LABELS[status]}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+                        <div className={productFieldGroupClassName}>
+                          <h4 className={productSectionHeadingClassName}>Mô tả</h4>
+                          <label className={productLabelClassName}>
+                            Không bắt buộc — hỗ trợ định dạng Markdown
+                            <DescriptionEditor defaultValue={product.description ?? ''} />
+                          </label>
+                        </div>
+                      </ActionForm>
 
-                    {assignedOptions.length > 0 && (
+                      <div
+                        id={`product-media-${product.id}`}
+                        className="border-t border-border pt-3"
+                      >
+                        <ProductMediaGallery
+                          productId={product.id}
+                          initialMedia={product.media.map((m) => ({
+                            id: m.id,
+                            type: m.type,
+                            url: m.url,
+                          }))}
+                        />
+                      </div>
+
+                      {simpleVariant && (
+                        <div className="border-t border-border pt-3">
+                          <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                            Tồn kho
+                          </h4>
+                          <StockControl
+                            productVariantId={simpleVariant.id}
+                            inventory={inventoryByVariant.get(simpleVariant.id)}
+                          />
+                        </div>
+                      )}
+
                       <div className="flex flex-col gap-2 border-t border-border pt-3">
                         <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                          Biến thể
+                          Tùy chọn
                         </h4>
-                        <ActionForm
-                          action={generateVariantsAction}
-                          successMessage="Đã tạo biến thể."
-                          submitLabel="Tạo biến thể"
-                          className="flex items-end gap-2"
-                        >
-                          <input type="hidden" name="productId" value={product.id} />
-                          <label className={adminLabelClassName}>
-                            Giá khởi điểm (₫)
-                            <input
-                              name="defaultPrice"
-                              inputMode="numeric"
-                              placeholder="100000"
-                              className={adminInputClassName}
-                            />
-                          </label>
-                        </ActionForm>
-
-                        {!simpleVariant && activeVariants.length > 0 && (
-                          <div className="overflow-x-auto">
-                            <table className="w-full text-left text-xs">
-                              <thead>
-                                <tr className="border-b border-border">
-                                  <th className="py-1.5 pr-2 font-medium">Tổ hợp</th>
-                                  <th className="py-1.5 pr-2 font-medium">SKU</th>
-                                  <th className="py-1.5 pr-2 font-medium">Giá</th>
-                                  <th className="py-1.5 pr-2 font-medium">Trạng thái</th>
-                                  <th className="py-1.5 font-medium">Thao tác</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {activeVariants.map((variant) => (
-                                  <tr
-                                    key={variant.id}
-                                    className="border-b border-border last:border-0"
-                                  >
-                                    <td className="py-1.5 pr-2 align-top">
-                                      {formatCombination(variant, optionNameById, valueLabelById)}
-                                    </td>
-                                    <td colSpan={4} className="py-1.5">
-                                      <ActionForm
-                                        action={updateProductVariantAction}
-                                        // A separate Server Action on a separate
-                                        // resource (ProductVariant), so this is
-                                        // NOT folded into Save product — it is
-                                        // labelled for its own scope instead.
-                                        submitLabel="Lưu biến thể"
-                                        // Visible text stays "Lưu biến thể"; the
-                                        // accessible name carries the row's
-                                        // identity, so a screen reader listing
-                                        // every button in this table does not
-                                        // read one name N times. Built from the
-                                        // same human-readable combination shown
-                                        // in the adjacent cell — never an id.
-                                        submitAriaLabel={`Lưu biến thể ${variantContextLabel(
-                                          variant,
-                                          optionNameById,
-                                          valueLabelById,
-                                        )}`}
-                                        successMessage="Đã lưu biến thể."
-                                        className="flex flex-wrap items-end gap-2"
-                                      >
-                                        <input
-                                          type="hidden"
-                                          name="productVariantId"
-                                          value={variant.id}
-                                        />
-                                        <label className={adminLabelClassName}>
-                                          SKU
-                                          <input
-                                            name="sku"
-                                            defaultValue={variant.sku ?? ''}
-                                            placeholder="(chưa có)"
-                                            className={`w-32 ${adminInputClassName}`}
-                                          />
-                                        </label>
-                                        <label className={adminLabelClassName}>
-                                          Giá (₫)
-                                          <input
-                                            name="price"
-                                            inputMode="numeric"
-                                            defaultValue={String(variant.price)}
-                                            className={`w-28 ${adminInputClassName}`}
-                                          />
-                                        </label>
-                                        <span className="pb-1.5 text-muted-foreground">
-                                          Đang bán
-                                        </span>
-                                      </ActionForm>
-                                      <div className="mt-1">
-                                        <StockControl
-                                          productVariantId={variant.id}
-                                          inventory={inventoryByVariant.get(variant.id)}
-                                        />
-                                      </div>
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
+                        {assignedOptions.length === 0 ? (
+                          <p className="text-xs text-muted-foreground">
+                            Chưa gán tùy chọn — sản phẩm đơn giản.
+                          </p>
+                        ) : (
+                          <div className="flex flex-col gap-1">
+                            {assignedOptions.map((po) => (
+                              <div
+                                key={po.id}
+                                className="flex items-center justify-between gap-2 rounded-md border border-border px-2.5 py-1.5"
+                              >
+                                <span>
+                                  {optionNameById.get(po.variantOptionId) ?? '(tùy chọn không rõ)'}
+                                </span>
+                                <ConfirmActionForm
+                                  action={removeProductOptionAction}
+                                  submitLabel="Bỏ tùy chọn"
+                                  successMessage="Đã bỏ tùy chọn."
+                                  confirmMessage="Bỏ tùy chọn này khỏi sản phẩm? Biến thể được tạo từ tùy chọn này cũng sẽ bị xóa. Không thể hoàn tác."
+                                  variant="danger"
+                                >
+                                  <input type="hidden" name="productOptionId" value={po.id} />
+                                </ConfirmActionForm>
+                              </div>
+                            ))}
+                            <p className="text-xs text-amber-700 dark:text-amber-500">
+                              Bỏ tùy chọn sẽ xóa luôn các biến thể được tạo từ tùy chọn đó.
+                            </p>
                           </div>
                         )}
+                        {availableOptions.length > 0 && (
+                          <ActionForm
+                            action={assignProductOptionAction}
+                            successMessage="Đã gán tùy chọn."
+                            submitLabel="Gán tùy chọn"
+                            className="flex items-end gap-2"
+                          >
+                            <input type="hidden" name="productId" value={product.id} />
+                            <label className={adminLabelClassName}>
+                              Tùy chọn
+                              <select name="variantOptionId" className={adminInputClassName}>
+                                {availableOptions.map((o) => (
+                                  <option key={o.id} value={o.id}>
+                                    {o.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          </ActionForm>
+                        )}
+                      </div>
 
-                        {archivedVariantsByProduct.get(product.id)?.length ? (
-                          <details className="mt-1">
-                            <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
-                              Biến thể đã lưu trữ (
-                              {archivedVariantsByProduct.get(product.id)?.length})
-                            </summary>
-                            <div className="mt-1 overflow-x-auto">
+                      {assignedOptions.length > 0 && (
+                        <div className="flex flex-col gap-2 border-t border-border pt-3">
+                          <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                            Biến thể
+                          </h4>
+                          <ActionForm
+                            action={generateVariantsAction}
+                            successMessage="Đã tạo biến thể."
+                            submitLabel="Tạo biến thể"
+                            className="flex items-end gap-2"
+                          >
+                            <input type="hidden" name="productId" value={product.id} />
+                            <label className={adminLabelClassName}>
+                              Giá khởi điểm (₫)
+                              <input
+                                name="defaultPrice"
+                                inputMode="numeric"
+                                placeholder="100000"
+                                className={adminInputClassName}
+                              />
+                            </label>
+                          </ActionForm>
+
+                          {!simpleVariant && activeVariants.length > 0 && (
+                            <div className="overflow-x-auto">
                               <table className="w-full text-left text-xs">
                                 <thead>
                                   <tr className="border-b border-border">
                                     <th className="py-1.5 pr-2 font-medium">Tổ hợp</th>
                                     <th className="py-1.5 pr-2 font-medium">SKU</th>
                                     <th className="py-1.5 pr-2 font-medium">Giá</th>
-                                    <th className="py-1.5 font-medium">Trạng thái</th>
+                                    <th className="py-1.5 pr-2 font-medium">Trạng thái</th>
+                                    <th className="py-1.5 font-medium">Thao tác</th>
                                   </tr>
                                 </thead>
                                 <tbody>
-                                  {archivedVariantsByProduct.get(product.id)?.map((variant) => (
+                                  {activeVariants.map((variant) => (
                                     <tr
                                       key={variant.id}
-                                      className="border-b border-border text-muted-foreground last:border-0"
+                                      className="border-b border-border last:border-0"
                                     >
-                                      <td className="py-1.5 pr-2">
+                                      <td className="py-1.5 pr-2 align-top">
                                         {formatCombination(variant, optionNameById, valueLabelById)}
                                       </td>
-                                      <td className="py-1.5 pr-2">{variant.sku ?? '(chưa có)'}</td>
-                                      <td className="py-1.5 pr-2">
-                                        {variant.price.toLocaleString('vi-VN')} ₫
+                                      <td colSpan={4} className="py-1.5">
+                                        <ActionForm
+                                          action={updateProductVariantAction}
+                                          // A separate Server Action on a separate
+                                          // resource (ProductVariant), so this is
+                                          // NOT folded into Save product — it is
+                                          // labelled for its own scope instead.
+                                          submitLabel="Lưu biến thể"
+                                          // Visible text stays "Lưu biến thể"; the
+                                          // accessible name carries the row's
+                                          // identity, so a screen reader listing
+                                          // every button in this table does not
+                                          // read one name N times. Built from the
+                                          // same human-readable combination shown
+                                          // in the adjacent cell — never an id.
+                                          submitAriaLabel={`Lưu biến thể ${variantContextLabel(
+                                            variant,
+                                            optionNameById,
+                                            valueLabelById,
+                                          )}`}
+                                          successMessage="Đã lưu biến thể."
+                                          className="flex flex-wrap items-end gap-2"
+                                        >
+                                          <input
+                                            type="hidden"
+                                            name="productVariantId"
+                                            value={variant.id}
+                                          />
+                                          <label className={adminLabelClassName}>
+                                            SKU
+                                            <input
+                                              name="sku"
+                                              defaultValue={variant.sku ?? ''}
+                                              placeholder="(chưa có)"
+                                              className={`w-32 ${adminInputClassName}`}
+                                            />
+                                          </label>
+                                          <label className={adminLabelClassName}>
+                                            Giá (₫)
+                                            <input
+                                              name="price"
+                                              inputMode="numeric"
+                                              defaultValue={String(variant.price)}
+                                              className={`w-28 ${adminInputClassName}`}
+                                            />
+                                          </label>
+                                          <span className="pb-1.5 text-muted-foreground">
+                                            Đang bán
+                                          </span>
+                                        </ActionForm>
+                                        <div className="mt-1">
+                                          <StockControl
+                                            productVariantId={variant.id}
+                                            inventory={inventoryByVariant.get(variant.id)}
+                                          />
+                                        </div>
                                       </td>
-                                      <td className="py-1.5">Đã lưu trữ</td>
                                     </tr>
                                   ))}
                                 </tbody>
                               </table>
                             </div>
-                          </details>
-                        ) : null}
-                      </div>
-                    )}
+                          )}
 
-                    <div className="flex flex-col gap-2 border-t border-border pt-3">
-                      <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                        Vùng nguy hiểm
-                      </h4>
-                      <ConfirmActionForm
-                        action={deleteProductAction}
-                        submitLabel="Xóa sản phẩm"
-                        variant="danger"
-                        successMessage="Đã xóa sản phẩm."
-                        confirmMessage={`Xóa "${product.name}"? Xóa vĩnh viễn sản phẩm này cùng biến thể, ảnh/video và tồn kho của nó. Sản phẩm đã từng được đặt hàng không thể xóa.`}
-                      >
-                        <input type="hidden" name="productId" value={product.id} />
-                      </ConfirmActionForm>
+                          {archivedVariantsByProduct.get(product.id)?.length ? (
+                            <details className="mt-1">
+                              <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
+                                Biến thể đã lưu trữ (
+                                {archivedVariantsByProduct.get(product.id)?.length})
+                              </summary>
+                              <div className="mt-1 overflow-x-auto">
+                                <table className="w-full text-left text-xs">
+                                  <thead>
+                                    <tr className="border-b border-border">
+                                      <th className="py-1.5 pr-2 font-medium">Tổ hợp</th>
+                                      <th className="py-1.5 pr-2 font-medium">SKU</th>
+                                      <th className="py-1.5 pr-2 font-medium">Giá</th>
+                                      <th className="py-1.5 font-medium">Trạng thái</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {archivedVariantsByProduct.get(product.id)?.map((variant) => (
+                                      <tr
+                                        key={variant.id}
+                                        className="border-b border-border text-muted-foreground last:border-0"
+                                      >
+                                        <td className="py-1.5 pr-2">
+                                          {formatCombination(
+                                            variant,
+                                            optionNameById,
+                                            valueLabelById,
+                                          )}
+                                        </td>
+                                        <td className="py-1.5 pr-2">
+                                          {variant.sku ?? '(chưa có)'}
+                                        </td>
+                                        <td className="py-1.5 pr-2">
+                                          {variant.price.toLocaleString('vi-VN')} ₫
+                                        </td>
+                                        <td className="py-1.5">Đã lưu trữ</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </details>
+                          ) : null}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-6">
+                      <div className={adminSubtleClassName}>
+                        <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                          Kiểm tra nhanh
+                        </h4>
+                        <ul className="flex flex-col gap-1 text-sm">
+                          {checklist.map((item) => (
+                            <li key={item.label} className="flex items-center gap-2">
+                              <span aria-hidden="true">{item.ok ? '✓' : '○'}</span>
+                              <span className={item.ok ? '' : 'text-muted-foreground'}>
+                                {item.label}
+                              </span>
+                            </li>
+                          ))}
+                          {outOfStockVariantCount > 0 && (
+                            <li className="flex items-center gap-2 text-amber-700 dark:text-amber-500">
+                              <span aria-hidden="true">!</span>
+                              <span>
+                                {outOfStockVariantCount === 1
+                                  ? 'Có 1 biến thể hết hàng'
+                                  : `Có ${outOfStockVariantCount} biến thể hết hàng`}
+                              </span>
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+
+                      {(() => {
+                        const discount = discountByProduct.get(product.id);
+                        return (
+                          <div className="flex flex-col gap-2 border-t border-border pt-3">
+                            <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                              Giảm giá
+                            </h4>
+                            <p className="text-xs text-muted-foreground">
+                              Mỗi sản phẩm chỉ có một giảm giá — lưu lại sẽ thay cái cũ, không cộng
+                              dồn.
+                            </p>
+                            <ActionForm
+                              action={upsertProductDiscountAction}
+                              successMessage="Đã lưu giảm giá."
+                              submitLabel={discount ? 'Lưu giảm giá' : 'Thêm giảm giá'}
+                              className="flex flex-wrap items-end gap-2"
+                            >
+                              <input type="hidden" name="productId" value={product.id} />
+                              <label className={adminLabelClassName}>
+                                Loại
+                                <select
+                                  name="discountType"
+                                  defaultValue={discount?.discountType ?? 'percentage'}
+                                  className={`w-28 ${adminInputClassName}`}
+                                >
+                                  <option value="percentage">Giảm %</option>
+                                  <option value="fixed_amount">Giảm ₫</option>
+                                </select>
+                              </label>
+                              <label className={adminLabelClassName}>
+                                Giá trị
+                                <input
+                                  name="discountValue"
+                                  inputMode="numeric"
+                                  placeholder={
+                                    discount?.discountType === 'fixed_amount' ? '50000' : '10'
+                                  }
+                                  defaultValue={discount ? String(discount.discountValue) : ''}
+                                  className={`w-24 ${adminInputClassName}`}
+                                />
+                              </label>
+                              <div className="flex flex-col gap-1">
+                                <span className="text-xs font-medium text-muted-foreground">
+                                  Bắt đầu (không bắt buộc)
+                                </span>
+                                <DateTimePicker
+                                  name="startsAt"
+                                  defaultValue={discount?.startsAt ?? null}
+                                  placeholder="Chưa đặt ngày bắt đầu"
+                                />
+                              </div>
+                              <div className="flex flex-col gap-1">
+                                <span className="text-xs font-medium text-muted-foreground">
+                                  Kết thúc (không bắt buộc)
+                                </span>
+                                <DateTimePicker
+                                  name="endsAt"
+                                  defaultValue={discount?.endsAt ?? null}
+                                  placeholder="Chưa đặt ngày kết thúc"
+                                />
+                              </div>
+                              <label className="flex items-center gap-2 pb-1.5 text-xs">
+                                <input
+                                  type="checkbox"
+                                  name="enabled"
+                                  defaultChecked={discount?.enabled ?? true}
+                                />
+                                Bật
+                              </label>
+                            </ActionForm>
+                            {discount && (
+                              // Destructive, so it follows the same pattern as
+                              // option removal and value deletion: danger
+                              // treatment plus a confirmation step. The action,
+                              // its payload and its authorization are unchanged —
+                              // only a gate in front of the submit.
+                              <ConfirmActionForm
+                                action={deleteProductDiscountAction}
+                                submitLabel="Bỏ giảm giá"
+                                variant="danger"
+                                successMessage="Đã bỏ giảm giá."
+                                confirmMessage="Bỏ giảm giá của sản phẩm này? Giảm giá sẽ ngừng áp dụng ngay, khách sẽ trả đúng giá gốc. Bạn vẫn có thể thêm giảm giá mới sau đó."
+                              >
+                                <input type="hidden" name="productId" value={product.id} />
+                              </ConfirmActionForm>
+                            )}
+                          </div>
+                        );
+                      })()}
+
+                      <div className="flex flex-col gap-2 border-t border-border pt-3">
+                        <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                          Vùng nguy hiểm
+                        </h4>
+                        <ConfirmActionForm
+                          action={deleteProductAction}
+                          submitLabel="Xóa sản phẩm"
+                          variant="danger"
+                          successMessage="Đã xóa sản phẩm."
+                          confirmMessage={`Xóa "${product.name}"? Xóa vĩnh viễn sản phẩm này cùng biến thể, ảnh/video và tồn kho của nó. Sản phẩm đã từng được đặt hàng không thể xóa.`}
+                        >
+                          <input type="hidden" name="productId" value={product.id} />
+                        </ConfirmActionForm>
+                      </div>
                     </div>
                   </div>
                 </details>

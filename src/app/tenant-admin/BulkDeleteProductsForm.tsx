@@ -42,6 +42,8 @@ export function BulkDeleteProductsForm() {
   const bypassRef = useRef(false);
 
   function selectedCount(): number {
+    // Called during render for the dialog title, which also runs on the server.
+    if (typeof document === 'undefined') return 0;
     const form = document.getElementById(BULK_DELETE_PRODUCTS_FORM_ID);
     if (!(form instanceof HTMLFormElement)) return 0;
     return new FormData(form).getAll('productIds').filter((id) => String(id).trim()).length;
