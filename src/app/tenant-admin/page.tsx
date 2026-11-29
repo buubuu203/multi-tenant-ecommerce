@@ -17,12 +17,11 @@ import {
 } from './styles';
 import { AdminPageHeader } from './AdminPageHeader';
 import { TrendChart } from './TrendChart';
-import { PageGuide } from './PageGuide';
-import { HELP_SECTIONS } from './help/help-content';
 import { getDailyOrderTrend } from '@/lib/analytics/order-trend';
 import { resolvePeriod, PERIODS } from '@/lib/analytics/periods';
 import { ANALYTICS_TIMEZONE_LABEL, RANGE_ADJUSTMENT_MESSAGE } from '@/lib/analytics/date-range';
 import { statusLabel } from './StatusBadge';
+import { getDictionary, getLocale } from '@/lib/i18n';
 
 const PERIOD_SHORT_LABEL: Record<(typeof PERIODS)[number], string> = {
   today: 'Hôm nay',
@@ -35,8 +34,6 @@ const PERIOD_SHORT_LABEL: Record<(typeof PERIODS)[number], string> = {
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Tổng quan' };
-
-const overviewGuide = HELP_SECTIONS.find((section) => section.id === 'tong-quan')!;
 
 // Phase 1 of the admin route split left this route as a bare redirect to
 // Branding, because every section had become its own route and there was
@@ -59,16 +56,21 @@ export default async function TenantAdminOverviewPage({
   // period falls back to the default rather than erroring or widening.
   const { period, range } = resolvePeriod(params);
   const db = getScopedDb(tenantId);
-  const [kpis, trend, checklist, needsReviewCount, productsMissingMedia] = await Promise.all([
-    getTenantKpis(tenantId, range),
-    getDailyOrderTrend(tenantId, range),
-    getOnboardingChecklist(tenantId),
-    // "5 đơn chuyển khoản QR chờ đối soát" — board 11's example maps 1:1
-    // onto the same predicate Thanh toán's "Giao dịch" tab already uses.
-    countPaymentsNeedingReview(tenantId),
-    // "17/20 sản phẩm chưa có ảnh" — products with zero ProductMedia rows.
-    db.product.count({ where: { tenantId, media: { none: {} } } }),
-  ]);
+  const locale = await getLocale();
+  const [kpis, trend, checklist, needsReviewCount, productsMissingMedia, dict, primaryDomain] =
+    await Promise.all([
+      getTenantKpis(tenantId, range),
+      getDailyOrderTrend(tenantId, range),
+      getOnboardingChecklist(tenantId),
+      // "5 đơn chuyển khoản QR chờ đối soát" — board 11's example maps 1:1
+      // onto the same predicate Thanh toán's "Giao dịch" tab already uses.
+      countPaymentsNeedingReview(tenantId),
+      // "17/20 sản phẩm chưa có ảnh" — products with zero ProductMedia rows.
+      db.product.count({ where: { tenantId, media: { none: {} } } }),
+      getDictionary(locale),
+      // Same link the sidebar's own "Xem cửa hàng ↗" uses (layout.tsx).
+      db.domain.findFirst({ where: { tenantId, isPrimary: true } }),
+    ]);
 
   /**
    * A percent change against the previous window of equal length, as a
@@ -192,13 +194,24 @@ export default async function TenantAdminOverviewPage({
         title="Cửa hàng hôm nay."
         helpSectionId="tong-quan"
         actions={
-          <Link href="/tenant-admin/products/new" className={adminButtonPrimaryClassName}>
-            Thêm sản phẩm
-          </Link>
+          <>
+            {primaryDomain && (
+              <a
+                href={`http://${primaryDomain.hostname}:3000/`}
+                target="_blank"
+                rel="noreferrer"
+                className={adminButtonSecondaryClassName}
+              >
+                {dict.admin.viewStorefront}
+                <span aria-hidden="true"> ↗</span>
+              </a>
+            )}
+            <Link href="/tenant-admin/products/new" className={adminButtonPrimaryClassName}>
+              Thêm sản phẩm
+            </Link>
+          </>
         }
       />
-
-      <PageGuide pageId="tong-quan" use={overviewGuide.use} notUse={overviewGuide.notUse} />
 
       {/* "Thiết lập để mở bán" — board 11. Tự ẩn khi đủ 8/8: một checklist
           đã xong không còn là việc cần làm. */}
