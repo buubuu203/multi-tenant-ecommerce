@@ -387,7 +387,7 @@ export default async function CatalogPage({
                 giữ nguyên tiếng Việt có dấu. Không chứa dữ liệu khách hàng.
               </p>
               <div className="mt-auto">
-                <ExportCsvButton dataset="products" label="products" />
+                <ExportCsvButton dataset="products" label="sản phẩm" />
               </div>
             </div>
           </div>

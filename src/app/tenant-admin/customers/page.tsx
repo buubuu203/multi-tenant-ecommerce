@@ -17,14 +17,12 @@ import { ExportCsvButton } from '../ExportCsvButton';
 import { Pagination } from '../Pagination';
 import {
   adminPageClassName,
-  adminPanelClassName,
   adminPanelTitleClassName,
   adminSubtleClassName,
   adminInputClassName,
   adminLabelClassName,
   adminButtonSecondaryClassName,
   adminEyebrowClassName,
-  adminCardClassName,
 } from '../styles';
 
 // Renders names, phone numbers and email addresses: never cached.
@@ -64,12 +62,19 @@ export default async function CustomersPage({
         title="Khách hàng"
         description="Tất cả khách đã từng đặt hàng ở cửa hàng này, dựng từ lịch sử đơn hàng. Chỉ đọc."
         helpSectionId="khach-hang"
+        actions={
+          <ExportCsvButton
+            dataset="customers"
+            label="khách hàng"
+            confirmMessage="Xuất CSV khách hàng? File chứa tên, số điện thoại và email của khách và không còn được bảo vệ bởi đăng nhập cửa hàng sau khi tải về."
+          />
+        }
         meta={<span className={adminEyebrowClassName}>{totalCount} khách hàng</span>}
       />
 
       <form
         method="get"
-        className={`${adminPanelClassName} sm:flex-row sm:flex-wrap sm:items-end`}
+        className="admin-glass flex flex-col gap-3 p-5 sm:flex-row sm:flex-wrap sm:items-end"
         aria-label="Tìm khách hàng"
       >
         <label className={adminLabelClassName}>
@@ -117,7 +122,7 @@ export default async function CustomersPage({
           { label: 'Mới trong 30 ngày', value: stats.last30Days, hint: 'theo ngày giờ Việt Nam' },
           { label: 'Đã từng đặt hàng', value: stats.withOrders, hint: 'ít nhất một đơn' },
         ].map((stat) => (
-          <div key={stat.label} className={adminCardClassName}>
+          <div key={stat.label} className="admin-glass flex flex-col gap-1 p-4">
             <dt className="text-xs text-muted-foreground">{stat.label}</dt>
             <dd className="text-xl font-semibold tabular-nums">{stat.value}</dd>
             <dd className="text-xs text-muted-foreground">{stat.hint}</dd>
@@ -125,18 +130,38 @@ export default async function CustomersPage({
         ))}
       </dl>
 
-      <p className="text-xs text-muted-foreground">
-        <strong className="font-semibold text-foreground">Một khách hàng là một địa chỉ email.</strong>{' '}
-        Đó là thứ xác định họ trong cửa hàng này, nên cùng một người dùng email thứ hai sẽ tính là
-        khách hàng thứ hai, và hai khách hàng có thể trùng số điện thoại. Không có gì bị gộp lại.
-      </p>
+      <details className="admin-glass px-5 py-3 text-xs text-muted-foreground">
+        <summary className="cursor-pointer font-medium text-foreground">
+          Cách đọc danh sách này
+        </summary>
+        <div className="mt-3 flex flex-col gap-2">
+          <p>
+            <strong className="font-semibold text-foreground">
+              Một khách hàng là một địa chỉ email.
+            </strong>{' '}
+            Đó là thứ xác định họ trong cửa hàng này, nên cùng một người dùng email thứ hai sẽ tính
+            là khách hàng thứ hai, và hai khách hàng có thể trùng số điện thoại. Không có gì bị gộp
+            lại.
+          </p>
 
-      <p className="text-xs text-muted-foreground">
-        Tìm theo số điện thoại khớp cả dạng <code>0912…</code> và <code>+84912…</code>. Giá trị đơn
-        hàng là tiền hàng cộng phí vận chuyển của các đơn chưa bị huỷ — không phải doanh thu đã
-        quyết toán. Sắp xếp theo đơn gần nhất sẽ đặt khách chưa từng đặt hàng xuống cuối danh sách,
-        thay vì giả định họ đã đặt hàng từ lâu.
-      </p>
+          <p>
+            Tìm theo số điện thoại khớp cả dạng <code>0912…</code> và <code>+84912…</code>. Giá trị
+            đơn hàng là tiền hàng cộng phí vận chuyển của các đơn chưa bị huỷ — không phải doanh thu
+            đã quyết toán. Sắp xếp theo đơn gần nhất sẽ đặt khách chưa từng đặt hàng xuống cuối danh
+            sách, thay vì giả định họ đã đặt hàng từ lâu.
+          </p>
+
+          <p>
+            Xuất CSV: mỗi dòng là một khách hàng (tên, điện thoại, email, số đơn, giá trị đơn, ngày
+            đặt đầu tiên và gần nhất, trạng thái mới nhất).
+          </p>
+          <p role="note" className="text-amber-700 dark:text-amber-500">
+            <strong className="font-semibold">Tệp này chứa dữ liệu cá nhân.</strong> Tên, số điện
+            thoại và địa chỉ email không còn được bảo vệ bởi quyền truy cập của ứng dụng ngay khi
+            tải xuống. Hãy lưu trữ ở nơi bạn an tâm lưu một danh sách khách hàng.
+          </p>
+        </div>
+      </details>
 
       {rows.length === 0 ? (
         <div className={adminSubtleClassName}>
@@ -153,7 +178,7 @@ export default async function CustomersPage({
         <ul className="flex flex-col gap-2">
           {rows.map((customer) => (
             <li key={customer.id}>
-              <details className={`group ${adminPanelClassName}`}>
+              <details className="group admin-glass flex flex-col gap-3 p-4">
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 marker:content-none">
                   <span className="inline-flex min-w-0 items-center gap-1.5">
                     <span className="text-muted-foreground transition-transform group-open:rotate-90">
@@ -211,8 +236,8 @@ export default async function CustomersPage({
                   {customer.possibleDuplicatePhone && (
                     <p className="text-xs text-amber-700 dark:text-amber-500">
                       Một khách hàng khác trong cửa hàng này có cùng số điện thoại. Hai khách vẫn
-                      được giữ riêng vì mỗi người có địa chỉ email riêng — cửa hàng này không gộp
-                      hồ sơ khách hàng.
+                      được giữ riêng vì mỗi người có địa chỉ email riêng — cửa hàng này không gộp hồ
+                      sơ khách hàng.
                     </p>
                   )}
 
@@ -246,24 +271,6 @@ export default async function CustomersPage({
         pageSize={CUSTOMER_PAGE_SIZE}
         totalCount={totalCount}
       />
-
-      <section aria-labelledby="customer-export" className={adminPanelClassName}>
-        <h3 id="customer-export" className={adminPanelTitleClassName}>
-          Xuất khách hàng (CSV)
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          Mỗi dòng là một khách hàng: tên, điện thoại, email, số đơn, giá trị đơn, ngày đặt đầu tiên
-          và gần nhất, cùng trạng thái mới nhất.
-        </p>
-        <p role="note" className="text-xs text-amber-700 dark:text-amber-500">
-          <strong className="font-semibold">Tệp này chứa dữ liệu cá nhân.</strong> Tên, số điện
-          thoại và địa chỉ email không còn được bảo vệ bởi quyền truy cập của ứng dụng ngay khi tải
-          xuống. Hãy lưu trữ ở nơi bạn an tâm lưu một danh sách khách hàng.
-        </p>
-        <div>
-          <ExportCsvButton dataset="customers" label="customers" />
-        </div>
-      </section>
     </div>
   );
 }
