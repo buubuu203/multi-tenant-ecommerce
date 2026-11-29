@@ -34,12 +34,6 @@ export default async function TenantPrivacyPage() {
         helpSectionId="quyen-rieng-tu"
       />
 
-      <section className={adminPanelClassName}>
-        <h2 className={adminPanelTitleClassName}>{dict.privacy.beforePublishing}</h2>
-        <p className="text-sm text-muted-foreground">{dict.privacy.approvalGuidance}</p>
-        <p className="text-sm text-muted-foreground">{dict.privacy.checkoutRequirement}</p>
-      </section>
-
       <ActionForm
         action={publishPrivacyNoticeAction}
         submitLabel={current ? dict.privacy.publishNewVersion : dict.privacy.publishNotice}

@@ -130,39 +130,6 @@ export default async function CustomersPage({
         ))}
       </dl>
 
-      <details className="admin-glass px-5 py-3 text-xs text-muted-foreground">
-        <summary className="cursor-pointer font-medium text-foreground">
-          Cách đọc danh sách này
-        </summary>
-        <div className="mt-3 flex flex-col gap-2">
-          <p>
-            <strong className="font-semibold text-foreground">
-              Một khách hàng là một địa chỉ email.
-            </strong>{' '}
-            Đó là thứ xác định họ trong cửa hàng này, nên cùng một người dùng email thứ hai sẽ tính
-            là khách hàng thứ hai, và hai khách hàng có thể trùng số điện thoại. Không có gì bị gộp
-            lại.
-          </p>
-
-          <p>
-            Tìm theo số điện thoại khớp cả dạng <code>0912…</code> và <code>+84912…</code>. Giá trị
-            đơn hàng là tiền hàng cộng phí vận chuyển, trừ giảm giá, của các đơn chưa bị huỷ — không
-            phải doanh thu đã quyết toán. Sắp xếp theo đơn gần nhất sẽ đặt khách chưa từng đặt hàng
-            xuống cuối danh sách, thay vì giả định họ đã đặt hàng từ lâu.
-          </p>
-
-          <p>
-            Xuất CSV: mỗi dòng là một khách hàng (tên, điện thoại, email, số đơn, giá trị đơn, ngày
-            đặt đầu tiên và gần nhất, trạng thái mới nhất).
-          </p>
-          <p role="note" className="text-amber-700 dark:text-amber-500">
-            <strong className="font-semibold">Tệp này chứa dữ liệu cá nhân.</strong> Tên, số điện
-            thoại và địa chỉ email không còn được bảo vệ bởi quyền truy cập của ứng dụng ngay khi
-            tải xuống. Hãy lưu trữ ở nơi bạn an tâm lưu một danh sách khách hàng.
-          </p>
-        </div>
-      </details>
-
       {rows.length === 0 ? (
         <div className={adminSubtleClassName}>
           <p className={adminPanelTitleClassName}>
@@ -230,7 +197,11 @@ export default async function CustomersPage({
                     <dt className="text-muted-foreground">Đơn đã huỷ</dt>
                     <dd className="tabular-nums">{customer.cancelledCount}</dd>
                     <dt className="text-muted-foreground">Thanh toán gần nhất</dt>
-                    <dd>{customer.latestPaymentStatus ? statusLabel(customer.latestPaymentStatus) : 'chưa ghi nhận'}</dd>
+                    <dd>
+                      {customer.latestPaymentStatus
+                        ? statusLabel(customer.latestPaymentStatus)
+                        : 'chưa ghi nhận'}
+                    </dd>
                   </dl>
 
                   {customer.possibleDuplicatePhone && (

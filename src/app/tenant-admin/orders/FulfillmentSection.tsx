@@ -223,18 +223,18 @@ export function FulfillmentSection({
         totalCount={totalCount}
       />
 
-      <section aria-labelledby="scope" className={adminSubtleClassName}>
-        <h3 id="scope" className={adminPanelTitleClassName}>
-          Mục này không phải
-        </h3>
-        <p className="text-xs text-muted-foreground">
+      <details className="admin-glass px-5 py-3">
+        <summary className="cursor-pointer text-sm font-medium">
+          Giới hạn dữ liệu của trang này
+        </summary>
+        <p className="mt-2 text-xs text-muted-foreground">
           Đây là hàng đợi nội bộ, không phải hệ thống vận chuyển hay đối tác giao hàng. Không có mã
           vận đơn, không theo dõi được lấy hàng, vận chuyển, giao thành công, giao thất bại, trả
           hàng, hoàn tiền hay thu hộ COD. &ldquo;Đã hoàn tất&rdquo; đúng nghĩa là trạng thái đơn
           hàng, không phải &ldquo;đã gửi đi&rdquo; hay &ldquo;đã giao tới khách&rdquo;. Tồn kho đã
           được giữ chỗ ngay khi đặt hàng, nên không hiển thị như một lý do chặn ở đây.
         </p>
-      </section>
+      </details>
     </div>
   );
 }

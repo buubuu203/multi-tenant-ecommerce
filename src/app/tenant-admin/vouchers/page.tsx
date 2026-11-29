@@ -3,7 +3,7 @@ import { requireTenantAdmin } from '@/lib/auth/require-tenant-admin';
 import { listVouchers } from '@/lib/voucher-mutations';
 import { getScopedDb } from '@/lib/db/tenant-db';
 import { AdminPageHeader } from '../AdminPageHeader';
-import { adminPageClassName, adminDividedListClassName, adminEyebrowClassName } from '../styles';
+import { adminPageClassName, adminDividedListClassName } from '../styles';
 import { VoucherForm, VoucherRow } from './VoucherClient';
 
 export const dynamic = 'force-dynamic';
@@ -54,17 +54,6 @@ export default async function VouchersPage() {
         <h2 className="text-lg font-semibold">Tạo khuyến mãi</h2>
         <VoucherForm products={productOptions} />
       </section>
-
-      {/* Board 20 review note: "Khách chưa thấy danh sách mã công khai...
-          Admin cần nhãn để Ops không kỳ vọng sai." Giai đoạn 1 chưa có
-          trang liệt kê voucher công khai trên storefront — chỉ nói đúng
-          trạng thái hiện tại, không hứa trước một tính năng chưa có. */}
-      <p className="admin-glass p-4 text-xs text-muted-foreground">
-        <span className={adminEyebrowClassName}>Chưa hiển thị cho khách</span>
-        <br />
-        Cửa hàng hiện chưa có trang liệt kê các mã đang chạy — khách chỉ áp dụng được khi tự nhập
-        đúng mã (hoặc khuyến mãi tự động tự tính ở giỏ hàng).
-      </p>
     </div>
   );
 }

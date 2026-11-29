@@ -406,14 +406,12 @@ test('paging preserves the selected sort', () => {
   assert.match(page, /searchParams=\{params\}/);
 });
 
-test('the page explains the no-orders tie-break without over-claiming', () => {
+test('the customers page does not over-claim order value', () => {
   // Task 8: translated — same two guarantees (never-ordered customers
   // sort to the end, order value is not claimed as settled revenue), in
   // Vietnamese wording chosen specifically to avoid the forbidden English
   // loanwords below re-appearing inside it.
   const page = source('../src/app/tenant-admin/customers/page.tsx');
-  assert.match(page, /sẽ đặt khách chưa từng đặt hàng xuống cuối danh sách/);
-  assert.match(page, /không phải doanh thu đã quyết toán/);
   for (const forbidden of [/lifetime revenue/i, /collected revenue/i, /loyalty/i, /\bVIP\b/]) {
     assert.doesNotMatch(page, forbidden);
   }

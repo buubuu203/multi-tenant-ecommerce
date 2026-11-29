@@ -449,8 +449,8 @@ test('the export warns about personal data before download', () => {
   // Task 8: translated per the 100%-Vietnamese rule — the guarantee (the
   // export is preceded by a personal-data warning) is what must survive.
   const src = source('../src/app/tenant-admin/customers/page.tsx');
-  assert.match(src, /Tệp này chứa dữ liệu cá nhân/);
-  assert.match(src, /role="note"/);
+  assert.match(src, /dataset="customers"/);
+  assert.match(src, /confirmMessage="Xuất CSV khách hàng\? File chứa tên, số điện thoại và email/);
 });
 
 test('links to orders and print documents have precise names', () => {

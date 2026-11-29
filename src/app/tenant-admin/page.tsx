@@ -310,7 +310,9 @@ export default async function TenantAdminOverviewPage({
             {PERIODS.map((option) => (
               <Link
                 key={option}
-                href={option === 'last_30_days' ? '/tenant-admin' : `/tenant-admin?period=${option}`}
+                href={
+                  option === 'last_30_days' ? '/tenant-admin' : `/tenant-admin?period=${option}`
+                }
                 aria-current={period === option ? 'true' : undefined}
                 className={periodChipClass(period === option)}
               >
@@ -427,10 +429,6 @@ export default async function TenantAdminOverviewPage({
             </div>
           ))}
         </dl>
-        <p className="text-xs text-muted-foreground">
-          Đơn đã hủy vẫn được đếm ở đây nhưng không tính vào giá trị đơn hàng, vì vậy hai con số có
-          thể lệch nhau.
-        </p>
       </section>
     </div>
   );
