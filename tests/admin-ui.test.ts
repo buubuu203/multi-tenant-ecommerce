@@ -394,8 +394,11 @@ test('the nav list is rendered once, so no duplicate links reach assistive tech'
   // breakpoints — a second copy of every link would be a second set of
   // tab stops and duplicate accessible names.
   const src = readCode('src/app/tenant-admin/AdminNav.tsx');
-  assert.equal((src.match(/GROUPS\.map\(/g) ?? []).length, 1, 'one render of the groups');
-  assert.match(src, /\$\{open \? "flex" : "hidden"\} flex-col gap-4 lg:flex/);
+  assert.equal((src.match(/groups\.map\(/g) ?? []).length, 1, 'one render of the groups');
+  // Desktop sidebar is hidden (display:none) below lg; the drawer only
+  // mounts while open, so the two copies are never exposed together.
+  assert.match(src, /className="hidden flex-col gap-4 lg:flex"/);
+  assert.match(src, /\{open && \(|\{open \?/);
 });
 
 test('the active route is not signalled by colour alone', () => {
@@ -586,9 +589,9 @@ test('storefront banners and admin crops use a consistent 16:5 ratio', () => {
 });
 
 test('the shipping amount field names its currency and its zero case', () => {
-  const src = readCode('src/app/tenant-admin/shipping/page.tsx');
-  assert.match(src, /in VND/);
-  assert.match(src, /0 for free shipping/);
+  const vi = readCode('src/lib/i18n/dictionaries/vi.json');
+  assert.match(vi, /"shippingBaseAmountLabel": "Mức cơ bản \(VND\)"/);
+  assert.match(vi, /Nhập 0 chỉ bỏ mức cơ bản/);
 });
 
 test('branding separates store identity from its uploaded assets', () => {
@@ -1284,5 +1287,5 @@ test('the customer detail route stays reachable from the list', () => {
   const list = readCode('src/app/tenant-admin/customers/page.tsx');
   assert.match(list, /\/tenant-admin\/customers\/\$\{customer\.id\}/);
   const nav = readCode('src/app/tenant-admin/AdminNav.tsx');
-  assert.match(nav, /\["\/tenant-admin\/customers", "Customers"\]/);
+  assert.match(nav, /href: "\/tenant-admin\/customers", key: "customers"/);
 });
