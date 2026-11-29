@@ -54,47 +54,53 @@ export function OrderSummaryDocument({ order }: { order: PrintableOrder }) {
         </section>
       </div>
 
-      <table className="w-full border-collapse text-left text-xs">
-        <thead>
-          <tr className="border-b border-foreground">
-            <th scope="col" className="py-1.5 pr-2 font-semibold">
-              Sản phẩm
-            </th>
-            <th scope="col" className="py-1.5 pr-2 font-semibold">
-              SKU
-            </th>
-            <th scope="col" className="py-1.5 pr-2 text-right font-semibold">
-              SL
-            </th>
-            <th scope="col" className="py-1.5 pr-2 text-right font-semibold">
-              Đơn giá
-            </th>
-            <th scope="col" className="py-1.5 text-right font-semibold">
-              Thành tiền
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {order.items.map((item, index) => (
-            <tr key={index} className="order-print-row border-b border-border">
-              <td className="py-1.5 pr-2 align-top break-words">
-                <span className="font-medium">{item.productName}</span>
-                {item.combinationLabel && (
-                  <span className="block text-muted-foreground">{item.combinationLabel}</span>
-                )}
-              </td>
-              <td className="py-1.5 pr-2 align-top font-mono break-all">{item.sku ?? '—'}</td>
-              <td className="py-1.5 pr-2 text-right align-top tabular-nums">{item.quantity}</td>
-              <td className="py-1.5 pr-2 text-right align-top tabular-nums">
-                {formatVnd(item.unitPrice)}
-              </td>
-              <td className="py-1.5 text-right align-top tabular-nums">
-                {formatVnd(item.lineTotal)}
-              </td>
+      {/* Five columns (Sản phẩm/SKU/SL/Đơn giá/Thành tiền) can get tight at
+          a 390px screen width before printing — overflow-x-auto matches
+          OrderDetailView's own item table, so the page scrolls the table
+          alone instead of the whole sheet overflowing horizontally. */}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left text-xs">
+          <thead>
+            <tr className="border-b border-foreground">
+              <th scope="col" className="py-1.5 pr-2 font-semibold">
+                Sản phẩm
+              </th>
+              <th scope="col" className="py-1.5 pr-2 font-semibold">
+                SKU
+              </th>
+              <th scope="col" className="py-1.5 pr-2 text-right font-semibold">
+                SL
+              </th>
+              <th scope="col" className="py-1.5 pr-2 text-right font-semibold">
+                Đơn giá
+              </th>
+              <th scope="col" className="py-1.5 text-right font-semibold">
+                Thành tiền
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {order.items.map((item, index) => (
+              <tr key={index} className="order-print-row border-b border-border">
+                <td className="py-1.5 pr-2 align-top break-words">
+                  <span className="font-medium">{item.productName}</span>
+                  {item.combinationLabel && (
+                    <span className="block text-muted-foreground">{item.combinationLabel}</span>
+                  )}
+                </td>
+                <td className="py-1.5 pr-2 align-top font-mono break-all">{item.sku ?? '—'}</td>
+                <td className="py-1.5 pr-2 text-right align-top tabular-nums">{item.quantity}</td>
+                <td className="py-1.5 pr-2 text-right align-top tabular-nums">
+                  {formatVnd(item.unitPrice)}
+                </td>
+                <td className="py-1.5 text-right align-top tabular-nums">
+                  {formatVnd(item.lineTotal)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {/* Totals stay together across a page break. */}
       <section aria-labelledby="totals" className="order-print-totals ml-auto w-full sm:w-72">
