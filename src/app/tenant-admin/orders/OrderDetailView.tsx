@@ -5,12 +5,12 @@ import { markManualPaymentReceivedAction, updateOrderStatusAction } from '../act
 import { ActionForm } from '@/components/ActionForm';
 import { OrderStatusForm } from '../OrderStatusForm';
 import { formatVnd } from '../format';
+import { statusLabel } from '../StatusBadge';
 import { DOCUMENT_TITLE } from '@/lib/order-print';
 import {
   adminPanelClassName,
   adminButtonSecondaryClassName,
   adminPanelTitleClassName,
-  adminSubtleClassName,
   adminHelpTextClassName,
   adminEyebrowClassName,
 } from '../styles';
@@ -62,7 +62,8 @@ function localizeSummary(summary: string): string {
     return `${placed[1]} sản phẩm · ${method.toLowerCase()}${placed[3] ? ` · mã giảm −${placed[3]}` : ''}`;
   }
   const status = /^Status changed from (\w+) to (\w+)$/.exec(summary);
-  if (status) return `Đổi trạng thái từ ${status[1]} sang ${status[2]}`;
+  if (status)
+    return `Đổi trạng thái từ ${statusLabel(status[1]).toLowerCase()} sang ${statusLabel(status[2]).toLowerCase()}`;
   const released = /^Released reserved stock for (\d+) item\(s\) after cancellation$/.exec(summary);
   if (released) return `Đã hoàn lại tồn kho giữ chỗ cho ${released[1]} sản phẩm sau khi hủy đơn`;
   return summary;
@@ -124,10 +125,6 @@ export function OrderDetailView({
               </>
             )}
           </div>
-          <p className="text-xs text-muted-foreground">
-            Đánh dấu hoàn tất sẽ trừ số lượng tồn kho đã giữ cho đơn này. Việc này không có nghĩa là
-            đơn đã được gửi đi hay đã giao tới khách, và cũng không xác nhận đã nhận được tiền.
-          </p>
         </section>
       )}
 
@@ -151,13 +148,22 @@ export function OrderDetailView({
                     <th scope="col" className="py-1.5 font-medium">
                       Sản phẩm
                     </th>
-                    <th scope="col" className="py-1.5 text-right font-medium">
+                    <th
+                      scope="col"
+                      className="py-1.5 pl-4 text-right font-medium whitespace-nowrap"
+                    >
                       SL
                     </th>
-                    <th scope="col" className="py-1.5 text-right font-medium">
+                    <th
+                      scope="col"
+                      className="py-1.5 pl-4 text-right font-medium whitespace-nowrap"
+                    >
                       Đơn giá
                     </th>
-                    <th scope="col" className="py-1.5 text-right font-medium">
+                    <th
+                      scope="col"
+                      className="py-1.5 pl-4 text-right font-medium whitespace-nowrap"
+                    >
                       Thành tiền
                     </th>
                   </tr>
@@ -166,27 +172,49 @@ export function OrderDetailView({
                   {order.items.map((line, index) => (
                     <tr key={index}>
                       <th scope="row" className="py-2 pr-3 text-left font-normal">
-                        {/* The link the list never had: straight to the product. */}
-                        <Link
-                          href={`/tenant-admin/catalog?product=${line.productId}`}
-                          className="font-medium break-words underline"
-                        >
-                          {line.productName}
-                        </Link>
-                        {line.combinationLabel && (
-                          <span className="block text-xs text-muted-foreground">
-                            {line.combinationLabel}
+                        <div className="flex items-center gap-3">
+                          <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-surface-muted">
+                            {line.imageUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element -- deliberate: no image-optimization infra
+                              <img
+                                src={line.imageUrl}
+                                alt=""
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <span className="text-xs text-muted-foreground">—</span>
+                            )}
                           </span>
-                        )}
-                        {line.sku && (
-                          <span className="block font-mono text-xs text-muted-foreground">
-                            {line.sku}
-                          </span>
-                        )}
+                          <div className="min-w-0">
+                            {/* The link the list never had: straight to the product. */}
+                            <Link
+                              href={`/tenant-admin/catalog?product=${line.productId}`}
+                              className="font-medium break-words underline"
+                            >
+                              {line.productName}
+                            </Link>
+                            {line.combinationLabel && (
+                              <span className="block text-xs text-muted-foreground">
+                                {line.combinationLabel}
+                              </span>
+                            )}
+                            {line.sku && (
+                              <span className="block font-mono text-xs text-muted-foreground">
+                                {line.sku}
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       </th>
-                      <td className="py-2 text-right tabular-nums">{line.quantity}</td>
-                      <td className="py-2 text-right tabular-nums">{formatVnd(line.unitPrice)}</td>
-                      <td className="py-2 text-right tabular-nums">{formatVnd(line.lineTotal)}</td>
+                      <td className="py-2 pl-4 text-right whitespace-nowrap tabular-nums">
+                        {line.quantity}
+                      </td>
+                      <td className="py-2 pl-4 text-right whitespace-nowrap tabular-nums">
+                        {formatVnd(line.unitPrice)}
+                      </td>
+                      <td className="py-2 pl-4 text-right whitespace-nowrap tabular-nums">
+                        {formatVnd(line.lineTotal)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -195,7 +223,7 @@ export function OrderDetailView({
                     <th scope="row" colSpan={3} className="py-1.5 text-right font-normal">
                       Tạm tính
                     </th>
-                    <td className="py-1.5 text-right tabular-nums">
+                    <td className="py-1.5 pl-4 text-right whitespace-nowrap tabular-nums">
                       {formatVnd(order.totals.subtotal)}
                     </td>
                   </tr>
@@ -203,7 +231,7 @@ export function OrderDetailView({
                     <th scope="row" colSpan={3} className="py-1.5 text-right font-normal">
                       Vận chuyển
                     </th>
-                    <td className="py-1.5 text-right tabular-nums">
+                    <td className="py-1.5 pl-4 text-right whitespace-nowrap tabular-nums">
                       {formatVnd(order.totals.shipping)}
                     </td>
                   </tr>
@@ -225,17 +253,13 @@ export function OrderDetailView({
                     <th scope="row" colSpan={3} className="py-1.5 text-right font-semibold">
                       Tổng cộng
                     </th>
-                    <td className="py-1.5 text-right font-semibold tabular-nums">
+                    <td className="py-1.5 pl-4 text-right font-semibold whitespace-nowrap tabular-nums">
                       {formatVnd(order.totals.total)}
                     </td>
                   </tr>
                 </tfoot>
               </table>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Giá được chụp lại tại thời điểm đặt hàng, đã gồm giảm giá (nếu có). Giá trong catalog
-              đổi sau đó không bao giờ làm thay đổi đơn này.
-            </p>
           </section>
 
           <section aria-labelledby="timeline" className={adminPanelClassName}>
@@ -327,11 +351,6 @@ export function OrderDetailView({
                 {order.shipping.note}
               </p>
             )}
-
-            <p className="text-xs text-muted-foreground">
-              Chụp lại đúng lúc khách đặt hàng. Đây là những gì khách tự gõ, chưa từng được xác thực
-              qua dịch vụ địa chỉ, và không đổi sau khi đơn đã đặt.
-            </p>
           </section>
 
           <section aria-labelledby="payment" className={adminPanelClassName}>
@@ -371,11 +390,6 @@ export function OrderDetailView({
                 đời.
               </p>
             )}
-            <p className="text-xs text-muted-foreground">
-              {order.paymentMethod === 'cod'
-                ? 'Thanh toán COD luôn ở trạng thái chờ vĩnh viễn: tiền mặt được tất toán với đơn vị giao hàng và hệ thống này không bao giờ biết kết quả.'
-                : 'Thanh toán thành công nghĩa là ứng dụng đã nhận được xác nhận từ nhà cung cấp và số tiền khớp. Điều này không chứng minh tiền đã về tới tài khoản ngân hàng.'}
-            </p>
           </section>
 
           {/* Board 28: two DOCUMENTS now, not three — PRINT_DOCUMENTS still has
@@ -403,24 +417,9 @@ export function OrderDetailView({
                 </Link>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground">
-              Mở hộp thoại in của trình duyệt. Không chứng từ nào là hoá đơn VAT hay vận đơn chính
-              thức của hãng vận chuyển.
-            </p>
           </section>
         </div>
       </div>
-
-      <section aria-labelledby="scope" className={adminSubtleClassName}>
-        <h3 id="scope" className={adminPanelTitleClassName}>
-          Trang này không hiển thị gì
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          Hệ thống này không có đơn vị vận chuyển, mã vận đơn, xác nhận giao hàng, trả hàng hay hoàn
-          tiền, nên không mục nào trong số đó xuất hiện ở đây. &ldquo;Đã hoàn tất&rdquo; là một thao
-          tác trừ tồn kho nội bộ, không phải việc đã gửi hàng.
-        </p>
-      </section>
     </>
   );
 }

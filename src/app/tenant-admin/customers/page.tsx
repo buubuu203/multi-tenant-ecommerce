@@ -11,7 +11,7 @@ import {
   isCustomerSort,
 } from '@/lib/customer-queries';
 import { AdminPageHeader } from '../AdminPageHeader';
-import { StatusBadge, toneForStatus } from '../StatusBadge';
+import { StatusBadge, statusLabel, toneForStatus } from '../StatusBadge';
 import { formatVnd } from '../format';
 import { ExportCsvButton } from '../ExportCsvButton';
 import { Pagination } from '../Pagination';
@@ -230,7 +230,7 @@ export default async function CustomersPage({
                     <dt className="text-muted-foreground">Đơn đã huỷ</dt>
                     <dd className="tabular-nums">{customer.cancelledCount}</dd>
                     <dt className="text-muted-foreground">Thanh toán gần nhất</dt>
-                    <dd>{customer.latestPaymentStatus ?? 'chưa ghi nhận'}</dd>
+                    <dd>{customer.latestPaymentStatus ? statusLabel(customer.latestPaymentStatus) : 'chưa ghi nhận'}</dd>
                   </dl>
 
                   {customer.possibleDuplicatePhone && (

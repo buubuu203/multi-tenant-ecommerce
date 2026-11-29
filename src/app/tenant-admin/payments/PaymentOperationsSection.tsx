@@ -12,7 +12,7 @@ import {
   REVIEW_REASON_LABEL,
   type ReconciliationCategory,
 } from '@/lib/payment-reconciliation';
-import { StatusBadge, type BadgeTone } from '../StatusBadge';
+import { StatusBadge, statusLabel, type BadgeTone } from '../StatusBadge';
 import { formatVnd } from '../format';
 import {
   adminPanelClassName,
@@ -414,7 +414,7 @@ export async function PaymentOperationsSection({
                     <dt className="text-muted-foreground">Nhà cung cấp</dt>
                     <dd>{row.provider}</dd>
                     <dt className="text-muted-foreground">Trạng thái đơn</dt>
-                    <dd>{row.orderStatus}</dd>
+                    <dd>{statusLabel(row.orderStatus)}</dd>
                     <dt className="text-muted-foreground">Mở lúc</dt>
                     <dd className="tabular-nums">
                       {row.createdAt.toISOString().slice(0, 16).replace('T', ' ')}

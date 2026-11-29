@@ -97,6 +97,14 @@ export function PackingAndShippingDocument({ order }: { order: PrintableOrder })
                 aria-hidden="true"
               />
               <span className="sr-only">Ô tích đã soát</span>
+              {item.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element -- print document, no image-optimization infra
+                <img
+                  src={item.imageUrl}
+                  alt=""
+                  className="size-12 shrink-0 rounded border border-border object-cover"
+                />
+              )}
               <span>
                 <span className="font-medium">{item.productName}</span>
                 {item.combinationLabel && (

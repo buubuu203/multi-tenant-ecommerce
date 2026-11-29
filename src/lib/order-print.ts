@@ -41,6 +41,8 @@ export const DOCUMENT_TITLE: Record<PrintDocument, string> = {
 
 export type PrintLineItem = {
   productName: string;
+  /** First product image, so packing staff can recognise the item. */
+  imageUrl: string | null;
   /** "Color: Red / Size: S", or null for a simple product. */
   combinationLabel: string | null;
   /** The merchant's own SKU. Null when the variant has none. */
@@ -146,7 +148,18 @@ export async function getOrderForPrint(
               // weightGrams lives on Product (one estimate per product, not
               // per variant) — the same field checkout's own shipping-fee
               // estimate reads.
-              product: { select: { name: true, weightGrams: true } },
+              product: {
+                select: {
+                  name: true,
+                  weightGrams: true,
+                  media: {
+                    where: { type: 'image' },
+                    orderBy: { sortOrder: 'asc' },
+                    take: 1,
+                    select: { url: true },
+                  },
+                },
+              },
               optionValues: { select: { variantOptionId: true, variantOptionValueId: true } },
             },
           },
@@ -171,6 +184,7 @@ export async function getOrderForPrint(
 
   const items: PrintLineItem[] = order.items.map((item) => ({
     productName: item.productVariant.product.name,
+    imageUrl: item.productVariant.product.media[0]?.url ?? null,
     combinationLabel: formatCombination(
       item.productVariant.optionValues,
       optionNameById,
