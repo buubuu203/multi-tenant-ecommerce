@@ -87,7 +87,7 @@ export type PrintableOrder = {
     /** No currency column exists; this market is VND-only. */
     currency: 'VND';
   };
-  voucher: { code: string; discount: number } | null;
+  voucher: { code: string | null; discount: number } | null;
   /** Sum of quantities, for the packing slip and the handoff note. */
   totalUnits: number;
   /** Sum of each line's variant weightGrams × quantity — an ESTIMATE, the
@@ -216,7 +216,7 @@ export async function getOrderForPrint(
       amount: shipping,
     },
     items,
-    voucher: order.voucherCode ? { code: order.voucherCode, discount: voucherDiscount } : null,
+    voucher: voucherDiscount > 0 ? { code: order.voucherCode, discount: voucherDiscount } : null,
     totals: { subtotal, shipping, voucherDiscount, total, currency: 'VND' },
     totalUnits: items.reduce((sum, item) => sum + item.quantity, 0),
     totalWeightGrams: items.reduce((sum, item) => sum + item.weightGrams, 0),

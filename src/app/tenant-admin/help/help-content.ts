@@ -70,7 +70,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         term: 'Giá trị đơn hàng (30 ngày)',
         meaning:
-          'Tổng tiền hàng cộng phí vận chuyển của các đơn chưa bị huỷ. Đây là giá trị đơn hàng, không phải doanh thu đã thu: trong đó có cả đơn khách chưa trả tiền.',
+          'Tổng tiền hàng cộng phí vận chuyển, trừ giảm giá, của các đơn chưa bị huỷ. Đây là giá trị đơn hàng, không phải doanh thu đã thu: trong đó có cả đơn khách chưa trả tiền.',
       },
       {
         term: 'Cần chú ý',
@@ -240,7 +240,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         term: 'Giá trị đơn',
         meaning:
-          'Tiền hàng cộng phí vận chuyển của các đơn chưa huỷ. Có tính cả đơn khách chưa trả tiền. Đây không phải doanh thu đã thu.',
+          'Tiền hàng cộng phí vận chuyển, trừ giảm giá, của các đơn chưa huỷ. Có tính cả đơn khách chưa trả tiền. Đây không phải doanh thu đã thu.',
       },
       {
         term: 'Trùng số điện thoại',
@@ -457,7 +457,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         term: 'Giá trị đơn',
         meaning:
-          'Tiền hàng cộng phí vận chuyển của các đơn chưa huỷ, tính cả đơn khách chưa trả tiền. Đây KHÔNG phải doanh thu đã thu được.',
+          'Tiền hàng cộng phí vận chuyển, trừ giảm giá, của các đơn chưa huỷ, tính cả đơn khách chưa trả tiền. Đây KHÔNG phải doanh thu đã thu được.',
       },
       {
         term: 'Thanh toán thành công',

@@ -59,7 +59,9 @@ function OrderDetails({ order }: { order: CustomerOrderView }) {
     >
       <div className="px-4 py-4 sm:px-6" style={{ borderBottom: '1px solid var(--divider)' }}>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-xs">{dict.orders.order} {order.id}</span>
+          <span className="font-mono text-xs">
+            {dict.orders.order} {order.id}
+          </span>
           <span
             className={`rounded-full border px-2 py-0.5 text-xs font-medium capitalize ${ORDER_STATUS_BADGE[order.status] ?? 'border-border'}`}
           >
@@ -94,7 +96,9 @@ function OrderDetails({ order }: { order: CustomerOrderView }) {
                 .join(', ')}
             </p>
             {order.shippingNote && (
-              <p className="mt-1 text-xs text-muted-foreground">{dict.orders.note} {order.shippingNote}</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {dict.orders.note} {order.shippingNote}
+              </p>
             )}
           </div>
         </div>
@@ -105,7 +109,8 @@ function OrderDetails({ order }: { order: CustomerOrderView }) {
               {dict.orders.items}
             </h4>
             <span className="text-xs text-muted-foreground">
-              {order.items.length} {order.items.length === 1 ? dict.orders.item : dict.orders.items_plural}
+              {order.items.length}{' '}
+              {order.items.length === 1 ? dict.orders.item : dict.orders.items_plural}
             </span>
           </div>
           <div className="mt-2 overflow-x-auto rounded-xl border border-border">
@@ -175,14 +180,20 @@ function OrderDetails({ order }: { order: CustomerOrderView }) {
             <span className="money">{formatVnd(order.subtotal)}</span>
           </div>
           <div className="flex items-center justify-between text-muted-foreground">
-            <span>{dict.cart.shipping}{order.shippingMethodName ? ` (${order.shippingMethodName})` : ''}</span>
+            <span>
+              {dict.cart.shipping}
+              {order.shippingMethodName ? ` (${order.shippingMethodName})` : ''}
+            </span>
             <span className="money">
               {order.shippingAmount === 0 ? dict.common.free : formatVnd(order.shippingAmount)}
             </span>
           </div>
-          {order.voucherCode && order.voucherDiscount > 0 && (
+          {order.voucherDiscount > 0 && (
             <div className="flex items-center justify-between text-green-700">
-              <span>{(dict.voucher as Record<string, string>).discount} ({order.voucherCode})</span>
+              <span>
+                {(dict.voucher as Record<string, string>).discount}
+                {order.voucherCode ? ` (${order.voucherCode})` : ''}
+              </span>
               <span className="money">−{formatVnd(order.voucherDiscount)}</span>
             </div>
           )}
@@ -202,19 +213,13 @@ function OrderDetails({ order }: { order: CustomerOrderView }) {
       {paymentInstructions?.type === 'bank_transfer' && (
         <div className="border-t border-border bg-amber-50/60 p-4 text-sm sm:p-6">
           <p className="font-medium">{paymentInstructions.title}</p>
-          {paymentInstructions.bankName && (
-            <p className="mt-1">{paymentInstructions.bankName}</p>
-          )}
-          {(paymentInstructions.accountNumber ||
-            paymentInstructions.virtualAccountNumber) && (
+          {paymentInstructions.bankName && <p className="mt-1">{paymentInstructions.bankName}</p>}
+          {(paymentInstructions.accountNumber || paymentInstructions.virtualAccountNumber) && (
             <p className="font-mono">
-              {paymentInstructions.virtualAccountNumber ??
-                paymentInstructions.accountNumber}
+              {paymentInstructions.virtualAccountNumber ?? paymentInstructions.accountNumber}
             </p>
           )}
-          {paymentInstructions.accountHolder && (
-            <p>{paymentInstructions.accountHolder}</p>
-          )}
+          {paymentInstructions.accountHolder && <p>{paymentInstructions.accountHolder}</p>}
           {paymentInstructions.qrCodeUrl && (
             // eslint-disable-next-line @next/next/no-img-element -- provider-hosted QR image, not a static asset
             <img
@@ -256,7 +261,13 @@ const segWrapClassName = 'seg';
 // Order ID + email — the strongest lookup: a high-entropy order id plus
 // the checkout email, unchanged from before Order Lookup by phone/name
 // existed.
-function SingleOrderLookupByEmail({ fixedOrderId, defaultEmail }: { fixedOrderId?: string; defaultEmail?: string }) {
+function SingleOrderLookupByEmail({
+  fixedOrderId,
+  defaultEmail,
+}: {
+  fixedOrderId?: string;
+  defaultEmail?: string;
+}) {
   const [state, formAction, pending] = useActionState(lookupOrderAction, null);
   const dict = useDictionary();
 
@@ -285,11 +296,7 @@ function SingleOrderLookupByEmail({ fixedOrderId, defaultEmail }: { fixedOrderId
             className={inputClassName}
           />
         </label>
-        <button
-          type="submit"
-          disabled={pending}
-          className={submitButtonClassName}
-        >
+        <button type="submit" disabled={pending} className={submitButtonClassName}>
           {pending ? dict.orders.lookingUp : dict.orders.viewOrder}
         </button>
       </form>
@@ -324,13 +331,14 @@ function SingleOrderLookupByPhone({ fixedOrderId }: { fixedOrderId?: string }) {
         )}
         <label className="flex flex-col gap-1.5">
           {dict.orders.phoneUsedAtCheckout}
-          <input type="tel" name="phone" placeholder={dict.checkout.phonePlaceholder} className={inputClassName} />
+          <input
+            type="tel"
+            name="phone"
+            placeholder={dict.checkout.phonePlaceholder}
+            className={inputClassName}
+          />
         </label>
-        <button
-          type="submit"
-          disabled={pending}
-          className={submitButtonClassName}
-        >
+        <button type="submit" disabled={pending} className={submitButtonClassName}>
           {pending ? dict.orders.lookingUp : dict.orders.viewOrder}
         </button>
       </form>
@@ -345,7 +353,13 @@ function SingleOrderLookupByPhone({ fixedOrderId }: { fixedOrderId?: string }) {
 // they remember (email or phone) — both are the SAME security bar (order
 // id + one checkout-time field), so this is purely "which field do you
 // have handy," never a weaker fallback.
-function SingleOrderLookup({ fixedOrderId, defaultEmail }: { fixedOrderId?: string; defaultEmail?: string }) {
+function SingleOrderLookup({
+  fixedOrderId,
+  defaultEmail,
+}: {
+  fixedOrderId?: string;
+  defaultEmail?: string;
+}) {
   const [verifyBy, setVerifyBy] = useState<'email' | 'phone'>('email');
   const dict = useDictionary();
 
@@ -397,11 +411,7 @@ function OrderHistoryByEmail() {
             className={inputClassName}
           />
         </label>
-        <button
-          type="submit"
-          disabled={pending}
-          className={submitButtonClassName}
-        >
+        <button type="submit" disabled={pending} className={submitButtonClassName}>
           {pending ? dict.orders.lookingUp : dict.orders.viewMyOrders}
         </button>
       </form>
@@ -431,20 +441,24 @@ function OrderHistoryByNameAndPhone() {
       <form action={formAction} className="flex flex-col gap-4 text-sm">
         <label className="flex flex-col gap-1.5">
           {dict.orders.fullNameUsedAtCheckout}
-          <input type="text" name="name" placeholder={dict.checkout.namePlaceholder} className={inputClassName} />
+          <input
+            type="text"
+            name="name"
+            placeholder={dict.checkout.namePlaceholder}
+            className={inputClassName}
+          />
         </label>
         <label className="flex flex-col gap-1.5">
           {dict.orders.phoneUsedAtCheckout}
-          <input type="tel" name="phone" placeholder={dict.checkout.phonePlaceholder} className={inputClassName} />
+          <input
+            type="tel"
+            name="phone"
+            placeholder={dict.checkout.phonePlaceholder}
+            className={inputClassName}
+          />
         </label>
-        <p className="text-xs text-muted-foreground">
-          {dict.orders.namePhoneDisclaimer}
-        </p>
-        <button
-          type="submit"
-          disabled={pending}
-          className={submitButtonClassName}
-        >
+        <p className="text-xs text-muted-foreground">{dict.orders.namePhoneDisclaimer}</p>
+        <button type="submit" disabled={pending} className={submitButtonClassName}>
           {pending ? dict.orders.lookingUp : dict.orders.viewMyOrders}
         </button>
       </form>

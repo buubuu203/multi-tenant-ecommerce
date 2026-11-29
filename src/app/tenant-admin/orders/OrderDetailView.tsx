@@ -214,7 +214,7 @@ export function OrderDetailView({
                         colSpan={3}
                         className="py-1.5 text-right font-normal text-green-700"
                       >
-                        Khuyến mãi ({order.voucher.code})
+                        {order.voucher.code ? `Giảm giá (${order.voucher.code})` : 'Giảm giá'}
                       </th>
                       <td className="py-1.5 text-right tabular-nums text-green-700">
                         −{formatVnd(order.voucher.discount)}

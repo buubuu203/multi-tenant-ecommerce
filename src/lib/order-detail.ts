@@ -64,7 +64,8 @@ export type OrderDetail = {
     amount: number;
   };
   items: OrderDetailLine[];
-  voucher: { code: string; discount: number } | null;
+  /** Present whenever a discount was taken; `code` is null if only the amount was recorded. */
+  voucher: { code: string | null; discount: number } | null;
   totals: { subtotal: number; shipping: number; voucherDiscount: number; total: number; currency: 'VND' };
   totalUnits: number;
   timeline: OrderTimelineEntry[];
@@ -182,7 +183,7 @@ export async function getOrderDetail(
       amount: order.shippingAmount,
     },
     items,
-    voucher: order.voucherCode ? { code: order.voucherCode, discount: voucherDiscount } : null,
+    voucher: voucherDiscount > 0 ? { code: order.voucherCode, discount: voucherDiscount } : null,
     totals: {
       subtotal,
       shipping: order.shippingAmount,

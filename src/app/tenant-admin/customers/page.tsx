@@ -146,9 +146,9 @@ export default async function CustomersPage({
 
           <p>
             Tìm theo số điện thoại khớp cả dạng <code>0912…</code> và <code>+84912…</code>. Giá trị
-            đơn hàng là tiền hàng cộng phí vận chuyển của các đơn chưa bị huỷ — không phải doanh thu
-            đã quyết toán. Sắp xếp theo đơn gần nhất sẽ đặt khách chưa từng đặt hàng xuống cuối danh
-            sách, thay vì giả định họ đã đặt hàng từ lâu.
+            đơn hàng là tiền hàng cộng phí vận chuyển, trừ giảm giá, của các đơn chưa bị huỷ — không
+            phải doanh thu đã quyết toán. Sắp xếp theo đơn gần nhất sẽ đặt khách chưa từng đặt hàng
+            xuống cuối danh sách, thay vì giả định họ đã đặt hàng từ lâu.
           </p>
 
           <p>

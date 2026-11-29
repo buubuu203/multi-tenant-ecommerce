@@ -54,6 +54,7 @@ export const ORDER_EXPORT_HEADERS = [
   "items",
   "subtotal_vnd",
   "shipping_amount_vnd",
+  "voucher_discount_vnd",
   "total_vnd",
 ] as const;
 
@@ -109,6 +110,7 @@ export async function buildOrdersExport(tenantId: string): Promise<ExportTable> 
         items,
         formatCsvAmount(order.subtotal),
         formatCsvAmount(order.shippingAmount),
+        formatCsvAmount(order.voucherDiscount),
         formatCsvAmount(order.total),
       ]);
     }

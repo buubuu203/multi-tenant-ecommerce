@@ -237,6 +237,7 @@ export async function listFulfillmentQueue(
         paymentMethod: true,
         shippingMethodName: true,
         shippingAmount: true,
+        voucherDiscount: true,
         shippingDistrict: true,
         shippingCity: true,
         createdAt: true,
@@ -275,7 +276,7 @@ export async function listFulfillmentQueue(
           .join(', '),
         customerName: order.customer.name,
         customerPhone: order.customer.phone,
-        total: items + order.shippingAmount,
+        total: items + order.shippingAmount - order.voucherDiscount,
       };
     })
     .filter((row) => (filters.category ? row.category === filters.category : true));

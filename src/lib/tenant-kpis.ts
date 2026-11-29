@@ -108,10 +108,11 @@ export async function getTenantKpis(
     // A line total is price × quantity, which Prisma's aggregate API
     // cannot express. Returns ONE row however many orders are in range.
     prisma.$queryRawUnsafe<{ total: bigint | null }[]>(
-      `SELECT COALESCE(SUM(o."shippingAmount" + o.items_total), 0) AS total
+      `SELECT COALESCE(SUM(o."shippingAmount" + o.items_total - o."voucherDiscount"), 0) AS total
        FROM (
          SELECT o.id,
                 o."shippingAmount",
+                o."voucherDiscount",
                 COALESCE(SUM(i.price * i.quantity), 0) AS items_total
          FROM orders o
          LEFT JOIN order_items i ON i."orderId" = o.id AND i."tenantId" = o."tenantId"
@@ -141,10 +142,11 @@ export async function getTenantKpis(
     prisma.order.count({ where: { tenantId, createdAt: createdInPrevious } }),
 
     prisma.$queryRawUnsafe<{ total: bigint | null }[]>(
-      `SELECT COALESCE(SUM(o."shippingAmount" + o.items_total), 0) AS total
+      `SELECT COALESCE(SUM(o."shippingAmount" + o.items_total - o."voucherDiscount"), 0) AS total
        FROM (
          SELECT o.id,
                 o."shippingAmount",
+                o."voucherDiscount",
                 COALESCE(SUM(i.price * i.quantity), 0) AS items_total
          FROM orders o
          LEFT JOIN order_items i ON i."orderId" = o.id AND i."tenantId" = o."tenantId"

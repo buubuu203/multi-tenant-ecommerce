@@ -118,7 +118,7 @@ export function OrderSummaryDocument({ order }: { order: PrintableOrder }) {
           </div>
           {order.voucher && (
             <div className="flex justify-between gap-4">
-              <dt className="text-muted-foreground">Mã giảm giá ({order.voucher.code})</dt>
+              <dt className="text-muted-foreground">{order.voucher.code ? `Mã giảm giá (${order.voucher.code})` : 'Giảm giá'}</dt>
               <dd className="tabular-nums">−{formatVnd(order.voucher.discount)}</dd>
             </div>
           )}
