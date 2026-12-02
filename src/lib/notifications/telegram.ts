@@ -63,6 +63,7 @@ export type OrderNotificationInput = {
   /** Already-formatted display total, e.g. "123.000 ₫" — this module does no currency formatting of its own. */
   totalDisplay: string;
   customerName: string;
+  customerEmail: string;
   /** Phone collected at checkout — included so the merchant can call back without opening tenant-admin first. */
   customerPhone: string;
   paymentMethodLabel: string;
@@ -118,6 +119,7 @@ export function buildOrderNotificationMessage(input: OrderNotificationInput): st
     ...itemLines,
     "",
     `Khách hàng: ${escapeHtml(input.customerName)} — ${escapeHtml(input.customerPhone)}`,
+    `Email: ${escapeHtml(input.customerEmail)}`,
     `Giao tới: ${escapeHtml(input.shippingAddressLine)}`,
     ...(input.shippingMethodLabel ? [`Vận chuyển: ${escapeHtml(input.shippingMethodLabel)}`] : []),
     `Thanh toán: ${escapeHtml(input.paymentMethodLabel)}`,

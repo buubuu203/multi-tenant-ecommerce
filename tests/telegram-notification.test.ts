@@ -8,6 +8,7 @@ function input(overrides: Partial<OrderNotificationInput> = {}): OrderNotificati
     orderReference: "#AB12CD34",
     totalDisplay: "150.000 ₫",
     customerName: "Nguyễn Văn A",
+    customerEmail: "nguyenvana@example.com",
     customerPhone: "0912345678",
     paymentMethodLabel: "Thanh toán khi nhận hàng",
     items: [

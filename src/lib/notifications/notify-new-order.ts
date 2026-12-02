@@ -59,7 +59,7 @@ export async function notifyNewOrder(input: NewOrderNotificationInput): Promise<
     const order = await db.order.findUnique({
       where: { id: input.orderId, tenantId: input.tenantId },
       include: {
-        customer: { select: { name: true, phone: true } },
+        customer: { select: { name: true, email: true, phone: true } },
         items: {
           include: {
             productVariant: {
@@ -88,6 +88,7 @@ export async function notifyNewOrder(input: NewOrderNotificationInput): Promise<
       orderReference: `#${order.id.slice(0, 8).toUpperCase()}`,
       totalDisplay: formatVnd(total),
       customerName: order.customer.name,
+      customerEmail: order.customer.email,
       customerPhone: order.customer.phone,
       paymentMethodLabel: PAYMENT_METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod,
       items,
