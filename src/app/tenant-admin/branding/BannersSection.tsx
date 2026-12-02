@@ -13,19 +13,6 @@ import { StatusBadge } from '../StatusBadge';
 import { EmptyState } from '../EmptyState';
 import type { Dictionary } from '@/lib/i18n';
 
-// QA round (2026-11-23): recommended ratio moved to 16:5 — this is still
-// the ratio ImageCropModal forces on upload (canvas.height = outputWidth /
-// aspectRatio), so following the recommendation gets a merchant a banner
-// that fills BannerCarousel.tsx's frame edge-to-edge with no letterbox.
-// It's a RECOMMENDATION, not a hard requirement: the frame itself (21:9,
-// blurred backdrop + object-contain foreground) already displays ANY
-// aspect ratio in full, never cropping — that's what lets older banners
-// uploaded before this change (or at some other ratio) keep rendering
-// correctly, just with soft blurred bars on the sides instead of filling
-// edge-to-edge.
-const BANNER_ASPECT_RATIO = 16 / 5;
-const DESKTOP_OUTPUT_WIDTH = 2688;
-const MOBILE_OUTPUT_WIDTH = 1344;
 
 /**
  * The "Banner" tab inside Giao diện — board 10 + board 16.
@@ -64,8 +51,6 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
           <BannerImageUpload
             fieldName="imageUrl"
             variant="desktop"
-            aspectRatio={BANNER_ASPECT_RATIO}
-            outputWidth={DESKTOP_OUTPUT_WIDTH}
             label="Ảnh desktop"
             helpText={dict.admin.bannerDesktopHelp}
             required
@@ -73,8 +58,6 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
           <BannerImageUpload
             fieldName="mobileImageUrl"
             variant="mobile"
-            aspectRatio={BANNER_ASPECT_RATIO}
-            outputWidth={MOBILE_OUTPUT_WIDTH}
             label="Ảnh mobile (không bắt buộc)"
             helpText={dict.admin.bannerMobileHelp}
             removable
@@ -148,8 +131,6 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
                   <BannerImageUpload
                     fieldName="imageUrl"
                     variant="desktop"
-                    aspectRatio={BANNER_ASPECT_RATIO}
-                    outputWidth={DESKTOP_OUTPUT_WIDTH}
                     initialUrl={banner.imageUrl}
                     label="Ảnh desktop"
                     helpText={dict.admin.bannerDesktopHelp}
@@ -158,8 +139,6 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
                   <BannerImageUpload
                     fieldName="mobileImageUrl"
                     variant="mobile"
-                    aspectRatio={BANNER_ASPECT_RATIO}
-                    outputWidth={MOBILE_OUTPUT_WIDTH}
                     initialUrl={banner.mobileImageUrl ?? undefined}
                     label="Ảnh mobile (không bắt buộc)"
                     helpText={dict.admin.bannerMobileHelp}

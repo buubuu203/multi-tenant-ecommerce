@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { showToast } from "@/components/Toast";
-import { ImageCropModal } from "./ImageCropModal";
 import { compressImageInBrowser } from "@/lib/images/client-compress";
 
 // Client-side-only pre-check, mirroring blob-storage.ts's BANNER_MIME_TYPES
@@ -27,19 +26,9 @@ const MAX_INPUT_BYTES = 10 * 1024 * 1024;
 // `fieldName` — both slots use the same crop ratio; only their output
 // width and whether an empty result is valid differ.
 //
-// Crop-before-upload: selecting a file opens ImageCropModal instead of
-// uploading immediately. Cropping itself is OPTIONAL (QA round,
-// 2026-11-23) — the modal offers "Giữ nguyên ảnh gốc" alongside the crop
-// confirm, so a photo that's already composed at some other ratio (e.g.
-// 16:9 with text near the edges) never gets force-cropped and losing
-// content; either choice still goes through compressImageInBrowser
-// before upload. Canceling discards the selected file entirely; nothing
-// is uploaded.
 export function BannerImageUpload({
   fieldName,
   variant,
-  aspectRatio,
-  outputWidth,
   initialUrl,
   label,
   helpText,
@@ -48,8 +37,6 @@ export function BannerImageUpload({
 }: {
   fieldName: string;
   variant: "desktop" | "mobile";
-  aspectRatio: number;
-  outputWidth: number;
   initialUrl?: string;
   label: string;
   helpText: string;
@@ -61,15 +48,6 @@ export function BannerImageUpload({
   const [optimizing, setOptimizing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
-
-  // `source` is either the cropped canvas output (Blob, already at the
-  // recommended ratio) or the merchant's ORIGINAL file untouched (when
-  // they chose "Giữ nguyên ảnh gốc" in the crop modal — see onSkip below).
-  // Either way, compression only ever resizes/re-encodes — it never
-  // crops — so an original uploaded this way keeps its real aspect ratio
-  // and content exactly as selected, never losing anything to a forced
-  // ratio.
   async function uploadImage(source: Blob) {
     setError(null);
     setOptimizing(true);
@@ -116,12 +94,12 @@ export function BannerImageUpload({
           src={url}
           alt=""
           className="w-full rounded-md border border-border object-cover"
-          style={{ aspectRatio }}
+          style={{ aspectRatio: "16 / 5" }}
         />
       ) : (
         <div
           className="flex w-full items-center justify-center rounded-md border border-dashed border-border text-xs text-muted-foreground"
-          style={{ aspectRatio }}
+          style={{ aspectRatio: "16 / 5" }}
         >
           Chưa có ảnh
         </div>
@@ -166,7 +144,7 @@ export function BannerImageUpload({
             setError("Ảnh vượt 10MB, vui lòng chọn ảnh nhỏ hơn.");
             return;
           }
-          setPendingCropFile(file);
+          void uploadImage(file);
         }}
       />
       <p className="text-xs text-muted-foreground">{helpText}</p>
@@ -176,23 +154,6 @@ export function BannerImageUpload({
         </p>
       )}
       {required && !url && <p className="text-xs text-red-600">Chưa chọn ảnh desktop. Cần có ảnh để thêm banner.</p>}
-
-      {pendingCropFile && (
-        <ImageCropModal
-          file={pendingCropFile}
-          aspectRatio={aspectRatio}
-          outputWidth={outputWidth}
-          onCancel={() => setPendingCropFile(null)}
-          onConfirm={(blob) => {
-            setPendingCropFile(null);
-            void uploadImage(blob);
-          }}
-          onSkip={(file) => {
-            setPendingCropFile(null);
-            void uploadImage(file);
-          }}
-        />
-      )}
     </div>
   );
 }
