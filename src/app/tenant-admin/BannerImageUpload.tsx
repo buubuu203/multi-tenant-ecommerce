@@ -93,7 +93,7 @@ export function BannerImageUpload({
         <img
           src={url}
           alt=""
-          className="w-full rounded-md border border-border object-cover"
+          className="w-full rounded-md border border-border object-contain bg-black"
           style={{ aspectRatio: "16 / 5" }}
         />
       ) : (
