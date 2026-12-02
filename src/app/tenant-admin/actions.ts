@@ -711,6 +711,55 @@ export async function removeProductOptionAction(
   return result;
 }
 
+export async function addProductOptionInlineAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const productId = String(formData.get('productId') ?? '').trim();
+  const optionName = String(formData.get('optionName') ?? '').trim();
+  const valuesRaw = String(formData.get('values') ?? '').trim();
+
+  if (!optionName) return { success: false, error: 'Nhập tên tùy chọn (ví dụ: Màu sắc).' };
+  if (!valuesRaw) return { success: false, error: 'Nhập ít nhất một giá trị (phân cách bằng dấu phẩy).' };
+
+  const valueNames = [...new Set(valuesRaw.split(',').map((v) => v.trim()).filter(Boolean))];
+  if (valueNames.length === 0) return { success: false, error: 'Nhập ít nhất một giá trị.' };
+
+  const db = getScopedDb(tenantId);
+
+  const product = await db.product.findUnique({ where: { id: productId, tenantId } });
+  if (!product) return { success: false, error: 'Sản phẩm không tồn tại.' };
+
+  let variantOption = await db.variantOption.findFirst({ where: { tenantId, name: optionName } });
+  if (!variantOption) {
+    variantOption = await db.variantOption.create({ data: { tenantId, name: optionName } });
+  }
+
+  for (const val of valueNames) {
+    const existing = await db.variantOptionValue.findFirst({
+      where: { tenantId, variantOptionId: variantOption.id, value: val },
+    });
+    if (!existing) {
+      await db.variantOptionValue.create({
+        data: { tenantId, variantOptionId: variantOption.id, value: val },
+      });
+    }
+  }
+
+  const existingLink = await db.productOption.findFirst({
+    where: { tenantId, productId, variantOptionId: variantOption.id },
+  });
+  if (!existingLink) {
+    await db.productOption.create({
+      data: { tenantId, productId, variantOptionId: variantOption.id },
+    });
+  }
+
+  revalidatePath('/tenant-admin', 'layout');
+  return { success: true, data: undefined };
+}
+
 // --- Variant generation ---------------------------------------------------
 // Thin wrapper only — all Cartesian-product/idempotency/archival logic
 // lives in generateProductVariants() (Step 20/21); this action just

@@ -12,7 +12,7 @@ import {
   createVariantOptionAction,
   createVariantOptionValueAction,
   deleteVariantOptionValueAction,
-  assignProductOptionAction,
+  addProductOptionInlineAction,
   removeProductOptionAction,
   generateVariantsAction,
   updateProductVariantAction,
@@ -600,8 +600,6 @@ export default async function CatalogPage({
                 : null;
 
             const assignedOptions = productOptionsByProduct.get(product.id) ?? [];
-            const assignedOptionIds = new Set(assignedOptions.map((po) => po.variantOptionId));
-            const availableOptions = variantOptions.filter((o) => !assignedOptionIds.has(o.id));
 
             const primaryMedia = product.media[0];
             const summaryPrice = simpleVariant
@@ -857,56 +855,62 @@ export default async function CatalogPage({
                         <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                           Tùy chọn
                         </h4>
-                        {assignedOptions.length === 0 ? (
-                          <p className="text-xs text-muted-foreground">
-                            Chưa gán tùy chọn — sản phẩm đơn giản.
-                          </p>
-                        ) : (
+                        {assignedOptions.length > 0 && (
                           <div className="flex flex-col gap-1">
-                            {assignedOptions.map((po) => (
-                              <div
-                                key={po.id}
-                                className="flex items-center justify-between gap-2 rounded-md border border-border px-2.5 py-1.5"
-                              >
-                                <span>
-                                  {optionNameById.get(po.variantOptionId) ?? '(tùy chọn không rõ)'}
-                                </span>
-                                <ConfirmActionForm
-                                  action={removeProductOptionAction}
-                                  submitLabel="Bỏ tùy chọn"
-                                  successMessage="Đã bỏ tùy chọn."
-                                  confirmMessage="Bỏ tùy chọn này khỏi sản phẩm? Biến thể được tạo từ tùy chọn này cũng sẽ bị xóa. Không thể hoàn tác."
-                                  variant="danger"
+                            {assignedOptions.map((po) => {
+                              const vals = valuesByOption.get(po.variantOptionId) ?? [];
+                              return (
+                                <div
+                                  key={po.id}
+                                  className="flex flex-col gap-1 rounded-md border border-border px-2.5 py-1.5"
                                 >
-                                  <input type="hidden" name="productOptionId" value={po.id} />
-                                </ConfirmActionForm>
-                              </div>
-                            ))}
-                            <p className="text-xs text-amber-700 dark:text-amber-500">
-                              Bỏ tùy chọn sẽ xóa luôn các biến thể được tạo từ tùy chọn đó.
-                            </p>
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-sm font-medium">
+                                      {optionNameById.get(po.variantOptionId) ?? '?'}
+                                    </span>
+                                    <ConfirmActionForm
+                                      action={removeProductOptionAction}
+                                      submitLabel="Bỏ"
+                                      successMessage="Đã bỏ tùy chọn."
+                                      confirmMessage="Bỏ tùy chọn này khỏi sản phẩm? Biến thể được tạo từ tùy chọn này cũng sẽ bị xóa."
+                                      variant="danger"
+                                    >
+                                      <input type="hidden" name="productOptionId" value={po.id} />
+                                    </ConfirmActionForm>
+                                  </div>
+                                  {vals.length > 0 && (
+                                    <div className="flex flex-wrap gap-1">
+                                      {vals.map((v) => (
+                                        <span key={v.id} className={adminChipClassName}>{v.value}</span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
                         )}
-                        {availableOptions.length > 0 && (
-                          <ActionForm
-                            action={assignProductOptionAction}
-                            successMessage="Đã gán tùy chọn."
-                            submitLabel="Gán tùy chọn"
-                            className="flex items-end gap-2"
-                          >
-                            <input type="hidden" name="productId" value={product.id} />
-                            <label className={adminLabelClassName}>
-                              Tùy chọn
-                              <select name="variantOptionId" className={adminInputClassName}>
-                                {availableOptions.map((o) => (
-                                  <option key={o.id} value={o.id}>
-                                    {o.name}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                          </ActionForm>
+                        {assignedOptions.length === 0 && (
+                          <p className="text-xs text-muted-foreground">
+                            Chưa có tùy chọn — sản phẩm đơn giản.
+                          </p>
                         )}
+                        <ActionForm
+                          action={addProductOptionInlineAction}
+                          successMessage="Đã thêm tùy chọn."
+                          submitLabel="Thêm tùy chọn"
+                          className="flex flex-col gap-2"
+                        >
+                          <input type="hidden" name="productId" value={product.id} />
+                          <label className={adminLabelClassName}>
+                            Tên tùy chọn
+                            <input name="optionName" placeholder="Màu sắc, Size, Thương hiệu..." className={adminInputClassName} />
+                          </label>
+                          <label className={adminLabelClassName}>
+                            Giá trị (phân cách bằng dấu phẩy)
+                            <input name="values" placeholder="Hồng, Cam, Vàng" className={adminInputClassName} />
+                          </label>
+                        </ActionForm>
                       </div>
 
                       {assignedOptions.length > 0 && (
