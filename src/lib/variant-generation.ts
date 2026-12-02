@@ -69,6 +69,7 @@ export async function runVariantGeneration(
   tenantId: string,
   productId: string,
   defaultPrice: number,
+  selectedValueIds?: string[],
 ): Promise<GenerationResult> {
   const product = await tx.product.findUnique({ where: { id: productId, tenantId } });
   if (!product) {
@@ -95,10 +96,14 @@ export async function runVariantGeneration(
     // product-mutations.ts's variant-bearing createProduct path); re-scoping
     // the values query by tenantId here keeps this function independently
     // safe even if that invariant were ever violated.
-    const values = await tx.variantOptionValue.findMany({
+    const allValues = await tx.variantOptionValue.findMany({
       where: { tenantId, variantOptionId: po.variantOptionId },
       orderBy: { value: "asc" },
     });
+    const selectedSet = selectedValueIds ? new Set(selectedValueIds) : null;
+    const values = selectedSet
+      ? allValues.filter((v) => selectedSet.has(v.id))
+      : allValues;
     if (values.length === 0) {
       throw new VariantGenerationError("All assigned options must have at least one value.");
     }
@@ -226,11 +231,12 @@ export async function generateProductVariants(
   tenantId: string,
   productId: string,
   defaultPrice: number,
+  selectedValueIds?: string[],
 ): Promise<ActionResult<GenerationResult>> {
   const db = getScopedDb(tenantId);
 
   try {
-    const result = await db.$transaction((tx) => runVariantGeneration(tx, tenantId, productId, defaultPrice));
+    const result = await db.$transaction((tx) => runVariantGeneration(tx, tenantId, productId, defaultPrice, selectedValueIds));
     return { success: true, data: result };
   } catch (e) {
     if (e instanceof VariantGenerationError) {

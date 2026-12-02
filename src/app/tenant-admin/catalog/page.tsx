@@ -918,16 +918,39 @@ export default async function CatalogPage({
                             action={generateVariantsAction}
                             successMessage="Đã tạo biến thể."
                             submitLabel="Tạo biến thể"
-                            className="flex items-end gap-2"
+                            className="flex flex-col gap-3"
                           >
                             <input type="hidden" name="productId" value={product.id} />
+                            {assignedOptions.map((po) => {
+                              const optName = optionNameById.get(po.variantOptionId) ?? '?';
+                              const vals = valuesByOption.get(po.variantOptionId) ?? [];
+                              return (
+                                <fieldset key={po.id} className="flex flex-col gap-1.5">
+                                  <legend className="text-xs font-medium text-muted-foreground">{optName}</legend>
+                                  <div className="flex flex-wrap gap-2">
+                                    {vals.map((v) => (
+                                      <label key={v.id} className="flex items-center gap-1.5 text-xs">
+                                        <input
+                                          type="checkbox"
+                                          name="selectedValues"
+                                          value={v.id}
+                                          defaultChecked
+                                          className="accent-foreground"
+                                        />
+                                        {v.value}
+                                      </label>
+                                    ))}
+                                  </div>
+                                </fieldset>
+                              );
+                            })}
                             <label className={adminLabelClassName}>
                               Giá khởi điểm (₫)
                               <input
                                 name="defaultPrice"
                                 inputMode="numeric"
                                 placeholder="100000"
-                                className={adminInputClassName}
+                                className={`w-40 ${adminInputClassName}`}
                               />
                             </label>
                           </ActionForm>

@@ -724,6 +724,7 @@ export async function generateVariantsAction(
   const { tenantId } = await requireTenantAdmin();
   const productId = String(formData.get('productId') ?? '');
   const priceRaw = String(formData.get('defaultPrice') ?? '').trim();
+  const selectedValues = formData.getAll('selectedValues').map(String).filter(Boolean);
 
   if (!/^\d+$/.test(priceRaw)) {
     return { success: false, error: 'Starting price must be a whole number of VND (no decimals).' };
@@ -732,8 +733,11 @@ export async function generateVariantsAction(
   if (!Number.isSafeInteger(defaultPrice) || defaultPrice < 0) {
     return { success: false, error: 'Starting price must be a non-negative whole number.' };
   }
+  if (selectedValues.length === 0) {
+    return { success: false, error: 'Chọn ít nhất một giá trị cho mỗi tùy chọn.' };
+  }
 
-  const result = await generateProductVariants(tenantId, productId, defaultPrice);
+  const result = await generateProductVariants(tenantId, productId, defaultPrice, selectedValues);
   if (result.success) {
     revalidatePath('/tenant-admin', 'layout');
   }
