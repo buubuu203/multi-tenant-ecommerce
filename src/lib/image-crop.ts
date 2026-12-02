@@ -42,8 +42,22 @@ export function clampOffset(
 ): { x: number; y: number } {
   const scaledWidth = naturalWidth * scale;
   const scaledHeight = naturalHeight * scale;
-  const minX = Math.min(0, viewportWidth - scaledWidth);
-  const minY = Math.min(0, viewportHeight - scaledHeight);
+  if (scaledWidth <= viewportWidth) {
+    // Image fits inside viewport — center horizontally
+    const cx = (viewportWidth - scaledWidth) / 2;
+    const cy = scaledHeight <= viewportHeight
+      ? (viewportHeight - scaledHeight) / 2
+      : Math.min(0, Math.max(viewportHeight - scaledHeight, offset.y));
+    return { x: cx, y: cy };
+  }
+  if (scaledHeight <= viewportHeight) {
+    return {
+      x: Math.min(0, Math.max(viewportWidth - scaledWidth, offset.x)),
+      y: (viewportHeight - scaledHeight) / 2,
+    };
+  }
+  const minX = viewportWidth - scaledWidth;
+  const minY = viewportHeight - scaledHeight;
   return {
     x: Math.min(0, Math.max(minX, offset.x)),
     y: Math.min(0, Math.max(minY, offset.y)),

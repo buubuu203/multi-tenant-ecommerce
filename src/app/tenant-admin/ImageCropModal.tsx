@@ -197,17 +197,15 @@ export function ImageCropModal({
       canvas.height = outputHeight;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('Canvas not supported.');
-      ctx.drawImage(
-        img,
-        rect.sourceX,
-        rect.sourceY,
-        rect.sourceWidth,
-        rect.sourceHeight,
-        0,
-        0,
-        outputWidth,
-        outputHeight,
-      );
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, outputWidth, outputHeight);
+
+      const outScale = outputWidth / viewportWidth;
+      const dx = offset.x * outScale;
+      const dy = offset.y * outScale;
+      const dw = naturalSize.width * scale * outScale;
+      const dh = naturalSize.height * scale * outScale;
+      ctx.drawImage(img, 0, 0, naturalSize.width, naturalSize.height, dx, dy, dw, dh);
       const blob: Blob | null = await new Promise((resolve) =>
         canvas.toBlob(resolve, 'image/jpeg', 0.9),
       );
@@ -263,7 +261,7 @@ export function ImageCropModal({
           Zoom
           <input
             type="range"
-            min={1}
+            min={0.5}
             max={3}
             step={0.01}
             value={zoom}
