@@ -25,6 +25,21 @@ function code(relative: string): string {
 const LIST = 'src/app/_storefront/ProductList.tsx';
 const CART = 'src/app/_storefront/CartWidget.tsx';
 
+test('mobile storefront header reflows search and keeps action buttons compact', () => {
+  const header = code('src/app/_storefront/StorefrontHeader.tsx');
+  assert.match(header, /order-3 w-full min-w-0 sm:order-none/);
+  assert.match(header, /order-2 ml-auto flex shrink-0 items-center gap-1/);
+
+  const styles = source('src/app/globals.css');
+  assert.match(styles, /@media \(max-width: 639px\)/);
+  assert.match(styles, /storefront-header-icon \{\s*width:\s*44px/);
+  assert.match(styles, /storefront-header-label \{\s*display:\s*none/);
+
+  const cart = code(CART);
+  assert.match(cart, /storefront-header-cart/);
+  assert.match(cart, /aria-label=\{/);
+});
+
 /**
  * ProductRow renders two different things from one component: the grid
  * card when `linkToDetail` is true, and the product detail page when it

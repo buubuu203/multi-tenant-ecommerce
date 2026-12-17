@@ -38,20 +38,20 @@ export function StorefrontHeader({
 
   return (
     <header
-      className="glass sticky top-3 z-20 flex flex-wrap items-center gap-3"
+      className="glass sticky top-3 z-20 flex flex-wrap items-center gap-2 sm:gap-3"
       style={{ borderRadius: "var(--radius-pill)", padding: "10px 14px 10px 18px" }}
     >
       {backHref && (
         <Link
           href={backHref}
-          className="btn-ghost"
+          className="order-1 btn-ghost sm:order-none"
           style={{ minHeight: "40px", padding: "8px 16px" }}
         >
           <Icon name="chevron" size={16} style={{ transform: "rotate(180deg)" }} />
           {backLabel}
         </Link>
       )}
-      <Link href="/" className="flex min-w-0 flex-none items-center gap-3">
+      <Link href="/" className="order-1 flex min-w-0 items-center gap-3 sm:order-none">
         {branding.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- tenant-supplied URL, not a static asset
           <img
@@ -69,14 +69,16 @@ export function StorefrontHeader({
             {initial}
           </div>
         )}
-        <span className="truncate text-[19px] font-semibold">{branding.storeName}</span>
+        <span className="min-w-0 truncate text-[19px] font-semibold">{branding.storeName}</span>
       </Link>
-      <Suspense fallback={<div className="flex-1" />}>
-        <SearchBox placeholder={searchPlaceholder} />
-      </Suspense>
-      <div className="flex items-center gap-2">
+      <div className="order-3 w-full min-w-0 sm:order-none sm:flex-1">
+        <Suspense fallback={<div className="w-full" />}>
+          <SearchBox placeholder={searchPlaceholder} />
+        </Suspense>
+      </div>
+      <div className="order-2 ml-auto flex shrink-0 items-center gap-1 sm:order-none sm:gap-2">
         <ThemeToggle />
-        <LocaleSwitcher />
+        <LocaleSwitcher className="storefront-header-icon" />
         {rightSlot}
       </div>
     </header>

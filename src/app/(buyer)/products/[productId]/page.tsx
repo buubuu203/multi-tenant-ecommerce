@@ -201,9 +201,13 @@ export default async function ProductDetailPage({
         searchPlaceholder={dict.products.searchPlaceholder}
         rightSlot={
           <>
-            <Link href="/orders" className="btn-ghost">
+            <Link
+              href="/orders"
+              className="btn-ghost storefront-header-icon"
+              aria-label={dict.common.myOrders}
+            >
               <Icon name="box" size={18} />
-              {dict.common.myOrders}
+              <span className="storefront-header-label">{dict.common.myOrders}</span>
             </Link>
             <CartWidget
               branding={branding}

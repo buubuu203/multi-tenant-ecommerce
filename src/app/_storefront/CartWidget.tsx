@@ -467,12 +467,17 @@ export function CartWidget({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="btn-primary"
+        className="btn-primary storefront-header-cart"
         aria-expanded={open}
+        aria-label={
+          itemCount > 0
+            ? `${dict.cart.cartButton} (${itemCount})`
+            : dict.cart.cartButton
+        }
         style={{ minHeight: "44px" }}
       >
         <Icon name="cart" size={18} />
-        {dict.cart.cartButton}
+        <span className="storefront-header-label">{dict.cart.cartButton}</span>
         {itemCount > 0 && <span className="cartn">{itemCount}</span>}
       </button>
 

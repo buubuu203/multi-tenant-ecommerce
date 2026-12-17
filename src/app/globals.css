@@ -386,6 +386,34 @@ body {
   outline-offset: 3px;
 }
 
+@media (max-width: 639px) {
+  .storefront-glass .storefront-header-icon {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .storefront-glass .storefront-header-label {
+    display: none;
+  }
+  .storefront-glass .storefront-header-cart {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    gap: 0;
+  }
+  .storefront-glass .storefront-header-cart .cartn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+}
+
 .storefront-glass .field-glass {
   font-size: 16px;
   padding: 14px 16px;

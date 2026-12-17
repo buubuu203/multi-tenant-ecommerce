@@ -28,7 +28,9 @@ export function LocaleSwitcher({ className }: { className?: string }) {
       aria-label={locale === "vi" ? "Switch to English" : "Chuyển sang Tiếng Việt"}
     >
       <Icon name="globe" size={18} />
-      {pending ? "…" : locale === "vi" ? "VI" : "EN"}
+      <span className="storefront-header-label">
+        {pending ? "…" : locale === "vi" ? "VI" : "EN"}
+      </span>
     </button>
   );
 }
