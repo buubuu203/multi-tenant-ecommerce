@@ -56,7 +56,11 @@ import {
   publishPrivacyNotice,
   type PrivacyActionResult,
 } from '@/lib/privacy-mutations';
-import { adjustInventoryOnHand } from '@/lib/inventory-mutations';
+import {
+  adjustInventoryOnHand,
+  InventoryError,
+  setInventoryOnHandInTx,
+} from '@/lib/inventory-mutations';
 import { updateTenantPaymentMethod } from '@/lib/tenant-payment-mutations';
 import { markManualPaymentReceived } from '@/lib/payments/payment-service';
 import {
@@ -756,6 +760,14 @@ export async function addProductOptionInlineAction(
     });
   }
 
+  // Auto-generate variants so the SKU table appears immediately
+  // Use existing variant price as default, or 0
+  const existingVariant = await db.productVariant.findFirst({
+    where: { tenantId, productId, status: { not: 'archived' } },
+    select: { price: true },
+  });
+  await generateProductVariants(tenantId, productId, existingVariant?.price ?? 0);
+
   revalidatePath('/tenant-admin', 'layout');
   return { success: true, data: undefined };
 }
@@ -773,20 +785,24 @@ export async function generateVariantsAction(
   const { tenantId } = await requireTenantAdmin();
   const productId = String(formData.get('productId') ?? '');
   const priceRaw = String(formData.get('defaultPrice') ?? '').trim();
-  const selectedValues = formData.getAll('selectedValues').map(String).filter(Boolean);
 
-  if (!/^\d+$/.test(priceRaw)) {
-    return { success: false, error: 'Starting price must be a whole number of VND (no decimals).' };
-  }
-  const defaultPrice = Number(priceRaw);
-  if (!Number.isSafeInteger(defaultPrice) || defaultPrice < 0) {
-    return { success: false, error: 'Starting price must be a non-negative whole number.' };
-  }
-  if (selectedValues.length === 0) {
-    return { success: false, error: 'Chọn ít nhất một giá trị cho mỗi tùy chọn.' };
+  const db = getScopedDb(tenantId);
+  const product = await db.product.findUnique({ where: { id: productId, tenantId } });
+  if (!product) return { success: false, error: 'Sản phẩm không tồn tại.' };
+
+  const existingVariant = await db.productVariant.findFirst({
+    where: { tenantId, productId, status: { not: 'archived' } },
+    select: { price: true },
+  });
+  let defaultPrice = existingVariant?.price ?? 0;
+  if (priceRaw) {
+    if (!/^\d+$/.test(priceRaw)) {
+      return { success: false, error: 'Giá phải là số nguyên (VND).' };
+    }
+    defaultPrice = Number(priceRaw);
   }
 
-  const result = await generateProductVariants(tenantId, productId, defaultPrice, selectedValues);
+  const result = await generateProductVariants(tenantId, productId, defaultPrice);
   if (result.success) {
     revalidatePath('/tenant-admin', 'layout');
   }
@@ -819,6 +835,97 @@ export async function updateProductVariantAction(
     revalidatePath('/tenant-admin', 'layout');
   }
   return result;
+}
+
+export async function archiveProductVariantAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const productVariantId = String(formData.get('productVariantId') ?? '');
+  const db = getScopedDb(tenantId);
+  const variant = await db.productVariant.findUnique({
+    where: { id: productVariantId, tenantId },
+  });
+  if (!variant) return { success: false, error: 'Biến thể không tồn tại.' };
+  await db.productVariant.update({
+    where: { id: productVariantId },
+    data: { status: 'archived' },
+  });
+  revalidatePath('/tenant-admin', 'layout');
+  return { success: true, data: undefined };
+}
+
+export async function batchUpdateVariantsAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const productId = String(formData.get('productId') ?? '').trim();
+  const batchPriceRaw = String(formData.get('batchPrice') ?? '').trim();
+  const batchStockRaw = String(formData.get('batchStock') ?? '').trim();
+
+  if (!batchPriceRaw && !batchStockRaw) {
+    return { success: false, error: 'Nhập giá hoặc tồn kho để áp dụng hàng loạt.' };
+  }
+
+  let price: number | null = null;
+  if (batchPriceRaw) {
+    if (!/^\d+$/.test(batchPriceRaw)) {
+      return { success: false, error: 'Giá phải là số nguyên (VND).' };
+    }
+    price = Number(batchPriceRaw);
+    if (!Number.isSafeInteger(price)) {
+      return { success: false, error: 'Giá vượt quá giới hạn cho phép.' };
+    }
+  }
+
+  let stock: number | null = null;
+  if (batchStockRaw) {
+    if (!/^-?\d+$/.test(batchStockRaw)) {
+      return { success: false, error: 'Tồn kho phải là số nguyên.' };
+    }
+    stock = Number(batchStockRaw);
+    if (!Number.isSafeInteger(stock)) {
+      return { success: false, error: 'Tồn kho vượt quá giới hạn cho phép.' };
+    }
+    if (stock < 0) {
+      return { success: false, error: 'Tồn kho không được âm.' };
+    }
+  }
+
+  const db = getScopedDb(tenantId);
+  const variants = await db.productVariant.findMany({
+    where: { tenantId, productId, status: { not: 'archived' } },
+  });
+  if (variants.length === 0) {
+    return { success: false, error: 'Sản phẩm chưa có biến thể.' };
+  }
+
+  try {
+    await db.$transaction(async (tx) => {
+      if (price !== null) {
+        await tx.productVariant.updateMany({
+          where: { tenantId, productId, status: { not: 'archived' } },
+          data: { price },
+        });
+      }
+
+      if (stock !== null) {
+        for (const variant of variants) {
+          await setInventoryOnHandInTx(tx, tenantId, variant.id, stock);
+        }
+      }
+    });
+  } catch (error) {
+    if (error instanceof InventoryError) {
+      return { success: false, error: error.message };
+    }
+    throw error;
+  }
+
+  revalidatePath('/tenant-admin', 'layout');
+  return { success: true, data: undefined };
 }
 
 // --- Step 36: order status lifecycle ---------------------------------------
@@ -1197,6 +1304,22 @@ export async function deleteProductDiscountAction(
   if (result.success) {
     revalidatePath('/tenant-admin', 'layout');
     revalidatePath('/');
+  }
+  return result;
+}
+
+// --- Reviews -----------------------------------------------------------------
+
+export async function deleteReviewAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const reviewId = String(formData.get('reviewId') ?? '');
+  const { deleteReview } = await import('@/lib/review-mutations');
+  const result = await deleteReview(tenantId, reviewId);
+  if (result.success) {
+    revalidatePath('/tenant-admin', 'layout');
   }
   return result;
 }

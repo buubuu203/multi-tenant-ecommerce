@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getCurrentTenant } from '../../_storefront/get-current-tenant';
 import { resolveBranding, resolveFooterContact } from '../../_storefront/resolve-branding';
 import { getRequestOrigin } from '@/lib/seo/request-origin';
@@ -112,6 +113,9 @@ export default async function ServicesPage() {
             online, cửa hàng và đại lý đặt số lượng lớn. Liên hệ để được báo bảng giá sỉ riêng theo
             số lượng và danh mục bạn cần.
           </p>
+          <Link href="/ban-si" className="btn-primary cta w-fit">
+            Tìm hiểu chương trình bán sỉ
+          </Link>
         </div>
       </section>
 

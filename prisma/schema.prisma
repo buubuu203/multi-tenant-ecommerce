@@ -49,6 +49,7 @@ model Tenant {
   vouchers          Voucher[]
   voucherUsages     VoucherUsage[]
   privacyNotices    PrivacyNoticeVersion[]
+  productReviews    ProductReview[]
 
   @@map("tenants")
 }
@@ -249,6 +250,7 @@ model Product {
   // never several competing/stacked discounts on the same product.
   discount        Discount?
   voucherProducts VoucherProduct[]
+  reviews         ProductReview[]
 
   @@unique([id, tenantId])
   @@index([tenantId])
@@ -529,6 +531,7 @@ model Customer {
   tenant        Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   orders        Order[]
   privacyEvents CustomerPrivacyEvent[]
+  reviews       ProductReview[]
 
   @@unique([tenantId, email])
   @@unique([id, tenantId])
@@ -1103,6 +1106,26 @@ model VoucherProduct {
   @@unique([voucherId, productId])
   @@index([productId])
   @@map("voucher_products")
+}
+
+model ProductReview {
+  id         String   @id @default(uuid())
+  tenantId   String
+  productId  String
+  customerId String
+  rating     Int      // 1–5
+  comment    String?
+  status     String   @default("pending") // pending | approved | rejected
+  createdAt  DateTime @default(now())
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@unique([productId, customerId])
+  @@index([tenantId])
+  @@index([productId])
+  @@map("product_reviews")
 }
 
 // One-to-one with Order: at most one voucher per order, enforced by

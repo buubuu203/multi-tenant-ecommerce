@@ -17,6 +17,7 @@ import {
 } from "@/lib/privacy-mutations";
 import { getRequestOrigin } from "@/lib/seo/request-origin";
 import { notifyNewOrder } from "@/lib/notifications/notify-new-order";
+import { notifyCustomerOrderReceipt } from "@/lib/notifications/order-receipt";
 
 // Only the two identity fields this checkout flow is allowed to trust from
 // the client cart — see cart-context.tsx's own doc comment for why price/
@@ -137,7 +138,8 @@ export async function checkoutAction(
   privacyNoticeVersionId?: string | null,
   privacyConsentAccepted?: boolean,
 ): Promise<ActionResult<{ orderId: string; instructions: PaymentInstructions }>> {
-  const dict = await getDictionary(await getLocale());
+  const locale = await getLocale();
+  const dict = await getDictionary(locale);
   const headerList = await headers();
   const tenantId = headerList.get("x-tenant-id");
   if (!tenantId) {
@@ -210,13 +212,20 @@ export async function checkoutAction(
     notifyNewOrder({ tenantId, orderId: result.data.orderId, origin }),
   );
 
-  const paymentResult = await createPaymentForOrder(
-    tenantId,
-    result.data.orderId,
-    paymentMethod as PaymentMethod,
-    total,
-    `Order ${result.data.orderId}`,
-  );
+  const [paymentResult] = await Promise.all([
+    createPaymentForOrder(
+      tenantId,
+      result.data.orderId,
+      paymentMethod as PaymentMethod,
+      total,
+      `Order ${result.data.orderId}`,
+    ),
+    notifyCustomerOrderReceipt({
+      tenantId,
+      orderId: result.data.orderId,
+      locale,
+    }),
+  ]);
 
   if (!paymentResult.success) {
     // Smallest safe behavior, unchanged from the original MVP design: the

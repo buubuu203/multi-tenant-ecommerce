@@ -86,7 +86,12 @@ before(async () => {
       [{ productVariantId: variantA.id, quantity: i + 1 }],
       "cod",
       { name: `Nguyễn Văn A${i}`, email: `exp-a${i}-${suffix}@example.com`, phone: "0912345678" },
-      { address: `=1 Đường "Số", ${i}`, ward: "Phường Hoàn Kiếm", district: "", city: "Hà Nội" },
+      {
+        address: `=1 Đường "Số", ${i}`,
+        ward: "Phường Hoàn Kiếm",
+        district: "",
+        city: "Thành phố Hà Nội",
+      },
       shipA.id,
     );
     assert.ok(r.success, "tenant A order created");
@@ -96,7 +101,12 @@ before(async () => {
     [{ productVariantId: variantB.id, quantity: 1 }],
     "cod",
     { name: "Tenant B Buyer", email: `exp-b-${suffix}@example.com`, phone: "0987654321" },
-    { address: "9 B Street", ward: "W", district: "", city: "C" },
+    {
+      address: "9 B Street",
+      ward: "Phường Hoàn Kiếm",
+      district: "",
+      city: "Thành phố Hà Nội",
+    },
     shipB.id,
   );
   assert.ok(rb.success, "tenant B order created");

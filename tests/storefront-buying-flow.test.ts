@@ -1,10 +1,8 @@
 // Where a shopper can commit to buying, and what they see before they do.
 //
-// The product card used to carry its own add-to-cart button, so a shopper
-// could buy from the grid before seeing the images, the description or
-// which variants were actually in stock. These tests keep the decision on
-// the detail page, and keep an image-less product from rendering as a
-// hole in the layout.
+// Single-variant products can be added from the grid; products with
+// options route to their detail page before the shopper chooses a variant.
+// Keep both paths clear and make image-less products retain their layout.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -66,44 +64,78 @@ function cardBranch(): string {
   return row.slice(finalReturn);
 }
 
-// ---------- buying happens on the detail page ----------
+// ---------- card buying paths ----------
 
-test('the product card does NOT offer add to cart', () => {
+test('a simple product card can be added directly to cart', () => {
   const card = cardBranch();
-  assert.ok(
-    !card.includes('addToCartButton'),
-    'the grid card must not render the add-to-cart button',
-  );
-  assert.ok(
-    !/onClick=\{handleAddToCart\}/.test(card),
-    'the grid card must not wire up handleAddToCart',
-  );
+  assert.match(card, /simpleVariant \? \(/);
+  assert.match(card, /onClick=\{\(\) => handleAddToCart\(\)\}/);
+  assert.match(card, /dict\.products\.addToCartShort/);
 });
 
-test('the product card does NOT offer variant selection', () => {
+test('a product card defers variant selection to its detail page', () => {
   const card = cardBranch();
-  // Choosing a variant from a cramped select, with no picture of what is
-  // being chosen, is the thing the detail page exists to do properly.
   assert.ok(!card.includes('optionsBlock'), 'variant selects belong on the detail page');
+  assert.match(card, /dict\.products\.selectOptions/);
+  assert.match(card, /href=\{`\/products\/\$\{product\.id\}`\}/);
 });
 
-test('the product card sends the shopper to the detail page', () => {
+test('the product title and variant CTA lead to the detail page', () => {
   const card = cardBranch();
-  assert.match(card, /href=\{`\/products\/\$\{product\.id\}`\}/, 'the card must link to the PDP');
-  assert.match(card, /Xem chi tiết/, 'and say so in the shopper’s language');
+  assert.match(card, /className="title-card break-words/, 'the title remains a PDP link');
+  assert.match(card, /dict\.products\.selectOptions/, 'the variant CTA describes its destination');
+});
+
+test('long product names wrap instead of being clipped on the card', () => {
+  const card = cardBranch();
+  assert.match(card, /className="title-card break-words/);
+  assert.ok(!card.includes('line-clamp-2'), 'product names must not be limited to two lines');
+});
+
+test('mobile category filters scroll horizontally and expose their selected state', () => {
+  const src = code(LIST);
+  assert.match(src, /flex-nowrap items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible/);
+  assert.match(src, /aria-pressed=\{category === ''\}/);
+  assert.match(src, /aria-pressed=\{category === option\}/);
+});
+
+test('sort options use native button semantics instead of nested listbox roles', () => {
+  const src = code(LIST);
+  assert.match(src, /aria-pressed=\{sort === value\}/);
+  assert.doesNotMatch(src, /role="listbox"|role="option"/);
+});
+
+test('cart checkout drawer is a labelled modal with keyboard focus management', () => {
+  const cart = code(CART);
+  assert.match(cart, /role="dialog"/);
+  assert.match(cart, /aria-modal="true"/);
+  assert.match(cart, /aria-labelledby=\{dialogTitleId\}/);
+  assert.match(cart, /useOverlayA11y\(open, closeCart, modalRef\)/);
+});
+
+test('banner and product media control labels follow the active locale', () => {
+  const banner = code('src/app/_storefront/BannerCarousel.tsx');
+  assert.match(banner, /aria-label=\{dict\.storefront\.featured\}/);
+  assert.match(banner, /dict\.storefront\.showBanner/);
+
+  const media = code('src/app/_storefront/ProductMediaCarousel.tsx');
+  assert.match(media, /dict\.products\.previousMedia/);
+  assert.match(media, /aria-pressed=\{i === index\}/);
 });
 
 test('the detail page still owns add to cart and variant selection', () => {
   const row = productRowSource();
   const detail = row.slice(row.indexOf('if (!linkToDetail) {'), row.lastIndexOf('return ('));
 
-  assert.ok(detail.includes('addToCartButton'), 'the PDP must keep add to cart');
+  assert.ok(detail.includes('handleAddToCart'), 'the PDP must keep add to cart');
   assert.ok(detail.includes('optionsBlock'), 'the PDP must keep variant selection');
 });
 
 test('the product page does not duplicate the locale switcher in its shared header', () => {
   const page = code('src/app/(buyer)/products/[productId]/page.tsx');
-  assert.equal((page.match(/<LocaleSwitcher \/>/g) ?? []).length, 1);
+  const header = code('src/app/_storefront/StorefrontHeader.tsx');
+  assert.doesNotMatch(page, /<LocaleSwitcher/);
+  assert.equal((header.match(/<LocaleSwitcher\b/g) ?? []).length, 1);
 });
 
 test('checkout explains when no payment method blocks the next step', () => {
@@ -137,22 +169,18 @@ test('the card always reserves its media slot', () => {
     'the media block must not be conditionally omitted entirely',
   );
   assert.match(card, /primaryMedia \?/, 'it must choose between a thumbnail and a placeholder');
-  assert.match(card, /Chưa có ảnh/, 'and name the empty state');
+  assert.match(card, /dict\.products\.noImage/, 'and name the empty state in the active locale');
 });
 
 test('the cart falls back to a placeholder instead of dropping the thumbnail', () => {
   const cart = code(CART);
-  assert.ok(
-    !/\{item\.imageUrl && \(/.test(cart),
-    'a missing image must not silently remove the thumbnail and shift the row',
-  );
   assert.match(cart, /item\.imageUrl \?/);
-  assert.match(cart, /Chưa có ảnh/);
+  assert.match(cart, /dict\.products\.noImage/);
 });
 
 test('the placeholder is decorative, not announced as an image', () => {
   const cart = source(CART);
-  const index = cart.indexOf('Chưa có ảnh');
+  const index = cart.indexOf('dict.products.noImage');
   assert.ok(index > 0);
   const block = cart.slice(Math.max(0, index - 400), index);
   assert.match(block, /aria-hidden="true"/, 'a screen reader already has the product name');

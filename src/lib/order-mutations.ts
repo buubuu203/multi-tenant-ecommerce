@@ -7,6 +7,7 @@ import { estimateShippingAmount } from "./shipping-estimate";
 import { applyDiscount } from "./discounts";
 import { validateVoucher, isVoucherActive, calculateVoucherDiscount, calculatePerItemDiscounts, toVoucherInfo, type VoucherInfo, type CartItemForVoucher } from "./vouchers";
 import type { ActionResult } from "./action-result";
+import { validateVnShippingLocation } from "./vn-address-validation";
 
 // The client cart (see cart-context.tsx) is NOT authoritative — this is
 // the entire reason this input type carries only identity + quantity.
@@ -100,11 +101,6 @@ function validateShippingInput(
     return { error: "addressRequired" };
   }
 
-  const ward = input.ward.trim();
-  if (!ward) {
-    return { error: "wardRequired" };
-  }
-
   // District is no longer a real administrative tier as of Vietnam's July
   // 2025 reform (63 provinces/districts/wards -> 34 provinces/wards, see
   // public/vn-address.json) — the storefront's address picker (CartWidget)
@@ -114,9 +110,9 @@ function validateShippingInput(
   const district = input.district.trim();
 
   const city = input.city.trim();
-  if (!city) {
-    return { error: "cityRequired" };
-  }
+  const ward = input.ward.trim();
+  const locationError = validateVnShippingLocation(city, ward);
+  if (locationError) return { error: locationError };
 
   const note = (input.note ?? "").trim();
 

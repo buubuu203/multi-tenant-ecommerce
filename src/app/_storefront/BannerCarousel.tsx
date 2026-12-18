@@ -20,12 +20,12 @@ import { useDictionary } from "@/lib/i18n/use-dictionary";
 // mobile crop" throughout the rest of the app.
 const MOBILE_BREAKPOINT_PX = 640;
 
-function accessibleLabelFor(banner: StorefrontBanner): string {
+function accessibleLabelFor(banner: StorefrontBanner, fallbackLabel: string): string {
   // With no title/subtitle to fall back to, the CTA label is the most
   // meaningful thing left to describe a banner to a screen reader; a
   // generic fallback covers the (permitted) case of an image-only banner
   // with no CTA at all.
-  return banner.ctaLabel ? `${banner.ctaLabel} banner` : "Promotional banner";
+  return banner.ctaLabel ? `${banner.ctaLabel} — ${fallbackLabel}` : fallbackLabel;
 }
 
 export function BannerCarousel({ banners }: { banners: StorefrontBanner[] }) {
@@ -71,8 +71,8 @@ export function BannerCarousel({ banners }: { banners: StorefrontBanner[] }) {
       // a carousel (no native HTML element covers this) — a screen reader
       // announces it as a carousel rather than a generic group.
       role="region"
-      aria-roledescription="carousel"
-      aria-label="Featured"
+      aria-roledescription={dict.storefront.carousel}
+      aria-label={dict.storefront.featured}
       // Full width again, matching every other section on this page
       // (header, category pills, product grid) — an earlier attempt
       // narrowed this to a centered column to shrink it, which instead
@@ -98,17 +98,11 @@ export function BannerCarousel({ banners }: { banners: StorefrontBanner[] }) {
       }}
     >
       <div
-        // Capped at a comfortable hero height, full width — the stored
-        // image is 16:9, which would otherwise force this frame very tall
-        // on a wide desktop viewport. Rather than crop (object-cover) or
-        // shrink the whole banner into an island (max-width), this uses
-        // the same "blurred backdrop + object-contain foreground" pattern
-        // already proven on the PDP gallery (ProductMediaCarousel.tsx):
-        // the real image is NEVER cropped, just letterboxed, with a
-        // blurred copy of itself filling the letterbox bars instead of a
-        // flat background color.
+        // Match the admin crop ratio (16:5) and cap the frame at a
+        // comfortable hero height. Images with other ratios remain fully
+        // visible, with the blurred backdrop filling any letterboxing.
         className="relative w-full overflow-hidden"
-        style={{ aspectRatio: "21/9", maxHeight: "420px" }}
+        style={{ aspectRatio: "16 / 5", maxHeight: "420px" }}
         aria-live="polite"
       >
         <Image
@@ -124,7 +118,7 @@ export function BannerCarousel({ banners }: { banners: StorefrontBanner[] }) {
         <Image
           key={imageUrl}
           src={imageUrl}
-          alt={accessibleLabelFor(current)}
+          alt={accessibleLabelFor(current, dict.storefront.promotionalBanner)}
           fill
           priority={index === 0}
           sizes="(max-width: 1023px) 100vw, 1344px"
@@ -194,16 +188,17 @@ export function BannerCarousel({ banners }: { banners: StorefrontBanner[] }) {
             <div
               className="absolute inset-x-0 z-[1] flex items-center justify-center gap-1.5"
               style={{ bottom: "16px" }}
-              role="tablist"
-              aria-label="Banner selection"
+              role="group"
+              aria-label={dict.storefront.bannerSelection}
             >
               {banners.map((banner, i) => (
                 <button
                   key={banner.id}
                   type="button"
-                  role="tab"
-                  aria-selected={i === index}
-                  aria-label={`Show banner ${i + 1} of ${banners.length}`}
+                  aria-pressed={i === index}
+                  aria-label={dict.storefront.showBanner
+                    .replace("{current}", String(i + 1))
+                    .replace("{total}", String(banners.length))}
                   onClick={() => goTo(i)}
                   // The visible dot stays 6px (design intent); the
                   // tappable area around it is padded out to the 44px

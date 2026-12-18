@@ -9,14 +9,13 @@ import {
   deleteProductAction,
   importProductsAction,
   previewProductsImportAction,
-  createVariantOptionAction,
-  createVariantOptionValueAction,
-  deleteVariantOptionValueAction,
   addProductOptionInlineAction,
   removeProductOptionAction,
   generateVariantsAction,
   updateProductVariantAction,
   adjustInventoryOnHandAction,
+  archiveProductVariantAction,
+  batchUpdateVariantsAction,
   upsertProductDiscountAction,
   deleteProductDiscountAction,
   createProductCategoryAction,
@@ -43,8 +42,6 @@ import {
   adminInputClassName,
   adminLabelClassName,
   adminPageClassName,
-  adminPanelClassName,
-  adminPanelTitleClassName,
   adminSubtleClassName,
   adminButtonPrimaryClassName,
   adminButtonSecondaryClassName,
@@ -65,15 +62,6 @@ const PAGE_SIZE = 20;
 // into a human-readable, deterministically-ordered label (sorted by option
 // name, not by combinationKey — combinationKey is never read or displayed
 // here, it is not a user-facing value).
-// Formats a Date for a <input type="datetime-local"> defaultValue —
-// that input requires "YYYY-MM-DDTHH:mm" in LOCAL time, not toISOString()
-// (which is UTC and includes seconds/milliseconds/Z).
-function toDatetimeLocalValue(date: Date | null | undefined): string {
-  if (!date) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 function formatCombination(
   variant: { optionValues: { variantOptionId: string; variantOptionValueId: string }[] },
   optionNameById: Map<string, string>,
@@ -851,244 +839,6 @@ export default async function CatalogPage({
                         </div>
                       )}
 
-                      <div className="flex flex-col gap-2 border-t border-border pt-3">
-                        <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                          Tùy chọn
-                        </h4>
-                        {assignedOptions.length > 0 && (
-                          <div className="flex flex-col gap-1">
-                            {assignedOptions.map((po) => {
-                              const vals = valuesByOption.get(po.variantOptionId) ?? [];
-                              return (
-                                <div
-                                  key={po.id}
-                                  className="flex flex-col gap-1 rounded-md border border-border px-2.5 py-1.5"
-                                >
-                                  <div className="flex items-center justify-between gap-2">
-                                    <span className="text-sm font-medium">
-                                      {optionNameById.get(po.variantOptionId) ?? '?'}
-                                    </span>
-                                    <ConfirmActionForm
-                                      action={removeProductOptionAction}
-                                      submitLabel="Bỏ"
-                                      successMessage="Đã bỏ tùy chọn."
-                                      confirmMessage="Bỏ tùy chọn này khỏi sản phẩm? Biến thể được tạo từ tùy chọn này cũng sẽ bị xóa."
-                                      variant="danger"
-                                    >
-                                      <input type="hidden" name="productOptionId" value={po.id} />
-                                    </ConfirmActionForm>
-                                  </div>
-                                  {vals.length > 0 && (
-                                    <div className="flex flex-wrap gap-1">
-                                      {vals.map((v) => (
-                                        <span key={v.id} className={adminChipClassName}>{v.value}</span>
-                                      ))}
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                        {assignedOptions.length === 0 && (
-                          <p className="text-xs text-muted-foreground">
-                            Chưa có tùy chọn — sản phẩm đơn giản.
-                          </p>
-                        )}
-                        <ActionForm
-                          action={addProductOptionInlineAction}
-                          successMessage="Đã thêm tùy chọn."
-                          submitLabel="Thêm tùy chọn"
-                          className="flex flex-col gap-2"
-                        >
-                          <input type="hidden" name="productId" value={product.id} />
-                          <label className={adminLabelClassName}>
-                            Tên tùy chọn
-                            <input name="optionName" placeholder="Màu sắc, Size, Thương hiệu..." className={adminInputClassName} />
-                          </label>
-                          <label className={adminLabelClassName}>
-                            Giá trị (phân cách bằng dấu phẩy)
-                            <input name="values" placeholder="Hồng, Cam, Vàng" className={adminInputClassName} />
-                          </label>
-                        </ActionForm>
-                      </div>
-
-                      {assignedOptions.length > 0 && (
-                        <div className="flex flex-col gap-2 border-t border-border pt-3">
-                          <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                            Biến thể
-                          </h4>
-                          <ActionForm
-                            action={generateVariantsAction}
-                            successMessage="Đã tạo biến thể."
-                            submitLabel="Tạo biến thể"
-                            className="flex flex-col gap-3"
-                          >
-                            <input type="hidden" name="productId" value={product.id} />
-                            {assignedOptions.map((po) => {
-                              const optName = optionNameById.get(po.variantOptionId) ?? '?';
-                              const vals = valuesByOption.get(po.variantOptionId) ?? [];
-                              return (
-                                <fieldset key={po.id} className="flex flex-col gap-1.5">
-                                  <legend className="text-xs font-medium text-muted-foreground">{optName}</legend>
-                                  <div className="flex flex-wrap gap-2">
-                                    {vals.map((v) => (
-                                      <label key={v.id} className="flex items-center gap-1.5 text-xs">
-                                        <input
-                                          type="checkbox"
-                                          name="selectedValues"
-                                          value={v.id}
-                                          defaultChecked
-                                          className="accent-foreground"
-                                        />
-                                        {v.value}
-                                      </label>
-                                    ))}
-                                  </div>
-                                </fieldset>
-                              );
-                            })}
-                            <label className={adminLabelClassName}>
-                              Giá khởi điểm (₫)
-                              <input
-                                name="defaultPrice"
-                                inputMode="numeric"
-                                placeholder="100000"
-                                className={`w-40 ${adminInputClassName}`}
-                              />
-                            </label>
-                          </ActionForm>
-
-                          {!simpleVariant && activeVariants.length > 0 && (
-                            <div className="overflow-x-auto">
-                              <table className="w-full text-left text-xs">
-                                <thead>
-                                  <tr className="border-b border-border">
-                                    <th className="py-1.5 pr-2 font-medium">Tổ hợp</th>
-                                    <th className="py-1.5 pr-2 font-medium">SKU</th>
-                                    <th className="py-1.5 pr-2 font-medium">Giá</th>
-                                    <th className="py-1.5 pr-2 font-medium">Trạng thái</th>
-                                    <th className="py-1.5 font-medium">Thao tác</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {activeVariants.map((variant) => (
-                                    <tr
-                                      key={variant.id}
-                                      className="border-b border-border last:border-0"
-                                    >
-                                      <td className="py-1.5 pr-2 align-top">
-                                        {formatCombination(variant, optionNameById, valueLabelById)}
-                                      </td>
-                                      <td colSpan={4} className="py-1.5">
-                                        <ActionForm
-                                          action={updateProductVariantAction}
-                                          // A separate Server Action on a separate
-                                          // resource (ProductVariant), so this is
-                                          // NOT folded into Save product — it is
-                                          // labelled for its own scope instead.
-                                          submitLabel="Lưu biến thể"
-                                          // Visible text stays "Lưu biến thể"; the
-                                          // accessible name carries the row's
-                                          // identity, so a screen reader listing
-                                          // every button in this table does not
-                                          // read one name N times. Built from the
-                                          // same human-readable combination shown
-                                          // in the adjacent cell — never an id.
-                                          submitAriaLabel={`Lưu biến thể ${variantContextLabel(
-                                            variant,
-                                            optionNameById,
-                                            valueLabelById,
-                                          )}`}
-                                          successMessage="Đã lưu biến thể."
-                                          className="flex flex-wrap items-end gap-2"
-                                        >
-                                          <input
-                                            type="hidden"
-                                            name="productVariantId"
-                                            value={variant.id}
-                                          />
-                                          <label className={adminLabelClassName}>
-                                            SKU
-                                            <input
-                                              name="sku"
-                                              defaultValue={variant.sku ?? ''}
-                                              placeholder="(chưa có)"
-                                              className={`w-32 ${adminInputClassName}`}
-                                            />
-                                          </label>
-                                          <label className={adminLabelClassName}>
-                                            Giá (₫)
-                                            <input
-                                              name="price"
-                                              inputMode="numeric"
-                                              defaultValue={String(variant.price)}
-                                              className={`w-28 ${adminInputClassName}`}
-                                            />
-                                          </label>
-                                          <span className="pb-1.5 text-muted-foreground">
-                                            Đang bán
-                                          </span>
-                                        </ActionForm>
-                                        <div className="mt-1">
-                                          <StockControl
-                                            productVariantId={variant.id}
-                                            inventory={inventoryByVariant.get(variant.id)}
-                                          />
-                                        </div>
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                          )}
-
-                          {archivedVariantsByProduct.get(product.id)?.length ? (
-                            <details className="mt-1">
-                              <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
-                                Biến thể đã lưu trữ (
-                                {archivedVariantsByProduct.get(product.id)?.length})
-                              </summary>
-                              <div className="mt-1 overflow-x-auto">
-                                <table className="w-full text-left text-xs">
-                                  <thead>
-                                    <tr className="border-b border-border">
-                                      <th className="py-1.5 pr-2 font-medium">Tổ hợp</th>
-                                      <th className="py-1.5 pr-2 font-medium">SKU</th>
-                                      <th className="py-1.5 pr-2 font-medium">Giá</th>
-                                      <th className="py-1.5 font-medium">Trạng thái</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {archivedVariantsByProduct.get(product.id)?.map((variant) => (
-                                      <tr
-                                        key={variant.id}
-                                        className="border-b border-border text-muted-foreground last:border-0"
-                                      >
-                                        <td className="py-1.5 pr-2">
-                                          {formatCombination(
-                                            variant,
-                                            optionNameById,
-                                            valueLabelById,
-                                          )}
-                                        </td>
-                                        <td className="py-1.5 pr-2">
-                                          {variant.sku ?? '(chưa có)'}
-                                        </td>
-                                        <td className="py-1.5 pr-2">
-                                          {variant.price.toLocaleString('vi-VN')} ₫
-                                        </td>
-                                        <td className="py-1.5">Đã lưu trữ</td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            </details>
-                          ) : null}
-                        </div>
-                      )}
                     </div>
                     <div className="flex min-w-0 flex-col gap-6">
                       <div className={adminSubtleClassName}>
@@ -1223,6 +973,178 @@ export default async function CatalogPage({
                       </div>
                     </div>
                   </div>
+
+                  {/* ── Biến thể — full-width, toggle ON/OFF ── */}
+                  <details
+                    className="border-t border-border"
+                    {...(assignedOptions.length > 0 ? { open: true } : {})}
+                  >
+                    <summary className="flex cursor-pointer items-center gap-3 px-6 py-3">
+                      <span className="text-sm font-medium">Sản phẩm có nhiều phiên bản</span>
+                      {!simpleVariant && activeVariants.length > 0 && (
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{activeVariants.length} SKU</span>
+                      )}
+                    </summary>
+                    <div className="flex flex-col gap-4 px-6 pb-6">
+                      {/* Option types đã gán */}
+                      {assignedOptions.length > 0 && (
+                        <div className="flex flex-col gap-2">
+                          {assignedOptions.map((po) => {
+                            const vals = valuesByOption.get(po.variantOptionId) ?? [];
+                            return (
+                              <div key={po.id} className="flex items-center gap-2 flex-wrap">
+                                <span className="shrink-0 text-sm font-semibold">
+                                  {optionNameById.get(po.variantOptionId) ?? '?'}:
+                                </span>
+                                <div className="flex flex-wrap gap-1">
+                                  {vals.map((v) => (
+                                    <span key={v.id} className={adminChipClassName}>{v.value}</span>
+                                  ))}
+                                </div>
+                                <ConfirmActionForm
+                                  action={removeProductOptionAction}
+                                  submitLabel="✕"
+                                  submitAriaLabel={`Bỏ tùy chọn ${optionNameById.get(po.variantOptionId) ?? ''}`}
+                                  successMessage="Đã bỏ tùy chọn."
+                                  confirmMessage="Bỏ tùy chọn này khỏi sản phẩm? Biến thể liên quan cũng sẽ bị xóa."
+                                  variant="danger"
+                                >
+                                  <input type="hidden" name="productOptionId" value={po.id} />
+                                </ConfirmActionForm>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* Thêm loại biến thể */}
+                      <ActionForm
+                        action={addProductOptionInlineAction}
+                        successMessage="Đã thêm tùy chọn."
+                        submitLabel="+ Thêm"
+                        submitAriaLabel="Thêm tùy chọn biến thể"
+                        className="flex flex-wrap items-end gap-2"
+                      >
+                        <input type="hidden" name="productId" value={product.id} />
+                        <input name="optionName" placeholder="VD: Màu sắc" className={`w-32 ${adminInputClassName}`} aria-label="Tên tùy chọn" />
+                        <input name="values" placeholder="Hồng, Cam, Vàng" className={`flex-1 min-w-[160px] ${adminInputClassName}`} aria-label="Giá trị" />
+                      </ActionForm>
+
+                      {/* Tạo lại biến thể */}
+                      {assignedOptions.length > 0 && (
+                        <ActionForm
+                          action={generateVariantsAction}
+                          successMessage="Đã tạo biến thể."
+                          submitLabel={activeVariants.length > 0 ? '↻ Tạo lại biến thể' : 'Tạo biến thể'}
+                          className="flex flex-wrap items-end gap-2"
+                        >
+                          <input type="hidden" name="productId" value={product.id} />
+                          <input name="defaultPrice" inputMode="numeric" placeholder="Giá mặc định (₫)" className={`w-40 ${adminInputClassName}`} />
+                        </ActionForm>
+                      )}
+
+                      {/* Bảng SKU */}
+                      {!simpleVariant && activeVariants.length > 0 && (
+                        <div className="overflow-x-auto rounded-md border border-border">
+                          {/* Batch fill */}
+                          <ActionForm
+                            action={batchUpdateVariantsAction}
+                            successMessage="Đã cập nhật."
+                            submitLabel="Áp dụng tất cả"
+                            className="flex flex-wrap items-center gap-3 border-b border-border bg-muted/40 px-4 py-2.5"
+                          >
+                            <input type="hidden" name="productId" value={product.id} />
+                            <span className="text-xs font-medium text-muted-foreground">Đặt hàng loạt:</span>
+                            <input name="batchPrice" inputMode="numeric" placeholder="Giá (₫)" className={`w-32 ${adminInputClassName}`} />
+                            <input name="batchStock" inputMode="numeric" placeholder="Tồn kho" className={`w-28 ${adminInputClassName}`} />
+                          </ActionForm>
+
+                          <table className="w-full text-left text-sm">
+                            <thead>
+                              <tr className="border-b border-border bg-muted/20">
+                                <th className="px-4 py-2.5 font-medium text-xs">Biến thể</th>
+                                <th className="px-4 py-2.5 font-medium text-xs w-32">Giá (₫)</th>
+                                <th className="px-4 py-2.5 font-medium text-xs w-20">Kho</th>
+                                <th className="px-4 py-2.5 font-medium text-xs w-32">SKU</th>
+                                <th className="px-4 py-2.5 font-medium text-xs w-32">Điều chỉnh kho</th>
+                                <th className="px-4 py-2.5 w-10"></th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {activeVariants.map((variant) => {
+                                const inv = inventoryByVariant.get(variant.id);
+                                const available = inv ? inv.onHand - inv.reserved : 0;
+                                return (
+                                  <tr key={variant.id} className="border-b border-border last:border-0">
+                                    <td className="px-4 py-2.5">
+                                      <span className="font-medium text-xs">{formatCombination(variant, optionNameById, valueLabelById)}</span>
+                                      {available <= 0 && <span className="ml-1.5 text-[10px] font-medium text-red-600 dark:text-red-400">Hết</span>}
+                                    </td>
+                                    <td className="px-4 py-2.5">
+                                      <ActionForm
+                                        action={updateProductVariantAction}
+                                        submitLabel="Lưu"
+                                        submitAriaLabel={`Lưu biến thể ${variantContextLabel(variant, optionNameById, valueLabelById)}`}
+                                        successMessage="Đã lưu."
+                                        className="flex items-center gap-2"
+                                      >
+                                        <input type="hidden" name="productVariantId" value={variant.id} />
+                                        <input name="price" inputMode="numeric" defaultValue={String(variant.price)} className={`w-24 ${adminInputClassName}`} aria-label="Giá" />
+                                        <input name="sku" defaultValue={variant.sku ?? ''} placeholder="SKU" className={`w-24 ${adminInputClassName}`} aria-label="SKU" />
+                                      </ActionForm>
+                                    </td>
+                                    <td className="px-4 py-2.5 text-xs text-center">{inv ? inv.onHand : 0}</td>
+                                    <td className="px-4 py-2.5" colSpan={2}>
+                                      <ActionForm
+                                        action={adjustInventoryOnHandAction}
+                                        submitLabel="±"
+                                        submitAriaLabel={`Điều chỉnh tồn kho ${variantContextLabel(variant, optionNameById, valueLabelById)}`}
+                                        successMessage="Đã điều chỉnh."
+                                        className="flex items-center gap-1.5"
+                                      >
+                                        <input type="hidden" name="productVariantId" value={variant.id} />
+                                        <input name="adjustment" inputMode="numeric" placeholder="+10 / -3" className={`w-20 ${adminInputClassName}`} />
+                                      </ActionForm>
+                                    </td>
+                                    <td className="px-4 py-2.5">
+                                      <ConfirmActionForm
+                                        action={archiveProductVariantAction}
+                                        submitLabel="✕"
+                                        submitAriaLabel={`Xóa biến thể ${variantContextLabel(variant, optionNameById, valueLabelById)}`}
+                                        successMessage="Đã xóa biến thể."
+                                        confirmMessage="Xóa biến thể này?"
+                                        variant="danger"
+                                      >
+                                        <input type="hidden" name="productVariantId" value={variant.id} />
+                                      </ConfirmActionForm>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+
+                      {/* Archived */}
+                      {archivedVariantsByProduct.get(product.id)?.length ? (
+                        <details>
+                          <summary className="cursor-pointer text-xs text-muted-foreground">
+                            {archivedVariantsByProduct.get(product.id)?.length} biến thể đã lưu trữ
+                          </summary>
+                          <div className="mt-1 overflow-x-auto text-xs text-muted-foreground">
+                            {archivedVariantsByProduct.get(product.id)?.map((variant) => (
+                              <div key={variant.id} className="flex gap-3 py-1 border-b border-border/50 last:border-0">
+                                <span>{formatCombination(variant, optionNameById, valueLabelById)}</span>
+                                <span>{variant.price.toLocaleString('vi-VN')} ₫</span>
+                                <span>{variant.sku ?? ''}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </details>
+                      ) : null}
+                    </div>
+                  </details>
                 </details>
               </div>
             );
@@ -1243,92 +1165,6 @@ export default async function CatalogPage({
             ))}
         </div>
       </section>
-      {/* Variant options are store-wide settings, not the catalogue: they
-          are configured occasionally and then used by every product, so
-          they sit after the products and start collapsed instead of
-          opening the page above the thing merchants came for. */}
-      <details className={adminPanelClassName}>
-        <summary className="cursor-pointer list-none marker:content-none">
-          <span className="flex flex-col gap-1">
-            <span className={adminPanelTitleClassName}>Tùy chọn biến thể</span>
-            <span className="text-xs text-muted-foreground">
-              Các loại tùy chọn dùng lại được (ví dụ: Màu, Size) cho mọi sản phẩm trong cửa hàng
-              này.
-            </span>
-          </span>
-        </summary>
-
-        <ActionForm
-          action={createVariantOptionAction}
-          successMessage="Đã thêm tùy chọn."
-          submitLabel="Thêm tùy chọn"
-          className="flex max-w-md flex-col gap-3"
-        >
-          <label className={adminLabelClassName}>
-            Tên tùy chọn
-            <input name="name" placeholder="Màu" className={adminInputClassName} />
-          </label>
-        </ActionForm>
-
-        <div className="flex flex-col gap-3">
-          {variantOptions.map((option) => {
-            const values = valuesByOption.get(option.id) ?? [];
-            return (
-              <div
-                key={option.id}
-                className="flex flex-col gap-3 rounded-lg border border-border bg-surface-muted p-3 text-sm"
-              >
-                <h3 className="font-medium">{option.name}</h3>
-                <div className="flex flex-col gap-1">
-                  {values.map((value) => (
-                    <div
-                      key={value.id}
-                      className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5"
-                    >
-                      <span>{value.value}</span>
-                      <ConfirmActionForm
-                        action={deleteVariantOptionValueAction}
-                        submitLabel="Xóa giá trị"
-                        successMessage="Đã xóa giá trị."
-                        confirmMessage="Xóa giá trị tùy chọn này? Biến thể sản phẩm được tạo từ nó cũng sẽ bị xóa. Không thể hoàn tác."
-                        variant="danger"
-                      >
-                        <input type="hidden" name="variantOptionValueId" value={value.id} />
-                      </ConfirmActionForm>
-                    </div>
-                  ))}
-                  {values.length === 0 && (
-                    <p className="text-xs text-muted-foreground">Chưa có giá trị nào.</p>
-                  )}
-                </div>
-                {values.length > 0 && (
-                  <p className="text-xs text-amber-700 dark:text-amber-500">
-                    Xóa một giá trị cũng xóa nó khỏi mọi biến thể sản phẩm đã dùng giá trị đó.
-                  </p>
-                )}
-                <ActionForm
-                  action={createVariantOptionValueAction}
-                  successMessage="Đã thêm giá trị."
-                  submitLabel="Thêm giá trị"
-                  className="flex items-end gap-2"
-                >
-                  <input type="hidden" name="variantOptionId" value={option.id} />
-                  <label className={adminLabelClassName}>
-                    Giá trị
-                    <input name="value" placeholder="Trắng" className={adminInputClassName} />
-                  </label>
-                </ActionForm>
-              </div>
-            );
-          })}
-          {variantOptions.length === 0 && (
-            <EmptyState
-              title="Chưa có tùy chọn biến thể nào"
-              reason="Thêm một tùy chọn ở trên — ví dụ Màu hoặc Size — rồi thêm giá trị cho nó trước khi tạo biến thể sản phẩm từ đó."
-            />
-          )}
-        </div>
-      </details>
     </div>
   );
 }

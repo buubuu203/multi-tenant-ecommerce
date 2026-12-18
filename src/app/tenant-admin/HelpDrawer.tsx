@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useDictionary } from '@/lib/i18n/use-dictionary';
-import { useOverlayA11y } from './useOverlayA11y';
+import { useOverlayA11y } from '@/components/useOverlayA11y';
 import { HELP_SECTIONS, type HelpSection } from './help/help-content';
 
 function matches(section: HelpSection, query: string): boolean {

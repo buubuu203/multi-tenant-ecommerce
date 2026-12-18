@@ -94,7 +94,10 @@ export function SiteFooter({
           {dict.footer.trackOrder}
         </Link>
         <Link href="/dich-vu" className="small" style={{ minHeight: "36px", display: "inline-flex", alignItems: "center" }}>
-          In theo yêu cầu &amp; Nhận sỉ
+          {dict.footer.customPrintingWholesale}
+        </Link>
+        <Link href="/ban-si" className="small" style={{ minHeight: "36px", display: "inline-flex", alignItems: "center" }}>
+          {dict.footer.wholesale}
         </Link>
       </div>
 

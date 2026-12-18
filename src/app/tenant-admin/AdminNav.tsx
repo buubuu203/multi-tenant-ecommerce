@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { useDictionary } from "@/lib/i18n/use-dictionary";
-import { useOverlayA11y } from "./useOverlayA11y";
+import { useOverlayA11y } from "@/components/useOverlayA11y";
 import { NAV_ICON_MARKUP } from "./admin-icons";
 
 /**
@@ -41,6 +41,7 @@ type AdminNavLabelKey =
   | "orders"
   | "customers"
   | "catalog"
+  | "reviews"
   | "promotions"
   | "analytics"
   | "interface"
@@ -53,6 +54,7 @@ const NAV_ITEMS: readonly { group: NavGroupKey; href: string; key: AdminNavLabel
   { group: "business", href: "/tenant-admin/orders", key: "orders" },
   { group: "business", href: "/tenant-admin/customers", key: "customers" },
   { group: "business", href: "/tenant-admin/catalog", key: "catalog" },
+  { group: "business", href: "/tenant-admin/reviews", key: "reviews" },
   { group: "business", href: "/tenant-admin/vouchers", key: "promotions" },
   { group: "business", href: "/tenant-admin/analytics", key: "analytics" },
   // Thiết lập

@@ -104,7 +104,12 @@ async function place(label: string): Promise<string> {
     [{ productVariantId: variantId, quantity: 2 }],
     'cod',
     { name: 'Nguyễn Văn A', email: `rf-${label}-${suffix}@example.com`, phone: '0912345678' },
-    { address: '1 Lê Lợi', ward: 'Bến Nghé', district: 'Quận 1', city: 'Hồ Chí Minh' },
+    {
+      address: '1 Lê Lợi',
+      ward: 'Phường Bến Thành',
+      district: 'Quận 1',
+      city: 'Tp Hồ Chí Minh',
+    },
     shippingMethodId,
   );
   assert.ok(result.success, result.success ? '' : result.error);

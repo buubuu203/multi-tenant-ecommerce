@@ -3,7 +3,7 @@
 import { useId, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useOverlayA11y } from './useOverlayA11y';
+import { useOverlayA11y } from '@/components/useOverlayA11y';
 import { adminPanelTitleClassName } from './styles';
 
 /**

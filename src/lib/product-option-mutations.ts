@@ -82,6 +82,23 @@ export async function deleteProductOption(
 ): Promise<ActionResult> {
   try {
     const db = getScopedDb(tenantId);
+    const po = await db.productOption.findUnique({
+      where: { id: productOptionId, tenantId },
+      select: { productId: true, variantOptionId: true },
+    });
+    if (!po) return { success: false, error: "Option assignment not found." };
+
+    // Archive variants that use values from this option before removing it
+    await db.productVariant.updateMany({
+      where: {
+        tenantId,
+        productId: po.productId,
+        optionValues: { some: { variantOptionId: po.variantOptionId } },
+        status: { not: 'archived' },
+      },
+      data: { status: 'archived' },
+    });
+
     await db.productOption.delete({ where: { id: productOptionId, tenantId } });
     return { success: true, data: undefined };
   } catch (e) {

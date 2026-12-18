@@ -18,6 +18,7 @@ import { getCurrentPrivacyNotice } from '@/lib/privacy-mutations';
 import { getLocale, getDictionary } from '@/lib/i18n';
 import { Icon } from '../../_storefront/Icon';
 import { TrustStrip } from '../../_storefront/TrustStrip';
+import { GiftFinder } from '../../_storefront/GiftFinder';
 
 // This page's content depends on the request's hostname (resolved by
 // src/proxy.ts into the x-tenant-id header). Force dynamic rendering so
@@ -153,6 +154,7 @@ export default async function StorefrontHomePage() {
           fillViewport={comingSoon || products.length === 0}
         />
       )}
+      {!comingSoon && products.length > 0 && <GiftFinder products={products} />}
       {!comingSoon && <ProductList products={products} />}
       {!comingSoon && products.length > 0 && <TrustStrip />}
     </CartProvider>

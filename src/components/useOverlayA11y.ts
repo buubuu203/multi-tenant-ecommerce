@@ -6,7 +6,7 @@ const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Shared overlay accessibility behaviour for HelpDrawer and ConfirmDialog.
+ * Shared modal accessibility behaviour across the storefront and admin UI.
  *
  * Both are real modal overlays (unlike AdminNav's mobile disclosure, which
  * deliberately stays non-modal — see its own comment), so both owe a

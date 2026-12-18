@@ -24,6 +24,8 @@ import {
   toAbsoluteUrl,
   type ProductSeoInput,
 } from '@/lib/seo/product-seo';
+import { getProductReviews, getProductRatingSummary } from '@/lib/review-mutations';
+import { ReviewSection } from './ReviewSection';
 
 // This page's content depends on the request's hostname (resolved by
 // src/proxy.ts into the x-tenant-id header), same as the storefront home
@@ -168,6 +170,9 @@ export default async function ProductDetailPage({
   const enabledShippingMethods = tenantId ? await getEnabledShippingMethods(tenantId) : [];
   const privacyNotice = tenantId ? await getCurrentPrivacyNotice(tenantId) : null;
   const activeOrderVoucher = tenantId ? await getActiveAutoOrderVoucher(tenantId) : null;
+  const [reviews, ratingSummary] = tenantId
+    ? await Promise.all([getProductReviews(tenantId, productId), getProductRatingSummary(tenantId, productId)])
+    : [[], { averageRating: 0, totalReviews: 0 }];
   // Same branded header as the homepage (see StorefrontHeader's doc
   // comment) — previously this page showed no store name/logo at all, so
   // a customer arriving here directly (a shared product link, a search
@@ -244,6 +249,19 @@ export default async function ProductDetailPage({
             enabledPaymentMethods={enabledPaymentMethods}
           />
         </ul>
+
+        <ReviewSection
+          productId={productId}
+          reviews={reviews.map((r) => ({
+            id: r.id,
+            rating: r.rating,
+            comment: r.comment,
+            createdAt: r.createdAt.toISOString(),
+            customerName: r.customer.name,
+          }))}
+          averageRating={ratingSummary.averageRating}
+          totalReviews={ratingSummary.totalReviews}
+        />
 
         {relatedProducts.length > 0 && (
           <section className="flex flex-col gap-5 border-t pt-8" style={{ borderColor: 'var(--divider)' }}>

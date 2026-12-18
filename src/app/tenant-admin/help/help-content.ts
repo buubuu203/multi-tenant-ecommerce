@@ -545,7 +545,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       'Xoá banner.',
     ],
     workflow: [
-      'Bấm Add a banner, tải ảnh lên và cắt theo tỉ lệ gợi ý.',
+      'Bấm Add a banner rồi tải ảnh có tỉ lệ khuyến nghị lên.',
       'Đặt thứ tự hiển thị rồi bật banner.',
       'Mở cửa hàng để kiểm tra.',
     ],
@@ -553,7 +553,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         term: 'Ảnh máy tính và ảnh điện thoại',
         meaning:
-          'Ảnh máy tính và ảnh điện thoại đều cắt theo tỉ lệ 16:9. Nếu không đặt ảnh điện thoại thì hệ thống dùng ảnh máy tính.',
+          'Khung banner hiển thị theo tỉ lệ 16:5. Ảnh máy tính khuyên dùng 2688×840, ảnh điện thoại 1344×420; ảnh khác tỉ lệ vẫn hiển thị đầy đủ. Nếu không đặt ảnh điện thoại thì hệ thống dùng ảnh máy tính.',
       },
       {
         term: 'Thứ tự hiển thị',

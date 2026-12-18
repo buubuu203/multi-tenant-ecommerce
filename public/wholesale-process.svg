@@ -1,0 +1,231 @@
+<svg width="820" height="480" viewBox="0 0 820 480" xmlns="http://www.w3.org/2000/svg" role="img">
+  <title>Quy trình hợp tác bán sỉ</title>
+  <desc>Bảy bước từ chào hàng đến chăm sóc sau bán. Bước sản xuất in 3D được nhấn mạnh.</desc>
+  <defs>
+    <style>
+      .heading,
+      .step-title,
+      .number {
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        font-weight: 700;
+      }
+      .subtitle,
+      .step-description,
+      .legend {
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        font-weight: 400;
+      }
+    </style>
+    <marker
+      id="arrow"
+      viewBox="0 0 10 10"
+      refX="8"
+      refY="5"
+      markerWidth="6"
+      markerHeight="6"
+      orient="auto-start-reverse"
+    >
+      <path
+        d="M2 1L8 5L2 9"
+        fill="none"
+        stroke="context-stroke"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="820" height="480" fill="#F6F3FA" />
+  <text class="heading" x="410" y="34" text-anchor="middle" font-size="23" fill="#241B2E">
+    Quy trình hợp tác bán sỉ
+  </text>
+  <text class="subtitle" x="410" y="56" text-anchor="middle" font-size="13" fill="#59516B">
+    7 bước — từ chào hàng đến chăm sóc sau bán
+  </text>
+
+  <line x1="40" y1="72" x2="780" y2="72" stroke="#D8CFE8" stroke-width="1" />
+  <line x1="40" y1="76" x2="780" y2="76" stroke="#D8CFE8" stroke-width="1" opacity="0.55" />
+  <line x1="40" y1="80" x2="780" y2="80" stroke="#D8CFE8" stroke-width="1" opacity="0.28" />
+
+  <g>
+    <rect x="40" y="100" width="166" height="130" rx="14" fill="#FFFFFF" stroke="#D8CFE8" />
+    <circle cx="68" cy="128" r="16" fill="#241B2E" />
+    <text class="number" x="68" y="133" text-anchor="middle" font-size="14" fill="#FFFFFF">1</text>
+    <text class="step-title" x="56" y="164" font-size="15" fill="#241B2E">Chào hàng</text>
+    <text class="step-description" x="56" y="184" font-size="12" fill="#59516B">
+      Trao đổi nhu cầu
+    </text>
+    <text class="step-description" x="56" y="200" font-size="12" fill="#59516B">
+      và nhóm sản phẩm
+    </text>
+  </g>
+
+  <g>
+    <rect x="231" y="100" width="166" height="130" rx="14" fill="#FFFFFF" stroke="#D8CFE8" />
+    <circle cx="259" cy="128" r="16" fill="#241B2E" />
+    <text class="number" x="259" y="133" text-anchor="middle" font-size="14" fill="#FFFFFF">2</text>
+    <text class="step-title" x="247" y="164" font-size="15" fill="#241B2E">Xem mẫu</text>
+    <text class="step-description" x="247" y="184" font-size="12" fill="#59516B">
+      Tham khảo mẫu
+    </text>
+    <text class="step-description" x="247" y="200" font-size="12" fill="#59516B">
+      sản phẩm phù hợp
+    </text>
+  </g>
+
+  <g>
+    <rect x="422" y="100" width="166" height="130" rx="14" fill="#FFFFFF" stroke="#D8CFE8" />
+    <circle cx="450" cy="128" r="16" fill="#241B2E" />
+    <text class="number" x="450" y="133" text-anchor="middle" font-size="14" fill="#FFFFFF">3</text>
+    <text class="step-title" x="438" y="164" font-size="15" fill="#241B2E">Chốt đơn</text>
+    <text class="step-description" x="438" y="184" font-size="12" fill="#59516B">
+      Chốt đơn trước
+    </text>
+    <text class="step-description" x="438" y="200" font-size="12" fill="#59516B">
+      ít nhất 7 ngày
+    </text>
+  </g>
+
+  <g>
+    <rect
+      x="613"
+      y="100"
+      width="166"
+      height="130"
+      rx="14"
+      fill="#FFE6EF"
+      stroke="#FF3D7A"
+      stroke-width="1.5"
+    />
+    <circle cx="641" cy="128" r="16" fill="#FF3D7A" />
+    <text class="number" x="641" y="133" text-anchor="middle" font-size="14" fill="#FFFFFF">4</text>
+    <text class="step-title" x="629" y="164" font-size="15" fill="#E0245E">Sản xuất</text>
+    <text class="step-description" x="629" y="184" font-size="12" fill="#993556">
+      In 3D theo đơn,
+    </text>
+    <text class="step-description" x="629" y="200" font-size="12" fill="#993556">
+      tối đa 7 ngày
+    </text>
+  </g>
+
+  <line
+    x1="208"
+    y1="165"
+    x2="229"
+    y2="165"
+    stroke="#59516B"
+    stroke-width="1.2"
+    opacity="0.6"
+    marker-end="url(#arrow)"
+  />
+  <line
+    x1="399"
+    y1="165"
+    x2="420"
+    y2="165"
+    stroke="#59516B"
+    stroke-width="1.2"
+    opacity="0.6"
+    marker-end="url(#arrow)"
+  />
+  <line
+    x1="590"
+    y1="165"
+    x2="611"
+    y2="165"
+    stroke="#59516B"
+    stroke-width="1.2"
+    opacity="0.6"
+    marker-end="url(#arrow)"
+  />
+  <path
+    d="M696 230 L696 262 L219 262 L219 288"
+    fill="none"
+    stroke="#FF3D7A"
+    stroke-width="1.4"
+    marker-end="url(#arrow)"
+  />
+
+  <g>
+    <rect x="136" y="290" width="166" height="130" rx="14" fill="#FFFFFF" stroke="#D8CFE8" />
+    <circle cx="164" cy="318" r="16" fill="#241B2E" />
+    <text class="number" x="164" y="323" text-anchor="middle" font-size="14" fill="#FFFFFF">5</text>
+    <text class="step-title" x="152" y="354" font-size="15" fill="#241B2E">Giao nhận</text>
+    <text class="step-description" x="152" y="374" font-size="12" fill="#59516B">
+      Thời gian dự kiến
+    </text>
+    <text class="step-description" x="152" y="390" font-size="12" fill="#59516B">1–3 ngày</text>
+  </g>
+
+  <g>
+    <rect x="327" y="290" width="166" height="130" rx="14" fill="#FFFFFF" stroke="#D8CFE8" />
+    <circle cx="355" cy="318" r="16" fill="#241B2E" />
+    <text class="number" x="355" y="323" text-anchor="middle" font-size="14" fill="#FFFFFF">6</text>
+    <text class="step-title" x="343" y="354" font-size="15" fill="#241B2E">Thanh toán</text>
+    <text class="step-description" x="343" y="374" font-size="12" fill="#59516B">
+      Theo thông tin
+    </text>
+    <text class="step-description" x="343" y="390" font-size="12" fill="#59516B">
+      thống nhất khi chốt đơn
+    </text>
+  </g>
+
+  <g>
+    <rect x="518" y="290" width="166" height="130" rx="14" fill="#FFFFFF" stroke="#D8CFE8" />
+    <circle cx="546" cy="318" r="16" fill="#241B2E" />
+    <text class="number" x="546" y="323" text-anchor="middle" font-size="14" fill="#FFFFFF">7</text>
+    <text class="step-title" x="534" y="354" font-size="13" fill="#241B2E">Chăm sóc sau bán</text>
+    <text class="step-description" x="534" y="374" font-size="12" fill="#59516B">
+      Tiếp nhận phản hồi
+    </text>
+    <text class="step-description" x="534" y="390" font-size="12" fill="#59516B">
+      và hỗ trợ sau bán
+    </text>
+  </g>
+
+  <line
+    x1="304"
+    y1="355"
+    x2="325"
+    y2="355"
+    stroke="#59516B"
+    stroke-width="1.2"
+    opacity="0.6"
+    marker-end="url(#arrow)"
+  />
+  <line
+    x1="495"
+    y1="355"
+    x2="516"
+    y2="355"
+    stroke="#59516B"
+    stroke-width="1.2"
+    opacity="0.6"
+    marker-end="url(#arrow)"
+  />
+
+  <rect
+    x="40"
+    y="445"
+    width="20"
+    height="14"
+    rx="4"
+    fill="#FFE6EF"
+    stroke="#FF3D7A"
+    stroke-width="1.2"
+  />
+  <text class="legend" x="68" y="456" font-size="12" fill="#59516B">
+    Bước sản xuất in 3D theo đơn
+  </text>
+</svg>

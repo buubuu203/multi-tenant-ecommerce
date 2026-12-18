@@ -76,6 +76,11 @@ test("sitemap: always includes the storefront home", async () => {
   assert.ok(entries.some((e) => e.url === `${ORIGIN_A}/`));
 });
 
+test("sitemap: includes the wholesale inquiry page", async () => {
+  const entries = await buildSitemapEntries(tenantA.id, ORIGIN_A);
+  assert.ok(entries.some((e) => e.url === `${ORIGIN_A}/ban-si`));
+});
+
 test("sitemap: excludes draft products (not publicly renderable)", async () => {
   const entries = await buildSitemapEntries(tenantA.id, ORIGIN_A);
   const urls = entries.map((e) => e.url);

@@ -15,7 +15,6 @@ function readCode(relativePath: string): string {
     .replace(/\/\/[^\n]*/g, '')
     .replace(/\/\*[\s\S]*?\*\//g, '');
 }
-
 function adminPages(dir: string): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(join(root, dir))) {
@@ -356,7 +355,7 @@ test('the mobile menu is a real drawer with a focus trap, not a non-modal disclo
   assert.match(src, /aria-modal="true"/);
   assert.match(
     src,
-    /import \{ useOverlayA11y \} from "\.\/useOverlayA11y"/,
+    /import \{ useOverlayA11y \} from "@\/components\/useOverlayA11y"/,
     'shares the one focus-trap implementation',
   );
   assert.match(src, /useOverlayA11y\(open, \(\) => setOpen\(false\), drawerRef\)/);
@@ -376,7 +375,7 @@ test('the menu trigger is a real button that opens the drawer', () => {
 test('Escape closes the mobile menu', () => {
   // Handled by the shared useOverlayA11y hook (see useOverlayA11y.ts),
   // not reimplemented inline here.
-  const hook = readCode('src/app/tenant-admin/useOverlayA11y.ts');
+  const hook = readCode('src/components/useOverlayA11y.ts');
   assert.match(hook, /event\.key === 'Escape'/);
   assert.match(hook, /addEventListener\('keydown'/);
   assert.match(hook, /removeEventListener\('keydown'/, 'the listener is cleaned up');
@@ -549,15 +548,14 @@ test('destructive controls stay confirmation-protected and set apart', () => {
   assert.match(shipping, /border-t border-border pt-3[\s\S]*ConfirmActionForm/);
 });
 
-test('the catalog leads with products and keeps options subordinate', () => {
+test('the catalog leads with products and keeps per-product options subordinate', () => {
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  // Board 14: translated — title="Sản phẩm" / "Tùy chọn biến thể" are the
-  // Vietnamese equivalents of the English strings this test used to
-  // check; the ordering guarantee is unchanged.
+  // Options are configured inside each product's detail disclosure,
+  // rather than as unrelated store-wide settings at the top of the page.
   const products = src.indexOf('title="Sản phẩm"');
-  const options = src.indexOf('Tùy chọn biến thể');
+  const options = src.indexOf('Sản phẩm có nhiều phiên bản');
   assert.ok(products > 0 && options > 0);
-  assert.ok(products < options, 'products must come before the store-wide option settings');
+  assert.ok(products < options, 'product options remain subordinate to their product');
 });
 
 test('empty states say what to do next, not only that nothing is there', () => {
@@ -568,24 +566,27 @@ test('empty states say what to do next, not only that nothing is there', () => {
   assert.match(banners, /Chưa có banner nào/);
   assert.match(banners, /banner chào mừng mặc định/, 'it says what the storefront shows meanwhile');
 
-  // Board 14: translated per the 100%-Vietnamese rule.
+  // The old global option editor no longer exists; empty catalogs instead
+  // guide the merchant to create or import their first product.
   const catalog = readCode('src/app/tenant-admin/catalog/page.tsx');
-  assert.match(catalog, /Chưa có tùy chọn biến thể nào/);
+  assert.match(catalog, /title="Chưa có sản phẩm nào"/);
+  assert.match(catalog, /Thêm sản phẩm đầu tiên/);
 });
 
-test('storefront banners and admin crops use a consistent 16:5 ratio', () => {
-  // Board 16: the recommended ratio moved to 16:5 (QA round, 2026-11-23) —
-  // this test previously asserted the OLDER 16:9 values, which no longer
-  // match either file; both are corrected here to the ratio actually
-  // shipped, carried over unchanged by the board-10 move into
-  // BannersSection.tsx.
+test('storefront banner, admin preview, loading state, and help use 16:5', () => {
   const carousel = readCode('src/app/_storefront/BannerCarousel.tsx');
-  assert.match(carousel, /aspectRatio: "21\/9"/);
+  assert.match(carousel, /aspectRatio: "16 \/ 5"/);
+  const skeleton = readCode('src/app/(buyer)/(home)/loading.tsx');
+  assert.match(skeleton, /aspect-\[16\/5\]/);
 
-  const admin = readCode('src/app/tenant-admin/branding/BannersSection.tsx');
-  assert.match(admin, /BANNER_ASPECT_RATIO = 16 \/ 5/);
-  assert.match(admin, /DESKTOP_OUTPUT_WIDTH = 2688/);
-  assert.match(admin, /MOBILE_OUTPUT_WIDTH = 1344/);
+  const upload = readCode('src/app/tenant-admin/BannerImageUpload.tsx');
+  assert.equal((upload.match(/aspectRatio: "16 \/ 5"/g) ?? []).length, 2);
+  const vi = readCode('src/lib/i18n/dictionaries/vi.json');
+  assert.match(vi, /"bannerDesktopHelp": .*2688×840 \(16:5\)/);
+  assert.match(vi, /"bannerMobileHelp": .*1344×420 \(16:5\)/);
+  const help = readCode('src/app/tenant-admin/help/help-content.ts');
+  assert.match(help, /2688×840/);
+  assert.match(help, /1344×420/);
 });
 
 test('the shipping amount field names its currency and its zero case', () => {
@@ -841,32 +842,39 @@ test('no catalog action is labelled with a bare generic verb', () => {
   // post-translation rather than passing vacuously just because the
   // English words no longer appear anywhere in a Vietnamese page.
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  for (const generic of ['Lưu', 'Cập nhật', 'Gửi', 'Bỏ', 'Xóa']) {
+  for (const generic of ['Cập nhật', 'Gửi', 'Bỏ', 'Xóa']) {
     assert.doesNotMatch(
       src,
       new RegExp(`submitLabel="${generic}"`),
       `"${generic}" alone does not say what it commits`,
     );
   }
+  assert.match(src, /submitLabel="Lưu"\s+submitAriaLabel=\{`Lưu biến thể/);
+  assert.match(src, /submitLabel="\+ Thêm"\s+submitAriaLabel="Thêm tùy chọn biến thể"/);
+  assert.match(src, /submitLabel="±"\s+submitAriaLabel=\{`Điều chỉnh tồn kho/);
+  assert.match(src, /submitLabel="✕"\s+submitAriaLabel=\{`Xóa biến thể/);
 });
 
 test('each catalog Server Action has its own scoped label', () => {
-  // Board 14: translated — same scoped labels, in Vietnamese.
+  // The changed actions have specific visible or accessible labels.
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
   for (const label of [
     'Lưu sản phẩm',
-    'Lưu biến thể',
     'Điều chỉnh',
-    'Tạo biến thể',
-    'Gán tùy chọn',
-    'Thêm tùy chọn',
-    'Thêm giá trị',
-    'Bỏ tùy chọn',
-    'Xóa giá trị',
+    'Thêm phân loại',
+    'Lưu phân loại',
+    'Xóa phân loại',
+    'Áp dụng tất cả',
     'Bỏ giảm giá',
   ]) {
     assert.match(src, new RegExp(`submitLabel=(\\{)?["']${label}["']`), `${label} is used`);
   }
+  assert.match(
+    src,
+    /submitLabel=\{activeVariants\.length > 0 \? '↻ Tạo lại biến thể' : 'Tạo biến thể'\}/,
+  );
+  assert.match(src, /submitAriaLabel=\{`Lưu biến thể \$\{variantContextLabel\(/);
+  assert.match(src, /submitAriaLabel="Thêm tùy chọn biến thể"/);
 });
 
 test("the product form's single Save matches its single transaction", () => {
@@ -899,7 +907,8 @@ test('independent resources keep their own actions rather than being merged', ()
   // A variant is a separate resource with a separate action, so it keeps a
   // separate scoped save instead of being folded into Lưu sản phẩm.
   assert.match(catalog, /action=\{updateProductVariantAction\}/);
-  assert.match(catalog, /submitLabel="Lưu biến thể"/);
+  assert.match(catalog, /submitLabel="Lưu"/);
+  assert.match(catalog, /submitAriaLabel=\{`Lưu biến thể/);
   // Inventory stays an operational adjustment, never a "Save".
   assert.match(catalog, /action=\{adjustInventoryOnHandAction\}/);
   assert.match(catalog, /submitLabel="Điều chỉnh"/);
@@ -928,11 +937,10 @@ test('a collapsed product summarises its own state', () => {
 
 test('destructive catalog actions stay confirmation-protected', () => {
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  // These two destroy generated variant data, and both still confirm.
-  for (const action of ['removeProductOptionAction', 'deleteVariantOptionValueAction']) {
+  for (const action of ['removeProductOptionAction', 'archiveProductVariantAction']) {
     const idx = src.indexOf(`action={${action}}`);
     assert.ok(idx > -1, `${action} is still wired up`);
-    const nearby = src.slice(Math.max(0, idx - 400), idx + 400);
+    const nearby = src.slice(Math.max(0, idx - 400), idx + 800);
     assert.match(nearby, /ConfirmActionForm/, `${action} still confirms`);
     assert.match(nearby, /variant="danger"/, `${action} still reads as destructive`);
   }
@@ -972,6 +980,7 @@ test('cancelling a confirmation sends no request', () => {
   );
   assert.match(src, /disabled=\{pending\}/, 'duplicate submission stays blocked');
   assert.match(src, /role="alert"/, 'failures still use the alert convention');
+  assert.match(src, /aria-label=\{submitAriaLabel\}/, 'compact buttons can have accessible names');
 });
 
 test('the danger variant is additive, so default callers are unaffected', () => {
@@ -982,11 +991,9 @@ test('the danger variant is additive, so default callers are unaffected', () => 
 });
 
 test("each variant Save button gets the row's own accessible name", () => {
-  // Board 14: translated — "Lưu biến thể" is the Vietnamese "Save variant".
   const src = readCode('src/app/tenant-admin/catalog/page.tsx');
-  // Visible text is unchanged...
-  assert.match(src, /submitLabel="Lưu biến thể"/);
-  // ...while the accessible name carries the row context.
+  // Visible text stays compact while the accessible name carries row context.
+  assert.match(src, /submitLabel="Lưu"/);
   assert.match(src, /submitAriaLabel=\{`Lưu biến thể \$\{variantContextLabel\(/);
   // Built from the human-readable combination, never an id.
   assert.match(src, /return formatCombination\(variant, optionNameById, valueLabelById\);/);
@@ -1015,6 +1022,10 @@ test('the accessible-name override cannot change what is submitted', () => {
   const button = form.slice(form.indexOf('<button'), form.indexOf('</button>'));
   assert.doesNotMatch(button, /name=/, 'the override adds no form field');
   assert.doesNotMatch(button, /value=/);
+
+  const confirmForm = readCode('src/components/ConfirmActionForm.tsx');
+  assert.match(confirmForm, /submitAriaLabel\?: string;/);
+  assert.match(confirmForm, /aria-label=\{submitAriaLabel\}/);
 });
 
 test('the danger variant is additive, so default callers are unaffected', () => {

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { TenantProductMedia } from "./get-tenant-products";
 import { Icon } from "./Icon";
+import { useDictionary } from "@/lib/i18n/use-dictionary";
 
 // Board 6: the stage is always a square, and the media inside it is
 // always shown in FULL (object-contain) — never cropped. The space
@@ -95,6 +96,7 @@ function VideoThumb({ url }: { url: string }) {
 export function ProductMediaCarousel({ media, productName }: { media: TenantProductMedia[]; productName: string }) {
   const [index, setIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const dict = useDictionary();
 
   // Crossfade (Board 2 motion spec, 240ms): the stage never jump-cuts
   // between media — the new item fades in over the old one briefly.
@@ -136,7 +138,11 @@ export function ProductMediaCarousel({ media, productName }: { media: TenantProd
         <div
           className="spring absolute inset-0"
           style={{ opacity: fading ? 0 : 1, transition: "opacity 240ms ease" }}
-          aria-label={`${productName} — ${index + 1}/${media.length}`}
+          role="group"
+          aria-label={dict.products.mediaPosition
+            .replace("{name}", productName)
+            .replace("{current}", String(index + 1))
+            .replace("{total}", String(media.length))}
         >
           <MediaStage key={current.id} item={current} productName={productName} />
         </div>
@@ -146,7 +152,7 @@ export function ProductMediaCarousel({ media, productName }: { media: TenantProd
             <button
               type="button"
               onClick={() => go(-1)}
-              aria-label="Previous media"
+              aria-label={dict.products.previousMedia}
               className="btn-ghost absolute top-1/2 left-3 z-[2] -translate-y-1/2 justify-center"
               style={{ width: "44px", height: "44px", padding: 0 }}
             >
@@ -155,7 +161,7 @@ export function ProductMediaCarousel({ media, productName }: { media: TenantProd
             <button
               type="button"
               onClick={() => go(1)}
-              aria-label="Next media"
+              aria-label={dict.products.nextMedia}
               className="btn-ghost absolute top-1/2 right-3 z-[2] -translate-y-1/2 justify-center"
               style={{ width: "44px", height: "44px", padding: 0 }}
             >
@@ -178,7 +184,8 @@ export function ProductMediaCarousel({ media, productName }: { media: TenantProd
               key={item.id}
               type="button"
               onClick={() => setIndex(i)}
-              aria-label={`Show media ${i + 1}`}
+              aria-pressed={i === index}
+              aria-label={dict.products.showMedia.replace("{number}", String(i + 1))}
               className="relative aspect-square overflow-hidden"
               style={{
                 borderRadius: "18px",

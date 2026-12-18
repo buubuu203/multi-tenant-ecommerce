@@ -233,6 +233,40 @@ export async function adjustInventoryOnHandInTx(
   }
 }
 
+export async function setInventoryOnHandInTx(
+  tx: ScopedTx,
+  tenantId: string,
+  productVariantId: string,
+  onHand: number,
+): Promise<void> {
+  if (!productVariantId.trim()) {
+    throw new InventoryError("Variant not found.");
+  }
+  if (!Number.isSafeInteger(onHand) || onHand < 0) {
+    throw new InventoryError("Stock must be a nonnegative whole number.");
+  }
+
+  const variant = await tx.productVariant.findUnique({ where: { id: productVariantId, tenantId } });
+  if (!variant) {
+    throw new InventoryError("Variant not found.");
+  }
+
+  const where = { tenantId, productVariantId };
+  const inventoryCount = await tx.inventory.count({ where });
+  if (inventoryCount === 0) {
+    throw new InventoryError("Inventory record not found.");
+  }
+
+  const result = await tx.inventory.updateMany({
+    where: { ...where, reserved: { lte: onHand } },
+    data: { onHand },
+  });
+
+  if (result.count !== inventoryCount) {
+    throw new InventoryError("Stock cannot be set below the quantity currently reserved.");
+  }
+}
+
 /**
  * Thin wrapper around adjustInventoryOnHandInTx() that owns its own
  * transaction — this is an independent inventory operation, never coupled

@@ -26,7 +26,12 @@ let shippingMethodB: { id: string };
 let locationA: { id: string };
 
 const customer = { name: "Nguyen Van A", email: "", phone: "0912345678" };
-const shipping = { address: "123 Test St", ward: "Ward", district: "District", city: "City" };
+const shipping = {
+  address: "123 Test St",
+  ward: "Phường Hoàn Kiếm",
+  district: "",
+  city: "Thành phố Hà Nội",
+};
 
 async function provisionTenant(label: string, suffix: string) {
   const tenant = await prisma.tenant.create({

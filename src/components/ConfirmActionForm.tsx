@@ -25,6 +25,7 @@ export function ConfirmActionForm<T>({
   action,
   children,
   submitLabel,
+  submitAriaLabel,
   confirmMessage,
   successMessage,
   variant = 'default',
@@ -36,6 +37,7 @@ export function ConfirmActionForm<T>({
   action: (prevState: ActionResult<T> | null, formData: FormData) => Promise<ActionResult<T>>;
   children?: React.ReactNode;
   submitLabel: string;
+  submitAriaLabel?: string;
   /**
    * The text shown in the confirm() dialog. A plain string covers the
    * common case; a function is evaluated against the form's OWN FormData
@@ -121,7 +123,12 @@ export function ConfirmActionForm<T>({
     >
       {children}
       <div className={ownsLayout ? 'flex flex-wrap items-center gap-3' : 'contents'}>
-        <button type="submit" disabled={pending} className={buttonClassName}>
+        <button
+          type="submit"
+          aria-label={submitAriaLabel}
+          disabled={pending}
+          className={buttonClassName}
+        >
           {pending ? 'Working…' : submitLabel}
         </button>
         {state && !state.success && (

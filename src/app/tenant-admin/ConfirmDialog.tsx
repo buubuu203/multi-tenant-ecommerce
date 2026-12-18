@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useDictionary } from '@/lib/i18n/use-dictionary';
-import { useOverlayA11y } from './useOverlayA11y';
+import { useOverlayA11y } from '@/components/useOverlayA11y';
 import { adminButtonDangerClassName, adminButtonSecondaryClassName } from './styles';
 
 /**

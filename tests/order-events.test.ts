@@ -30,7 +30,12 @@ let tenantC: { id: string };
 let variantC: { id: string };
 let shippingMethodC: { id: string };
 
-const shipping = { address: "123 Test St", ward: "Ward", district: "", city: "City" };
+const shipping = {
+  address: "123 Test St",
+  ward: "Phường Hoàn Kiếm",
+  district: "",
+  city: "Thành phố Hà Nội",
+};
 let emailSuffix: string;
 
 function customerFor(label: string) {

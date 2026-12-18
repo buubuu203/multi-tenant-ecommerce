@@ -4,6 +4,7 @@ import { useLocale } from "@/lib/i18n/locale-context";
 import { setLocaleAction } from "@/lib/i18n/set-locale-action";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { useDictionary } from "@/lib/i18n/use-dictionary";
 
 // Footer's "VI · EN" control (Board 5) — two real buttons, not a static
 // label. Same underlying mechanism as LocaleSwitcher.tsx (cookie-backed
@@ -15,6 +16,7 @@ export function LocalePills() {
   const locale = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const dict = useDictionary();
 
   function choose(next: "vi" | "en") {
     if (next === locale || pending) return;
@@ -25,7 +27,7 @@ export function LocalePills() {
   }
 
   return (
-    <div className="flex items-center gap-1.5" role="group" aria-label="Language">
+    <div className="flex items-center gap-1.5" role="group" aria-label={dict.common.language}>
       {(["vi", "en"] as const).map((code) => (
         <button
           key={code}

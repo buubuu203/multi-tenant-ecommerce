@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { tenantAccentStyle } from "@/components/TenantTheme";
 import { Icon } from "./Icon";
@@ -9,12 +9,14 @@ import { useCart } from "./cart-context";
 import { checkoutAction, getCurrentCartPrices, validateVoucherAction, findAutoPromotionAction } from "./checkout-actions";
 import type { AutoPromotionResult } from "./checkout-actions";
 import { reconcileCartPrices, PRICE_CHANGE_NOTICE } from "@/lib/cart-reconcile";
+import { filterAddressOptions } from "@/lib/address-search";
 import { isValidVietnamesePhone } from "@/lib/validation/phone";
 import type { PaymentInstructions } from "@/lib/payments/provider";
 import { translatePaymentInstructions } from "@/lib/payments/payment-instructions-i18n";
 import type { ShippingMethodOption } from "@/lib/shipping-service";
 import { estimateShippingAmount } from "@/lib/shipping-estimate";
 import { useDictionary } from "@/lib/i18n/use-dictionary";
+import { useOverlayA11y } from "@/components/useOverlayA11y";
 
 function formatVnd(price: number): string {
   return `${price.toLocaleString("vi-VN")} ₫`;
@@ -34,8 +36,130 @@ const PAYMENT_LABEL_KEYS: Record<string, [string, string]> = {
 
 const inputClassName = "field-glass";
 const errorInputClassName = "field-glass field-glass-error";
-const selectClassName = "field-glass appearance-none bg-transparent";
-const errorSelectClassName = "field-glass field-glass-error appearance-none bg-transparent";
+
+function SearchableAddressInput({
+  id,
+  value,
+  options,
+  placeholder,
+  noResultsText,
+  error,
+  disabled = false,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  options: string[];
+  placeholder: string;
+  noResultsText: string;
+  error: boolean;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const listId = `${id}-options`;
+  const filteredOptions = filterAddressOptions(options, value);
+  const inputClass = error ? errorInputClassName : inputClassName;
+
+  function selectOption(option: string) {
+    onChange(option);
+    setActiveIndex(-1);
+    setIsOpen(false);
+  }
+
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        type="text"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={isOpen && !disabled}
+        aria-controls={isOpen && !disabled ? listId : undefined}
+        aria-activedescendant={
+          activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined
+        }
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value);
+          setActiveIndex(-1);
+          setIsOpen(true);
+        }}
+        onFocus={() => setIsOpen(true)}
+        onBlur={() => setIsOpen(false)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" && filteredOptions.length > 0) {
+            event.preventDefault();
+            setIsOpen(true);
+            setActiveIndex((index) => Math.min(index + 1, filteredOptions.length - 1));
+          } else if (event.key === "ArrowUp" && filteredOptions.length > 0) {
+            event.preventDefault();
+            setIsOpen(true);
+            setActiveIndex((index) =>
+              index <= 0 ? filteredOptions.length - 1 : index - 1,
+            );
+          } else if (event.key === "Enter" && isOpen && filteredOptions.length > 0) {
+            event.preventDefault();
+            selectOption(filteredOptions[activeIndex] ?? filteredOptions[0]);
+          } else if (event.key === "Escape") {
+            setIsOpen(false);
+          }
+        }}
+        placeholder={placeholder}
+        autoComplete="off"
+        disabled={disabled}
+        className={`field-glass-lg ${inputClass} disabled:opacity-50`}
+      />
+      {isOpen && !disabled && (
+        <div
+          id={listId}
+          role="listbox"
+          className="absolute left-0 right-0 z-50 mt-1 max-h-56 overflow-y-auto rounded-lg border shadow-lg"
+          style={{
+            background: "var(--surface, #fff)",
+            borderColor: "var(--border, #e5e7eb)",
+            color: "var(--ink)",
+          }}
+        >
+          {filteredOptions.length > 0 ? (
+            filteredOptions.map((option, index) => (
+              <button
+                type="button"
+                id={`${listId}-${index}`}
+                key={option}
+                role="option"
+                aria-selected={value === option}
+                tabIndex={-1}
+                onPointerDown={(event) => event.preventDefault()}
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => selectOption(option)}
+                className="block w-full cursor-pointer px-3 py-2 text-left text-sm hover:bg-black/5"
+                style={
+                  activeIndex === index
+                    ? { background: "var(--field-fill, #f3f4f6)" }
+                    : undefined
+                }
+              >
+                {option}
+              </button>
+            ))
+          ) : (
+            <p
+              role="option"
+              aria-selected="false"
+              aria-disabled="true"
+              className="px-3 py-2 text-sm"
+              style={{ color: "var(--ink-2)" }}
+            >
+              {noResultsText}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 type FieldErrors = Partial<Record<"name" | "email" | "phone" | "address" | "ward" | "city" | "shippingMethod", string>>;
 
@@ -144,8 +268,13 @@ export function CartWidget({
   const dict = useDictionary();
   const paymentDict = dict.payment as Record<string, string>;
   const [open, setOpen] = useState(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const dialogId = useId();
+  const dialogTitleId = useId();
+  const closeCart = useCallback(() => setOpen(false), []);
   const [checkout, setCheckout] = useState<CheckoutState>({ status: "idle" });
   const [step, setStep] = useState<CheckoutStep>("cart");
+  useOverlayA11y(open, closeCart, modalRef);
 
   // "Mua ngay" (Board 6): the PDP already called addItem() itself before
   // requestCheckout(), so by the time this fires the item is already in
@@ -196,15 +325,25 @@ export function CartWidget({
   const [voucherApplied, setVoucherApplied] = useState<{ code: string; discountAmount: number } | null>(null);
   const [voucherError, setVoucherError] = useState<string | null>(null);
   const [voucherLoading, setVoucherLoading] = useState(false);
+  const [voucherRevision, setVoucherRevision] = useState(0);
 
   // Auto-promotion: evaluated when the cart changes and no manual voucher is applied
-  const [autoPromo, setAutoPromo] = useState<AutoPromotionResult>(null);
+  const [autoPromoState, setAutoPromoState] = useState<{
+    items: typeof items;
+    voucherRevision: number;
+    result: AutoPromotionResult;
+  } | null>(null);
+  const autoPromo =
+    autoPromoState?.items === items && autoPromoState.voucherRevision === voucherRevision
+      ? autoPromoState.result
+      : null;
   const privacyConsentAccepted =
     Boolean(privacyNoticeVersionId) &&
     consentedPrivacyNoticeVersionId === privacyNoticeVersionId;
 
   async function handleApplyVoucher() {
     if (!voucherInput.trim()) return;
+    setVoucherRevision((revision) => revision + 1);
     setVoucherLoading(true);
     setVoucherError(null);
     const cartItemsForVoucher = items.map((item) => ({
@@ -223,25 +362,32 @@ export function CartWidget({
   }
 
   function handleRemoveVoucher() {
+    setVoucherRevision((revision) => revision + 1);
     setVoucherApplied(null);
     setVoucherInput("");
     setVoucherError(null);
   }
 
   const [provinces, setProvinces] = useState<VnProvince[]>([]);
+  const [addressListLoadFailed, setAddressListLoadFailed] = useState(false);
   useEffect(() => {
     if (!open || provinces.length > 0) return;
-    fetch("/vn-address.json")
-      .then((res) => res.json())
-      .then((data: VnProvince[]) => setProvinces(data))
-      .catch(() => {
-        // Left empty on failure — the province/ward selects simply show no
-        // options, and validate() below already requires both to be
-        // non-empty, so checkout is blocked rather than silently accepting
-        // a missing address. Not surfaced as a checkout error string since
-        // this fetch failing is a static-asset/network issue, not
-        // something retrying the checkout form fixes.
+    const controller = new AbortController();
+    fetch("/vn-address.json", { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Address list returned ${res.status}.`);
+        return res.json();
+      })
+      .then((data: VnProvince[]) => {
+        setProvinces(data);
+        setAddressListLoadFailed(false);
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        console.error("Failed to load the Vietnam address list:", error);
+        setAddressListLoadFailed(true);
       });
+    return () => controller.abort();
   }, [open, provinces.length]);
   const selectedProvince = provinces.find((p) => p.province === city);
 
@@ -277,10 +423,7 @@ export function CartWidget({
     : 0;
 
   useEffect(() => {
-    if (voucherApplied || items.length === 0) {
-      setAutoPromo(null);
-      return;
-    }
+    if (voucherApplied || items.length === 0) return;
     let cancelled = false;
     const cartItemsForCheck = items.map((item) => ({
       productVariantId: item.productVariantId,
@@ -288,10 +431,10 @@ export function CartWidget({
     }));
     const sub = items.reduce((s, item) => s + item.price * item.quantity, 0);
     findAutoPromotionAction(cartItemsForCheck, sub).then((result) => {
-      if (!cancelled) setAutoPromo(result);
+      if (!cancelled) setAutoPromoState({ items, voucherRevision, result });
     });
     return () => { cancelled = true; };
-  }, [items, voucherApplied]);
+  }, [items, voucherApplied, voucherRevision]);
 
   const activeDiscount = voucherApplied
     ? { label: voucherApplied.code, amount: voucherApplied.discountAmount, isAuto: false }
@@ -305,18 +448,13 @@ export function CartWidget({
   // (not splitting) is still correct there.
   const checkoutSplit = step !== "cart" && checkout.status !== "success" && items.length > 0;
 
-  // Escape-to-close, and lock page scroll while the drawer is open — a
-  // full-height overlay behind a still-scrollable page reads as broken.
+  // Lock page scroll while the drawer is open — a full-height overlay
+  // behind a still-scrollable page reads as broken.
   useEffect(() => {
     if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
     };
   }, [open]);
@@ -330,8 +468,8 @@ export function CartWidget({
     if (!email.trim() || !BASIC_EMAIL_PATTERN.test(email.trim())) errors.email = dict.validation.emailRequired;
     if (!phone.trim() || !isValidVietnamesePhone(phone)) errors.phone = dict.validation.phoneRequired;
     if (!address.trim()) errors.address = dict.validation.addressRequired;
-    if (!city.trim()) errors.city = dict.validation.cityRequired;
-    if (!ward.trim()) errors.ward = dict.validation.wardRequired;
+    if (!selectedProvince) errors.city = dict.validation.cityRequired;
+    if (!selectedProvince?.wards.includes(ward)) errors.ward = dict.validation.wardRequired;
     if (!shippingMethodId) errors.shippingMethod = dict.validation.shippingMethodRequired;
     return errors;
   }
@@ -469,6 +607,7 @@ export function CartWidget({
         onClick={() => setOpen(true)}
         className="btn-primary storefront-header-cart"
         aria-expanded={open}
+        aria-controls={open ? dialogId : undefined}
         aria-label={
           itemCount > 0
             ? `${dict.cart.cartButton} (${itemCount})`
@@ -504,6 +643,11 @@ export function CartWidget({
               min(1000px, 100vw-48px) layout once there's a form AND an
               order-summary column to show side by side. */}
           <div
+            id={dialogId}
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={dialogTitleId}
             className="modal-panel relative z-10 flex max-h-full w-full min-w-0 flex-col"
             style={{
               borderRadius: "var(--radius-card)",
@@ -523,7 +667,7 @@ export function CartWidget({
                   {dict.common.back}
                 </button>
               )}
-              <h2 className="title-card flex-1" style={{ margin: 0, fontSize: "18px" }}>
+              <h2 id={dialogTitleId} className="title-card flex-1" style={{ margin: 0, fontSize: "18px" }}>
                 {checkout.status === "success"
                   ? dict.cart.orderConfirmed
                   : dict.cart[STEP_LABEL_KEYS[step]]}
@@ -891,8 +1035,16 @@ export function CartWidget({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder={dict.checkout.emailPlaceholder}
+                        aria-describedby="checkout-email-confirmation-note"
                         className={`field-glass-lg ${fieldErrors.email ? errorInputClassName : inputClassName}`}
                       />
+                      <p
+                        id="checkout-email-confirmation-note"
+                        className="mt-1 text-xs leading-relaxed"
+                        style={{ color: "var(--ink-2)" }}
+                      >
+                        {dict.checkout.emailConfirmationNote}
+                      </p>
                       {fieldErrors.email && (
                         <span className="field-error-text mt-1.5">
                           <Icon name="alert" size={13} />
@@ -923,59 +1075,60 @@ export function CartWidget({
                       <Icon name="pin" size={16} />
                       {dict.checkout.shippingAddress}
                     </legend>
-                    {/* Province -> ward, per Vietnam's current (post-July-
-                        2025) 2-tier administrative structure — see
-                        public/vn-address.json and the VnProvince comment
-                        above. Ward select is disabled until a province is
-                        chosen, and resets if the province changes, since a
-                        ward name only makes sense within its own province. */}
+                    {/* Province -> ward follows Vietnam's current 2-tier
+                        administrative structure. Search suggestions are
+                        accent-insensitive; checkout accepts exact options only. */}
+                    {addressListLoadFailed && (
+                      <p role="alert" className="field-error-text">
+                        <Icon name="alert" size={13} />
+                        {dict.checkout.addressListLoadError}
+                      </p>
+                    )}
                     <div className="grid grid-cols-2 gap-2">
-                      <label className="form-field">
-                        <span className="field-label">{dict.checkout.provinceCity}</span>
-                        <select
+                      <div className="form-field">
+                        <label htmlFor="checkout-province" className="field-label">
+                          {dict.checkout.provinceCity}
+                        </label>
+                        <SearchableAddressInput
+                          id="checkout-province"
                           value={city}
-                          onChange={(e) => {
-                            setCity(e.target.value);
+                          options={provinces.map((province) => province.province)}
+                          placeholder={dict.checkout.searchProvince}
+                          noResultsText={dict.checkout.addressNoResults}
+                          error={Boolean(fieldErrors.city)}
+                          onChange={(value) => {
+                            setCity(value);
                             setWard("");
                           }}
-                          className={`field-glass-lg ${fieldErrors.city ? errorSelectClassName : selectClassName}`}
-                        >
-                          <option value="">{dict.checkout.selectProvince}</option>
-                          {provinces.map((p) => (
-                            <option key={p.province} value={p.province}>
-                              {p.province}
-                            </option>
-                          ))}
-                        </select>
+                        />
                         {fieldErrors.city && (
                           <span className="field-error-text mt-1.5">
                             <Icon name="alert" size={13} />
                             {fieldErrors.city}
                           </span>
                         )}
-                      </label>
-                      <label className="form-field">
-                        <span className="field-label">{dict.checkout.ward}</span>
-                        <select
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor="checkout-ward" className="field-label">
+                          {dict.checkout.ward}
+                        </label>
+                        <SearchableAddressInput
+                          id="checkout-ward"
                           value={ward}
-                          onChange={(e) => setWard(e.target.value)}
+                          options={selectedProvince?.wards ?? []}
+                          placeholder={selectedProvince ? dict.checkout.searchWard : dict.checkout.selectProvinceFirst}
+                          noResultsText={dict.checkout.addressNoResults}
+                          error={Boolean(fieldErrors.ward)}
                           disabled={!selectedProvince}
-                          className={`field-glass-lg ${fieldErrors.ward ? errorSelectClassName : selectClassName} disabled:opacity-50`}
-                        >
-                          <option value="">{selectedProvince ? dict.checkout.selectWard : dict.checkout.selectProvinceFirst}</option>
-                          {selectedProvince?.wards.map((w) => (
-                            <option key={w} value={w}>
-                              {w}
-                            </option>
-                          ))}
-                        </select>
+                          onChange={setWard}
+                        />
                         {fieldErrors.ward && (
                           <span className="field-error-text mt-1.5">
                             <Icon name="alert" size={13} />
                             {fieldErrors.ward}
                           </span>
                         )}
-                      </label>
+                      </div>
                     </div>
                     <label className="form-field">
                       <span className="field-label">{dict.checkout.streetAddress}</span>

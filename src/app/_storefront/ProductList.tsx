@@ -878,7 +878,7 @@ export function ProductRow({
         )}
         <Link
           href={`/products/${product.id}`}
-          className="title-card line-clamp-2 transition-opacity group-hover:opacity-70"
+          className="title-card break-words transition-opacity group-hover:opacity-70"
           style={{ fontSize: '16px', minHeight: '44px' }}
         >
           {product.name}
@@ -968,7 +968,7 @@ export function ProductRow({
             }}
           >
             <Icon name="plus" size={16} />
-            {dict.products.addToCartShort}
+            {dict.products.selectOptions}
           </Link>
         )}
       </div>
@@ -1070,26 +1070,27 @@ function ProductListInner({ products }: { products: TenantProduct[] }) {
               type="button"
               className="btn-ghost"
               onClick={() => setSortOpen((v) => !v)}
-              aria-haspopup="listbox"
               aria-expanded={sortOpen}
+              aria-controls={sortOpen ? 'storefront-sort-options' : undefined}
             >
               <Icon name="sort" size={16} />
               {dict.products.sortBy}: {sortLabels[sort]}
             </button>
             {sortOpen && (
               <ul
-                role="listbox"
+                id="storefront-sort-options"
                 className="glass absolute right-0 z-10 mt-1 flex flex-col gap-1 p-1.5"
                 style={{ borderRadius: 'var(--radius-field)', minWidth: '200px' }}
               >
                 {(Object.entries(sortLabels) as [SortOption, string][]).map(([value, label]) => (
-                  <li key={value} role="option" aria-selected={sort === value}>
+                  <li key={value}>
                     <button
                       type="button"
                       onClick={() => {
                         setSort(value);
                         setSortOpen(false);
                       }}
+                      aria-pressed={sort === value}
                       className="option-row w-full text-left"
                       style={{ border: 0, background: sort === value ? 'var(--field-fill-focus)' : 'transparent' }}
                     >
@@ -1107,11 +1108,16 @@ function ProductListInner({ products }: { products: TenantProduct[] }) {
         className="glass flex flex-col gap-3 p-4"
         style={{ borderRadius: 'var(--radius-card)' }}
       >
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={dict.products.filterByCategory}>
+        <div
+          className="flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible"
+          role="group"
+          aria-label={dict.products.filterByCategory}
+        >
           <button
             type="button"
             onClick={() => setCategory('')}
-            className={category === '' ? 'chip chip-solid' : 'chip'}
+            aria-pressed={category === ''}
+            className={`${category === '' ? 'chip chip-solid' : 'chip'} shrink-0`}
             style={{ minHeight: '44px' }}
           >
             <Icon name="tag" size={15} />
@@ -1122,7 +1128,8 @@ function ProductListInner({ products }: { products: TenantProduct[] }) {
               key={option}
               type="button"
               onClick={() => setCategory(option)}
-              className={category === option ? 'chip chip-solid' : 'chip'}
+              aria-pressed={category === option}
+              className={`${category === option ? 'chip chip-solid' : 'chip'} shrink-0`}
               style={{ minHeight: '44px' }}
             >
               <Icon name={iconForCategory(option)} size={15} />
