@@ -721,6 +721,45 @@ export const HELP_SECTIONS: HelpSection[] = [
     ],
   },
   {
+    id: 'danh-gia',
+    title: 'Đánh giá sản phẩm',
+    route: '/tenant-admin/reviews',
+    purpose:
+      'Xem tất cả đánh giá khách hàng đã gửi trên các trang sản phẩm, kèm số sao, nội dung bình luận và trạng thái duyệt. Có thể xóa đánh giá không phù hợp.',
+    use: 'Xem đánh giá của khách, theo dõi điểm trung bình và xóa đánh giá không phù hợp.',
+    notUse: 'Không dùng để trả lời hay phản hồi đánh giá — hiện chưa có chức năng phản hồi.',
+    canDo: [
+      'Xem danh sách đánh giá mới nhất (tối đa 100 đánh giá gần nhất).',
+      'Xem số sao, nội dung bình luận, tên sản phẩm, tên khách hàng và email.',
+      'Xem trạng thái từng đánh giá: Chờ duyệt, Đã duyệt hoặc Đã từ chối.',
+      'Xem tổng số đánh giá đã duyệt và điểm trung bình.',
+      'Xóa đánh giá không phù hợp.',
+    ],
+    workflow: [
+      'Mở trang Đánh giá sản phẩm để xem các đánh giá mới.',
+      'Kiểm tra trạng thái từng đánh giá.',
+      'Xóa đánh giá vi phạm hoặc spam.',
+    ],
+    concepts: [
+      {
+        term: 'Trạng thái đánh giá',
+        meaning:
+          'Chờ duyệt là đánh giá mới gửi. Đã duyệt là hiển thị ngoài cửa hàng. Đã từ chối là không hiển thị.',
+      },
+      {
+        term: 'Điểm trung bình',
+        meaning:
+          'Tính trên các đánh giá đã duyệt, hiển thị ở đầu trang. Đánh giá chờ duyệt hoặc đã từ chối không tính vào.',
+      },
+    ],
+    limits: [
+      'Chưa có chức năng duyệt hay từ chối đánh giá trực tiếp trên trang này — trạng thái hiện chỉ để xem.',
+      'Chưa có chức năng phản hồi đánh giá từ phía cửa hàng.',
+      'Danh sách giới hạn 100 đánh giá gần nhất, không có phân trang.',
+      'Xóa đánh giá không khôi phục được.',
+    ],
+  },
+  {
     id: 'quyen-rieng-tu',
     title: 'Quyền riêng tư',
     route: '/tenant-admin/privacy',
