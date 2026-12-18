@@ -155,7 +155,21 @@ export default async function StorefrontHomePage() {
         />
       )}
       {!comingSoon && products.length > 0 && <GiftFinder products={products} />}
-      {!comingSoon && <ProductList products={products} />}
+      {!comingSoon && products.length === 0 && (
+        <section
+          className="glass flex flex-col items-center gap-3 px-6 py-14 text-center"
+          style={{ borderRadius: 'var(--radius-card)' }}
+        >
+          <Icon name="box" size={40} style={{ color: 'var(--ink-3)' }} />
+          <h2 className="title-card" style={{ margin: 0 }}>
+            {dict.storefront.emptyCatalogHeading}
+          </h2>
+          <p className="max-w-md text-sm" style={{ color: 'var(--ink-2)' }}>
+            {dict.storefront.emptyCatalogBody}
+          </p>
+        </section>
+      )}
+      {!comingSoon && products.length > 0 && <ProductList products={products} />}
       {!comingSoon && products.length > 0 && <TrustStrip />}
     </CartProvider>
   );

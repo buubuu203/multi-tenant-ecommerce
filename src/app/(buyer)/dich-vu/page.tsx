@@ -4,6 +4,7 @@ import { getCurrentTenant } from '../../_storefront/get-current-tenant';
 import { resolveBranding, resolveFooterContact } from '../../_storefront/resolve-branding';
 import { getRequestOrigin } from '@/lib/seo/request-origin';
 import { Icon } from '../../_storefront/Icon';
+import { Breadcrumb } from '../../_storefront/Breadcrumb';
 
 // Static content, but still tenant-aware: every multi-tenant storefront on
 // this deployment gets its own version of this page at its own host, with
@@ -48,9 +49,10 @@ export default async function ServicesPage() {
   const hasEmail = Boolean(contact?.email);
 
   return (
-    <main className="flex flex-1 flex-col gap-10 py-6">
+    <>
+    <Breadcrumb items={[{ label: 'Trang chủ', href: '/' }, { label: 'Dịch vụ' }]} />
+    <main className="flex flex-1 flex-col gap-10 py-2">
       <div className="flex flex-col gap-1">
-        <span className="eyebrow">Dịch vụ</span>
         <h1 className="display-section" style={{ fontSize: 'clamp(26px, 4vw, 36px)', margin: 0 }}>
           In 3D theo yêu cầu &amp; Nhận sỉ
         </h1>
@@ -150,5 +152,6 @@ export default async function ServicesPage() {
         </section>
       )}
     </main>
+    </>
   );
 }

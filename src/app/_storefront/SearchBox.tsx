@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 
 // The header's search box (Board 5) — the single search input on the
@@ -15,6 +15,7 @@ export function SearchBox({ placeholder }: { placeholder: string }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [value, setValue] = useState(() => searchParams.get("q") ?? "");
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Keep the field in sync if the URL changes from elsewhere (e.g. the
   // browser back button after a search) — genuinely subscribing to an
@@ -24,6 +25,18 @@ export function SearchBox({ placeholder }: { placeholder: string }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing from the URL (an external system), not a synchronization loop
     setValue(searchParams.get("q") ?? "");
   }, [searchParams]);
+
+  const handleGlobalKey = useCallback((e: KeyboardEvent) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+      e.preventDefault();
+      inputRef.current?.focus();
+    }
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener("keydown", handleGlobalKey);
+    return () => document.removeEventListener("keydown", handleGlobalKey);
+  }, [handleGlobalKey]);
 
   function submit() {
     const params = new URLSearchParams(pathname === "/" ? searchParams.toString() : "");
@@ -41,6 +54,7 @@ export function SearchBox({ placeholder }: { placeholder: string }) {
         <Icon name="search" size={20} />
       </span>
       <input
+        ref={inputRef}
         type="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -55,6 +69,20 @@ export function SearchBox({ placeholder }: { placeholder: string }) {
         className="field-glass"
         style={{ paddingLeft: "46px", borderRadius: "var(--radius-pill)" }}
       />
+      <kbd
+        className="pointer-events-none absolute hidden items-center gap-0.5 rounded-md border px-1.5 text-xs sm:flex"
+        style={{
+          right: "12px",
+          top: "50%",
+          transform: "translateY(-50%)",
+          borderColor: "var(--divider)",
+          color: "var(--ink-3)",
+          fontFamily: "inherit",
+          lineHeight: 1.6,
+        }}
+      >
+        ⌘K
+      </kbd>
     </div>
   );
 }

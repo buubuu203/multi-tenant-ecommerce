@@ -5,6 +5,7 @@ import type { ResolvedBranding } from "../_storefront/resolve-branding";
 import { SiteFooter } from "../_storefront/SiteFooter";
 import { AnnouncementBar } from "../_storefront/AnnouncementBar";
 import { FloatingContact } from "../_storefront/FloatingContact";
+import { BackToTop } from "../_storefront/BackToTop";
 import { TenantTheme } from "@/components/TenantTheme";
 import { getLocale, getDictionary } from "@/lib/i18n";
 import { getScopedDb } from "@/lib/db/tenant-db";
@@ -62,6 +63,7 @@ export default async function BuyerLayout({ children }: { children: ReactNode })
         </div>
       </div>
       {contact?.zaloUrl && <FloatingContact zaloUrl={contact.zaloUrl} />}
+      <BackToTop />
     </TenantTheme>
   );
 }

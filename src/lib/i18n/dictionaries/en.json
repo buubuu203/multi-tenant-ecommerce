@@ -46,7 +46,9 @@
     "previousBanner": "Previous",
     "nextBanner": "Next",
     "showBanner": "Show banner {current} of {total}",
-    "promotionalBanner": "Promotional banner"
+    "promotionalBanner": "Promotional banner",
+    "emptyCatalogHeading": "Products coming soon",
+    "emptyCatalogBody": "The store is preparing its catalog. Check back soon!"
   },
   "giftFinder": {
     "title": "Find a thoughtful gift",

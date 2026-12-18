@@ -9,6 +9,7 @@ import { getCurrentTenant } from '../../_storefront/get-current-tenant';
 import { resolveBranding } from '../../_storefront/resolve-branding';
 import { StorefrontHeader } from '../../_storefront/StorefrontHeader';
 import { Icon } from '../../_storefront/Icon';
+import { Breadcrumb } from '../../_storefront/Breadcrumb';
 import { submitWholesaleInquiryAction } from './actions';
 import { ProductInterestField } from './ProductInterestField';
 
@@ -112,6 +113,8 @@ export default async function WholesalePage() {
           </Link>
         }
       />
+
+      <Breadcrumb items={[{ label: 'Trang chủ', href: '/' }, { label: 'Hợp tác bán sỉ' }]} />
 
       <main className="flex flex-1 flex-col gap-10 py-2">
         <header className="flex flex-col gap-3">

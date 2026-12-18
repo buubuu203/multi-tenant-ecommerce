@@ -2,6 +2,7 @@ import { OrderLookupForm } from './OrderLookupForm';
 import { getCurrentTenant } from '../../_storefront/get-current-tenant';
 import { resolveBranding } from '../../_storefront/resolve-branding';
 import { StorefrontHeader } from '../../_storefront/StorefrontHeader';
+import { Breadcrumb } from '../../_storefront/Breadcrumb';
 import { getLocale, getDictionary } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
@@ -28,9 +29,9 @@ export default async function TrackOrderPage() {
           searchPlaceholder={dict.products.searchPlaceholder}
         />
       )}
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 py-6">
+      <Breadcrumb items={[{ label: 'Trang chủ', href: '/' }, { label: dict.orders.trackYourOrder }]} />
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 py-2">
         <div className="flex flex-col gap-1">
-          <span className="eyebrow">{dict.orders.orderAccess}</span>
           <h1 className="display-section" style={{ fontSize: 'clamp(26px, 4vw, 36px)', margin: 0 }}>
             {dict.orders.trackYourOrder}
           </h1>
