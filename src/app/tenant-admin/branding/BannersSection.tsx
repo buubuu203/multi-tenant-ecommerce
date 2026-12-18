@@ -42,6 +42,10 @@ export async function BannersSection({ tenantId, dict }: { tenantId: string; dic
     <div className="grid items-start gap-6 lg:grid-cols-2">
       <section className="admin-glass order-2 flex flex-col gap-4 p-5 lg:order-2">
         <h2 className="text-base font-semibold tracking-tight">Thêm banner</h2>
+        <p className="text-xs text-muted-foreground">
+          Ảnh hiển thị theo tỉ lệ 16:5 trên cửa hàng. Khuyến nghị desktop 2688×840, mobile 1344×420.
+          Ảnh khác tỉ lệ vẫn hiển thị đầy đủ, không bị cắt.
+        </p>
         <ActionForm
           action={createBannerAction}
           submitLabel="Thêm banner"
