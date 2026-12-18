@@ -38,7 +38,25 @@
       <path
         d="M2 1L8 5L2 9"
         fill="none"
-        stroke="context-stroke"
+        stroke="#59516B"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </marker>
+    <marker
+      id="accent-arrow"
+      viewBox="0 0 10 10"
+      refX="8"
+      refY="5"
+      markerWidth="6"
+      markerHeight="6"
+      orient="auto-start-reverse"
+    >
+      <path
+        d="M2 1L8 5L2 9"
+        fill="none"
+        stroke="#FF3D7A"
         stroke-width="1.6"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -154,7 +172,7 @@
     fill="none"
     stroke="#FF3D7A"
     stroke-width="1.4"
-    marker-end="url(#arrow)"
+    marker-end="url(#accent-arrow)"
   />
 
   <g>
@@ -177,8 +195,9 @@
       Theo thông tin
     </text>
     <text class="step-description" x="343" y="390" font-size="12" fill="#59516B">
-      thống nhất khi chốt đơn
+      thống nhất khi
     </text>
+    <text class="step-description" x="343" y="406" font-size="12" fill="#59516B">chốt đơn</text>
   </g>
 
   <g>

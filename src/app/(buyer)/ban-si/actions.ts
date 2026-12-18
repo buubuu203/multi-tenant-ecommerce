@@ -24,8 +24,10 @@ export async function submitWholesaleInquiryAction(
   const phone = readText('phone');
   const email = readText('email');
   const productInterest = readText('productInterest');
+  const note = readText('note');
+  const combinedInterest = [productInterest, note].filter(Boolean).join('. ');
 
-  if (!storeName || !address || !phone || !email || !productInterest) {
+  if (!storeName || !address || !phone || !email || !combinedInterest) {
     return { success: false, error: 'Vui lòng điền đầy đủ các thông tin bắt buộc.' };
   }
   if (
@@ -33,7 +35,7 @@ export async function submitWholesaleInquiryAction(
     address.length > 300 ||
     phone.length > 32 ||
     email.length > 254 ||
-    productInterest.length > 500
+    combinedInterest.length > 1000
   ) {
     return { success: false, error: 'Một số thông tin vượt quá độ dài cho phép.' };
   }
@@ -65,7 +67,7 @@ export async function submitWholesaleInquiryAction(
     `Địa chỉ: ${address}`,
     `Số điện thoại: ${phone}`,
     `Email: ${email}`,
-    `Loại sản phẩm quan tâm: ${productInterest}`,
+    `Loại sản phẩm quan tâm: ${combinedInterest}`,
   ].join('\n');
 
   try {

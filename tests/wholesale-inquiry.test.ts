@@ -82,6 +82,35 @@ test('wholesale inquiry uses the configured Resend sender and routes to PoPrint'
   }
 });
 
+test('wholesale inquiry reports provider failures instead of claiming success', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalError = console.error;
+  const originalApiKey = process.env.RESEND_API_KEY;
+  const originalFrom = process.env.ORDER_RECEIPT_FROM;
+  let errorLogged = false;
+  process.env.RESEND_API_KEY = 'test-key';
+  process.env.ORDER_RECEIPT_FROM = 'PoPrint <don-hang@mail.poprint.store>';
+  globalThis.fetch = async () => new Response('provider rejected request', { status: 500 });
+  console.error = () => {
+    errorLogged = true;
+  };
+
+  try {
+    const result = await submitWholesaleInquiryAction(null, makeFormData());
+
+    assert.deepEqual(result, {
+      success: false,
+      error: 'Chưa gửi được yêu cầu. Bạn có thể liên hệ trực tiếp hello.poprint@gmail.com.',
+    });
+    assert.equal(errorLogged, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+    console.error = originalError;
+    restoreEnvironmentVariable('RESEND_API_KEY', originalApiKey);
+    restoreEnvironmentVariable('ORDER_RECEIPT_FROM', originalFrom);
+  }
+});
+
 test('wholesale page presents all seven steps and no detailed monetary amounts', async () => {
   const { readFileSync } = await import('node:fs');
   const { resolve } = await import('node:path');
@@ -106,7 +135,7 @@ test('wholesale page presents all seven steps and no detailed monetary amounts',
   assert.match(page, /tối đa 7 ngày/);
   assert.match(page, /1–3 ngày/);
   assert.doesNotMatch(page, /(?:₫|VNĐ|VND)\s*\d|\d[\d,.]*\s*(?:₫|VNĐ|VND)/i);
-  assert.match(page, /Gửi đơn vị vận chuyển đến tỉnh khác/);
+  assert.match(page, /gửi đơn vị vận chuyển đến tỉnh khác/i);
   assert.match(diagram, /Chăm sóc sau bán/);
   assert.doesNotMatch(diagram, /COD|công nợ|Đổi hàng lỗi|@import|https:\/\//i);
 });

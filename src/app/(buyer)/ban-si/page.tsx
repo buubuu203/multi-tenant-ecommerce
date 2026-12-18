@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { ActionForm } from '@/components/ActionForm';
 import { getRequestOrigin } from '@/lib/seo/request-origin';
 import { getDictionary, getLocale } from '@/lib/i18n';
+import { getScopedDb } from '@/lib/db/tenant-db';
 import { getCurrentTenant } from '../../_storefront/get-current-tenant';
 import { resolveBranding } from '../../_storefront/resolve-branding';
 import { StorefrontHeader } from '../../_storefront/StorefrontHeader';
 import { Icon } from '../../_storefront/Icon';
 import { submitWholesaleInquiryAction } from './actions';
+import { ProductInterestField } from './ProductInterestField';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,7 +59,7 @@ const partnershipSteps = [
   },
   {
     title: 'Giao nhận',
-    body: 'Thời gian giao dự kiến 1–3 ngày, theo một trong các cách sau:',
+    body: 'Thời gian giao dự kiến 1–3 ngày. Khách tự lấy hàng, PoPrint giao nội thành, hoặc gửi đơn vị vận chuyển đến tỉnh khác.',
   },
   {
     title: 'Thanh toán',
@@ -67,12 +69,6 @@ const partnershipSteps = [
     title: 'Chăm sóc sau bán',
     body: 'PoPrint tiếp nhận phản hồi và hỗ trợ sau khi giao hàng.',
   },
-];
-
-const deliveryOptions = [
-  'Khách tự lấy hàng.',
-  'PoPrint giao trong nội thành.',
-  'Gửi đơn vị vận chuyển đến tỉnh khác.',
 ];
 
 export default async function WholesalePage() {
@@ -91,6 +87,12 @@ export default async function WholesalePage() {
   }
 
   const branding = resolveBranding(tenant, tenant.branding);
+  const db = getScopedDb(tenant.id);
+  const categories = await db.productCategory.findMany({
+    where: { tenantId: tenant.id },
+    select: { id: true, name: true },
+    orderBy: { name: 'asc' },
+  });
 
   return (
     <>
@@ -111,10 +113,16 @@ export default async function WholesalePage() {
         }
       />
 
-      <main className="flex flex-1 flex-col gap-7 py-2">
-        <header className="flex flex-col gap-2">
-          <span className="eyebrow">Dành cho đối tác</span>
-          <h1 className="display-section" style={{ fontSize: 'clamp(26px, 4vw, 36px)', margin: 0 }}>
+      <main className="flex flex-1 flex-col gap-10 py-2">
+        <header className="flex flex-col gap-3">
+          <h1
+            className="display-section"
+            style={{
+              fontSize: 'clamp(26px, 4vw, 36px)',
+              margin: 0,
+              fontFamily: 'var(--font-display, inherit)',
+            }}
+          >
             Hợp tác bán sỉ cùng {branding.storeName}
           </h1>
           <p className="max-w-3xl text-sm leading-7" style={{ color: 'var(--ink-2)' }}>
@@ -124,17 +132,18 @@ export default async function WholesalePage() {
           </p>
         </header>
 
-        <section
-          className="glass flex flex-col gap-5 p-5 sm:p-8"
-          style={{ borderRadius: 'var(--radius-card)' }}
-          aria-labelledby="partnership-process-title"
-        >
-          <div className="flex flex-col gap-1.5">
-            <span className="eyebrow">Quy trình hợp tác</span>
-            <h2 id="partnership-process-title" className="title-card" style={{ margin: 0 }}>
-              Từ trao đổi đến chăm sóc sau bán
-            </h2>
-          </div>
+        {/* ── Process ── */}
+        <section aria-labelledby="partnership-process-title">
+          <h2
+            id="partnership-process-title"
+            className="title-card"
+            style={{
+              margin: '0 0 20px',
+              fontFamily: 'var(--font-display, inherit)',
+            }}
+          >
+            Từ trao đổi đến chăm sóc sau bán
+          </h2>
 
           <figure className="hidden lg:block">
             <Image
@@ -151,62 +160,86 @@ export default async function WholesalePage() {
             </figcaption>
           </figure>
 
-          <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
+          <ol className="flex flex-col lg:hidden">
             {partnershipSteps.map((step, index) => (
               <li
                 key={step.title}
-                className="flex flex-col gap-2 rounded-xl border p-4"
-                style={{ borderColor: 'var(--divider)' }}
+                className="flex gap-4 py-4"
+                style={{
+                  borderBottom:
+                    index < partnershipSteps.length - 1
+                      ? '1px solid var(--divider)'
+                      : undefined,
+                }}
               >
                 <span
-                  className="chip"
-                  style={{ width: 'fit-content', minHeight: 0, padding: '2px 10px' }}
+                  className={`chip${index === 3 ? ' chip-solid' : ''}`}
+                  style={{
+                    width: 'fit-content',
+                    minHeight: 0,
+                    padding: '2px 10px',
+                    flexShrink: 0,
+                    alignSelf: 'flex-start',
+                  }}
                 >
-                  Bước {index + 1}
+                  {index + 1}
                 </span>
-                <h3 className="font-medium" style={{ margin: 0 }}>
-                  {step.title}
-                </h3>
-                <p className="text-sm leading-6" style={{ color: 'var(--ink-2)', margin: 0 }}>
-                  {step.body}
-                </p>
+                <div className="flex flex-col gap-1">
+                  <h3
+                    className="font-medium"
+                    style={{
+                      margin: 0,
+                      fontFamily: 'var(--font-display, inherit)',
+                    }}
+                  >
+                    {step.title}
+                  </h3>
+                  <p className="text-sm leading-6" style={{ color: 'var(--ink-2)', margin: 0 }}>
+                    {step.body}
+                  </p>
+                </div>
               </li>
             ))}
           </ol>
 
-          <div
-            className="flex flex-col gap-2 rounded-xl border p-4 sm:flex-row sm:items-start sm:gap-5"
-            style={{ borderColor: 'var(--divider)' }}
+          <p
+            className="mt-5 rounded-lg p-4 text-sm leading-6"
+            style={{
+              background: 'var(--surface, var(--glass-hi))',
+              border: '1px solid var(--divider)',
+              color: 'var(--ink-2)',
+            }}
           >
-            <h3 className="font-medium" style={{ margin: 0 }}>
-              Giao nhận trong 1–3 ngày:
-            </h3>
-            <ul className="list-disc space-y-1 pl-5 text-sm" style={{ color: 'var(--ink-2)' }}>
-              {deliveryOptions.map((option) => (
-                <li key={option}>{option}</li>
-              ))}
-            </ul>
+            Tổng thời gian dự kiến từ lúc chốt đơn đến khi nhận hàng: khoảng 2–3 tuần (chốt trước
+            7 ngày + sản xuất tối đa 7 ngày + giao 1–3 ngày).
+          </p>
+        </section>
+
+        {/* ── Eligibility ── */}
+        <section aria-labelledby="wholesale-eligibility-title">
+          <h2
+            id="wholesale-eligibility-title"
+            className="title-card"
+            style={{
+              margin: '0 0 12px',
+              fontFamily: 'var(--font-display, inherit)',
+            }}
+          >
+            Điều kiện áp dụng giá sỉ
+          </h2>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm leading-7" style={{ color: 'var(--ink-2)', margin: 0 }}>
+              Áp dụng cho đơn đạt số lượng và giá trị tối thiểu theo từng đợt, tối thiểu 2 sản
+              phẩm/mẫu.
+            </p>
+            <p className="text-sm leading-7" style={{ color: 'var(--ink-2)', margin: 0 }}>
+              Bảng giá chi tiết theo SKU, nội dung hợp đồng và phí vận chuyển chi tiết được gửi
+              riêng sau khi có liên hệ.
+            </p>
           </div>
         </section>
 
-        <section
-          className="glass flex flex-col gap-3 p-5 sm:p-8"
-          style={{ borderRadius: 'var(--radius-card)' }}
-          aria-labelledby="wholesale-eligibility-title"
-        >
-          <h2 id="wholesale-eligibility-title" className="title-card" style={{ margin: 0 }}>
-            Điều kiện áp dụng giá sỉ
-          </h2>
-          <p className="text-sm leading-7" style={{ color: 'var(--ink-2)', margin: 0 }}>
-            Áp dụng cho đơn đạt số lượng và giá trị tối thiểu theo từng đợt, tối thiểu 2 sản
-            phẩm/mẫu.
-          </p>
-          <p className="text-sm leading-7" style={{ color: 'var(--ink-2)', margin: 0 }}>
-            Bảng giá chi tiết theo SKU, nội dung hợp đồng và phí vận chuyển chi tiết được gửi riêng
-            sau khi có liên hệ.
-          </p>
-        </section>
-
+        {/* ── Contact form ── */}
         <section
           id="lien-he"
           className="glass flex flex-col gap-5 p-5 sm:p-8"
@@ -214,8 +247,14 @@ export default async function WholesalePage() {
           aria-labelledby="wholesale-contact-title"
         >
           <div className="flex flex-col gap-1.5">
-            <span className="eyebrow">Liên hệ</span>
-            <h2 id="wholesale-contact-title" className="title-card" style={{ margin: 0 }}>
+            <h2
+              id="wholesale-contact-title"
+              className="title-card"
+              style={{
+                margin: 0,
+                fontFamily: 'var(--font-display, inherit)',
+              }}
+            >
               Để lại thông tin cửa hàng
             </h2>
             <p className="text-sm leading-7" style={{ color: 'var(--ink-2)' }}>
@@ -229,6 +268,7 @@ export default async function WholesalePage() {
             submitLabel="Gửi yêu cầu bán sỉ"
             pendingLabel="Đang gửi..."
             successMessage="Đã gửi thông tin. Cảm ơn bạn đã quan tâm đến chương trình bán sỉ."
+            submitButtonClassName="btn-primary cta w-full sm:w-fit"
           >
             <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
               <label htmlFor="wholesale-website">Website</label>
@@ -297,20 +337,10 @@ export default async function WholesalePage() {
                 />
               </label>
 
-              <label
-                className="flex flex-col gap-1.5 text-sm sm:col-span-2"
-                htmlFor="wholesale-product-interest"
-              >
-                Loại sản phẩm quan tâm *
-                <textarea
-                  id="wholesale-product-interest"
-                  name="productInterest"
-                  maxLength={500}
-                  required
-                  rows={3}
-                  className="field-glass-lg"
-                />
-              </label>
+              <fieldset className="flex flex-col gap-2 sm:col-span-2">
+                <legend className="text-sm font-medium">Loại sản phẩm quan tâm *</legend>
+                <ProductInterestField categories={categories} />
+              </fieldset>
             </div>
           </ActionForm>
 

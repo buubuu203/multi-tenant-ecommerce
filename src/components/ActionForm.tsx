@@ -53,6 +53,7 @@ export function ActionForm<T>({
   disabled = false,
   variant = 'default',
   submitAriaLabel,
+  submitButtonClassName,
   stickyFooter = false,
   footerNote,
 }: {
@@ -82,6 +83,8 @@ export function ActionForm<T>({
    * reader listing them out of context.
    */
   submitAriaLabel?: string;
+  /** Allows a caller to use its own design-system button without changing form layout. */
+  submitButtonClassName?: string;
   /**
    * Board 31: "thanh lưu dính đáy" — a long form (product creation, with
    * media still uploading) keeps Save reachable without scrolling.
@@ -122,9 +125,10 @@ export function ActionForm<T>({
         // — a user should never see a clickable button do nothing).
         disabled={pending || disabled}
         className={
-          variant === 'danger'
+          submitButtonClassName ??
+          (variant === 'danger'
             ? 'rounded-md border border-red-300 px-3.5 py-1.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950'
-            : 'rounded-md bg-foreground px-3.5 py-1.5 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground'
+            : 'rounded-md bg-foreground px-3.5 py-1.5 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground')
         }
       >
         {pending ? pendingLabel : submitLabel}
