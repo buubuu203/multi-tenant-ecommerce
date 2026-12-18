@@ -40,6 +40,8 @@ export type BrandingInput = {
   // an unreachable bank account number would).
   telegramBotToken?: string;
   telegramChatId?: string;
+  announcementText?: string;
+  announcementUrl?: string;
 };
 
 /**
@@ -140,6 +142,8 @@ export async function updateBranding(
       ? { telegramBotToken: trimToNull(input.telegramBotToken) }
       : {}),
     ...(input.telegramChatId !== undefined ? { telegramChatId: trimToNull(input.telegramChatId) } : {}),
+    ...(input.announcementText !== undefined ? { announcementText: trimToNull(input.announcementText) } : {}),
+    ...(input.announcementUrl !== undefined ? { announcementUrl: trimToNull(input.announcementUrl) } : {}),
   };
 
   try {

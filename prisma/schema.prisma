@@ -173,6 +173,8 @@ model Branding {
   // posture as every other optional Branding field.
   telegramBotToken  String?
   telegramChatId    String?
+  announcementText  String?
+  announcementUrl   String?
   updatedAt         DateTime @updatedAt
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)

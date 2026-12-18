@@ -126,6 +126,40 @@ export default async function BrandingPage({
           />
         </div>
 
+        <section
+          aria-labelledby="brand-announcement"
+          className={`${adminPanelClassName} ${hiddenUnless('chan-trang')}`}
+        >
+          <h3 id="brand-announcement" className={adminPanelTitleClassName}>
+            Thanh thông báo (Announcement Bar)
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            Hiển thị một dòng thông báo ngắn phía trên trang chủ — ví dụ: &quot;Miễn phí ship đơn từ 300k&quot;.
+            Để trống để ẩn.
+          </p>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className={adminLabelClassName}>
+              Nội dung thông báo
+              <input
+                name="announcementText"
+                defaultValue={branding?.announcementText ?? ''}
+                placeholder="VD: Miễn phí ship đơn từ 300k"
+                maxLength={200}
+                className={adminInputClassName}
+              />
+            </label>
+            <label className={adminLabelClassName}>
+              Link (tùy chọn)
+              <input
+                name="announcementUrl"
+                defaultValue={branding?.announcementUrl ?? ''}
+                placeholder="VD: /products hoặc https://..."
+                className={adminInputClassName}
+              />
+            </label>
+          </div>
+        </section>
+
         {/* Storefront footer (UI/UX revamp, Board 5): every field here is
             optional — the storefront footer shows each line only when
             it's filled in, never a placeholder, so leaving any of these

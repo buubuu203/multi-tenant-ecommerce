@@ -124,6 +124,8 @@ export async function updateBrandingAction(
     tiktokUrl: String(formData.get('tiktokUrl') ?? ''),
     zaloUrl: String(formData.get('zaloUrl') ?? ''),
     instagramUrl: String(formData.get('instagramUrl') ?? ''),
+    announcementText: String(formData.get('announcementText') ?? ''),
+    announcementUrl: String(formData.get('announcementUrl') ?? ''),
     ...(isOwner
       ? {
           telegramBotToken: String(formData.get('telegramBotToken') ?? ''),

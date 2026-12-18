@@ -3,8 +3,11 @@ import { getCurrentTenant } from "../_storefront/get-current-tenant";
 import { resolveBranding, resolveFooterContact } from "../_storefront/resolve-branding";
 import type { ResolvedBranding } from "../_storefront/resolve-branding";
 import { SiteFooter } from "../_storefront/SiteFooter";
+import { AnnouncementBar } from "../_storefront/AnnouncementBar";
+import { FloatingContact } from "../_storefront/FloatingContact";
 import { TenantTheme } from "@/components/TenantTheme";
 import { getLocale, getDictionary } from "@/lib/i18n";
+import { getScopedDb } from "@/lib/db/tenant-db";
 
 // Shared shell for every buyer route (/, /products/[id], /orders, see the
 // (home) nested group's own loading.tsx doc comment for why home has its
@@ -35,21 +38,30 @@ export default async function BuyerLayout({ children }: { children: ReactNode })
   const locale = await getLocale();
   const dict = await getDictionary(locale);
 
+  let announcement: { text: string; url: string | null } | null = null;
+  if (tenant) {
+    const db = getScopedDb(tenant.id);
+    const brandingRow = await db.branding.findUnique({
+      where: { tenantId: tenant.id },
+      select: { announcementText: true, announcementUrl: true, zaloUrl: true },
+    });
+    if (brandingRow?.announcementText) {
+      announcement = { text: brandingRow.announcementText, url: brandingRow.announcementUrl };
+    }
+  }
+
   return (
     <TenantTheme branding={branding} className="storefront-glass ground flex flex-1 flex-col">
-      {/* Padding lives on this OUTER element; the inner element's
-          max-width is the actual content width (1344px), not a box that
-          padding then eats into — at 1344 + 2×48 this used to measure
-          1248px of real content, not 1344. pb-16 (64px) specifically on
-          the bottom: the footer used to sit 27px from the viewport edge
-          (the same py-7/28px as the top), which read as cramped against
-          a flush-bottom glass card. */}
       <div className="flex flex-1 flex-col px-4 pt-7 pb-16 lg:px-12">
         <div className="mx-auto flex w-full max-w-[1344px] flex-1 flex-col gap-7">
+          {announcement && (
+            <AnnouncementBar text={announcement.text} url={announcement.url} />
+          )}
           {children}
           <SiteFooter branding={branding} contact={contact} dict={dict} />
         </div>
       </div>
+      {contact?.zaloUrl && <FloatingContact zaloUrl={contact.zaloUrl} />}
     </TenantTheme>
   );
 }
