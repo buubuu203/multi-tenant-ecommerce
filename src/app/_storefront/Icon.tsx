@@ -39,7 +39,8 @@ export type IconName =
   | "mail"
   | "phone"
   | "store"
-  | "play";
+  | "play"
+  | "share";
 
 const PATHS: Record<IconName, string> = {
   search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3",
@@ -85,6 +86,7 @@ const PATHS: Record<IconName, string> = {
   store:
     "M3 7l1.5-4h15L21 7M3 7v12a1 1 0 0 0 1 1h3v-7h10v7h3a1 1 0 0 0 1-1V7M3 7h18",
   play: "M6 4.5v15l14-7.5-14-7.5Z",
+  share: "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13",
 };
 
 export function Icon({

@@ -122,6 +122,8 @@
     "productNotFoundBody": "This product doesn't exist or is no longer available.",
     "keepBrowsing": "Keep browsing",
     "youMightAlsoLike": "You might also like",
+    "shareProduct": "Share",
+    "recentlyViewed": "Recently viewed",
     "weightLabel": "Weight:",
     "autoVoucherHint": "{label} −{percent}%, automatically applied at checkout",
     "weightInputLabel": "Estimated weight (g per product)",

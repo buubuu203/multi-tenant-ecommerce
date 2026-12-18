@@ -26,6 +26,8 @@ import {
 } from '@/lib/seo/product-seo';
 import { getProductReviews, getProductRatingSummary } from '@/lib/review-mutations';
 import { ReviewSection } from './ReviewSection';
+import { RecentlyViewed } from '../../../_storefront/RecentlyViewed';
+import { ShareButton } from '../../../_storefront/ShareButton';
 
 // This page's content depends on the request's hostname (resolved by
 // src/proxy.ts into the x-tenant-id header), same as the storefront home
@@ -238,6 +240,7 @@ export default async function ProductDetailPage({
           <Link href="/" className="hover:underline">{dict.common.home}</Link>
           {product.category && <> › {product.category}</>} › {product.name}
         </span>
+        <ShareButton productName={product.name} productUrl={`/products/${productId}`} />
       </div>
       <main className="flex flex-col gap-10">
         <ul>
@@ -262,6 +265,8 @@ export default async function ProductDetailPage({
           averageRating={ratingSummary.averageRating}
           totalReviews={ratingSummary.totalReviews}
         />
+
+        <RecentlyViewed products={[...allProducts, product]} currentProductId={productId} />
 
         {relatedProducts.length > 0 && (
           <section className="flex flex-col gap-5 border-t pt-8" style={{ borderColor: 'var(--divider)' }}>

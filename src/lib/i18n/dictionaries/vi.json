@@ -122,6 +122,8 @@
     "productNotFoundBody": "Sản phẩm này không tồn tại hoặc không còn có sẵn.",
     "keepBrowsing": "Tiếp tục xem",
     "youMightAlsoLike": "Có thể bạn cũng thích",
+    "shareProduct": "Chia sẻ",
+    "recentlyViewed": "Bạn đã xem gần đây",
     "weightLabel": "Trọng lượng:",
     "autoVoucherHint": "{label} −{percent}%, tự áp dụng ở giỏ hàng",
     "weightInputLabel": "Trọng lượng ước tính (g / sản phẩm)",

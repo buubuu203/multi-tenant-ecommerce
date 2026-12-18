@@ -414,6 +414,8 @@ export function ProductRow({
   // no selection at all — so this asks the stronger question "is every
   // variant unavailable," using the exact same real availability data.
   const productOutOfStock = product.variants.every((v) => v.available <= 0);
+  const totalProductStock = product.variants.reduce((sum, v) => sum + Math.max(0, v.available), 0);
+  const productLowStock = !productOutOfStock && isLowStock(totalProductStock);
   const atAvailableLimit = resolvedVariant ? cartQuantity >= resolvedVariant.available : false;
 
   // Step 40: a third, separate concept from combination-existence (Step 25)
@@ -874,6 +876,21 @@ export function ProductRow({
           <span className="kicker flex items-center gap-1">
             <Icon name={iconForCategory(product.category)} size={13} />
             {product.category}
+          </span>
+        )}
+        {productLowStock && (
+          <span
+            className="chip"
+            style={{
+              background: 'var(--warning-bg, #fef3c7)',
+              color: 'var(--warning-text, #92400e)',
+              fontSize: '11px',
+              padding: '1px 8px',
+              minHeight: 0,
+              width: 'fit-content',
+            }}
+          >
+            {dict.products.onlyNLeft.replace('{count}', String(totalProductStock))}
           </span>
         )}
         <Link
