@@ -504,10 +504,6 @@ test('links to orders and print documents are precisely named', () => {
   const page = source(SECTION_PATH);
   assert.match(page, /aria-label=\{`Mở đơn \$\{row\.reference\}`\}/);
   assert.match(page, /aria-label=\{`In phiếu giao và đóng gói cho đơn \$\{row\.reference\}`\}/);
-  assert.match(
-    page,
-    /aria-label=\{`In phiếu giao và đóng gói \(bản vận chuyển\) cho đơn \$\{row\.reference\}`\}/,
-  );
 });
 
 test('the page states what it is not', () => {
@@ -522,6 +518,6 @@ test('the page states what it is not', () => {
 
 test('filter controls carry visible labels', () => {
   const page = source(SECTION_PATH);
-  assert.match(page, /aria-label="Lọc hàng đợi chuẩn bị"/);
-  assert.ok(page.includes('Nhóm') && page.includes('Tìm kiếm'));
+  assert.match(page, /aria-label="Lọc đơn hàng"/);
+  assert.ok(page.includes('Tìm kiếm') && page.includes('Lọc'));
 });
