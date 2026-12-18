@@ -47,6 +47,57 @@ export const QUICK_START: string[] = [
   'Trước khi bán, hãy bật ít nhất một phương thức thanh toán và một phương thức vận chuyển.',
 ];
 
+export type TopicGroup = {
+  id: string;
+  title: string;
+  sectionIds: string[];
+};
+
+export const TOPIC_GROUPS: TopicGroup[] = [
+  {
+    id: 'bat-dau',
+    title: 'Bắt đầu',
+    sectionIds: ['tong-quan', 'thuong-hieu', 'banner', 'thanh-toan', 'van-chuyen', 'quyen-rieng-tu'],
+  },
+  {
+    id: 'ban-hang',
+    title: 'Bán hàng',
+    sectionIds: [
+      'don-hang',
+      'in-chung-tu',
+      'chuan-bi-giao',
+      'van-hanh-thanh-toan',
+      'chuyen-khoan',
+      'khach-hang',
+      'danh-gia',
+      'khuyen-mai',
+    ],
+  },
+  {
+    id: 'cua-hang',
+    title: 'Cửa hàng',
+    sectionIds: ['san-pham', 'them-san-pham', 'nhap-xuat-csv', 'phan-tich'],
+  },
+];
+
+export const MISSING_FEATURES: { title: string; note: string }[] = [
+  { title: 'Thông báo Telegram', note: 'Cấu hình ở Giao diện → tab Thông báo' },
+  { title: 'Thanh thông báo (Announcement Bar)', note: 'Cấu hình ở Giao diện → tab Thông báo' },
+  { title: 'Tải ảnh và video sản phẩm', note: 'Thao tác ở trang sửa sản phẩm (Danh mục)' },
+  { title: 'Chân trang và liên hệ', note: 'Cấu hình ở Giao diện → tab Chân trang và liên hệ' },
+];
+
+export const SUGGESTED_CHIPS = [
+  'SKU',
+  'trả thiếu',
+  'Telegram',
+  'COD',
+  'CSV',
+  'giảm giá',
+  'tồn kho',
+  'banner',
+];
+
 export const HELP_SECTIONS: HelpSection[] = [
   {
     id: 'tong-quan',

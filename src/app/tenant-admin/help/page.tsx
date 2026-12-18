@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { requireTenantAdmin } from '@/lib/auth/require-tenant-admin';
 import { AdminPageHeader } from '../AdminPageHeader';
 import { HELP_SECTIONS, QUICK_START } from './help-content';
+import { HelpSearchFilter } from './HelpSearchFilter';
 import {
   adminPageClassName,
   adminPanelClassName,
@@ -95,28 +96,13 @@ export default async function HelpPage() {
         </ol>
       </section>
 
-      <nav aria-labelledby="muc-luc" className={adminPanelClassName}>
-        <h3 id="muc-luc" className={adminPanelTitleClassName}>
-          Mục lục
-        </h3>
-        <ol className="flex flex-wrap gap-2 text-sm">
-          {HELP_SECTIONS.map((section) => (
-            <li key={section.id}>
-              <a
-                href={`#${section.id}`}
-                className="inline-flex min-h-11 items-center rounded-full border border-border px-3 py-1 transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground lg:min-h-9"
-              >
-                {section.title}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <HelpSearchFilter />
 
       {HELP_SECTIONS.map((section) => (
         <section
           key={section.id}
           id={section.id}
+          data-help-section={section.id}
           aria-labelledby={`${section.id}-title`}
           className={adminPanelClassName}
         >

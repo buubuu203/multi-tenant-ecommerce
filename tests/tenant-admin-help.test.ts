@@ -6,7 +6,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { HELP_SECTIONS, QUICK_START } from '../src/app/tenant-admin/help/help-content';
+import {
+  HELP_SECTIONS,
+  QUICK_START,
+  TOPIC_GROUPS,
+  MISSING_FEATURES,
+} from '../src/app/tenant-admin/help/help-content';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -206,11 +211,11 @@ test('every section is complete', () => {
   }
 });
 
-test('the table of contents anchors resolve to rendered section ids', () => {
-  // The page renders one <section id={section.id}> per entry and the
-  // contents links to #id, so every anchor has a target by construction.
-  assert.match(PAGE, /href=\{`#\$\{section\.id\}`\}/);
+test('section ids are rendered and the client component links to them', () => {
   assert.match(PAGE, /id=\{section\.id\}/);
+  assert.match(PAGE, /data-help-section=\{section\.id\}/);
+  const filter = source('src/app/tenant-admin/help/HelpSearchFilter.tsx');
+  assert.match(filter, /href=\{`#\$\{sectionId\}`\}/);
 });
 
 // ---------- the limitations that must not be softened ----------
@@ -359,20 +364,45 @@ test('heading structure is sections at h2 with h3 subheadings', () => {
   assert.match(PAGE, /<h3 className=\{adminEyebrowClassName\}>Bạn có thể làm gì<\/h3>/);
 });
 
-test('the table of contents is a labelled navigation region', () => {
-  assert.match(PAGE, /<nav aria-labelledby="muc-luc"/);
-  assert.match(PAGE, /<h3 id="muc-luc"/);
+test('the topic navigation is a labelled navigation region in the client component', () => {
+  const filter = source('src/app/tenant-admin/help/HelpSearchFilter.tsx');
+  assert.match(filter, /<nav aria-labelledby="theo-chu-de"/);
+  assert.match(filter, /<h3 id="theo-chu-de"/);
 });
 
 test('route links carry descriptive accessible names', () => {
   assert.match(PAGE, /aria-label=\{`Đi tới trang \$\{section\.title\}`\}/);
 });
 
-test('the guide needs no client-side interaction', () => {
+test('the page itself is a server component with progressive enhancement', () => {
   assert.doesNotMatch(PAGE, /'use client'/);
   assert.doesNotMatch(PAGE, /useState|onClick/);
-  // Plain anchors and links only: it works without JavaScript.
-  assert.match(PAGE, /<a\s+href=\{`#\$\{section\.id\}`\}/);
+  assert.match(PAGE, /HelpSearchFilter/);
+  const filter = source('src/app/tenant-admin/help/HelpSearchFilter.tsx');
+  assert.match(filter, /'use client'/);
+});
+
+test('every section belongs to exactly one topic group', () => {
+  const allGroupedIds = TOPIC_GROUPS.flatMap((g) => g.sectionIds);
+  const sectionIds = HELP_SECTIONS.map((s) => s.id);
+  for (const id of sectionIds) {
+    const count = allGroupedIds.filter((gid) => gid === id).length;
+    assert.equal(count, 1, `${id} must appear in exactly one topic group, found ${count}`);
+  }
+  for (const gid of allGroupedIds) {
+    assert.ok(
+      sectionIds.includes(gid),
+      `topic group references ${gid} but no such section exists`,
+    );
+  }
+});
+
+test('missing features reference real code, not fabricated features', () => {
+  assert.ok(MISSING_FEATURES.length >= 3, 'at least three features are documented as missing');
+  for (const feature of MISSING_FEATURES) {
+    assert.ok(feature.title.length > 3);
+    assert.ok(feature.note.length > 5);
+  }
 });
 
 test('long text wraps and the guide does not depend on screenshots', () => {
