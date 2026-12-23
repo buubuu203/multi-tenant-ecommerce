@@ -1018,7 +1018,19 @@ function ProductListInner({ products }: { products: TenantProduct[] }) {
   // the old one").
   const [visibleState, setVisibleState] = useState({ resultsKey: '', count: STOREFRONT_PAGE_SIZE });
   const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef<HTMLDivElement>(null);
   const dict = useDictionary();
+
+  useEffect(() => {
+    if (!sortOpen) return;
+    function handleClick(e: MouseEvent) {
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
+        setSortOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [sortOpen]);
   // Board 5: search now lives in the header (SearchBox.tsx), driving the
   // `?q=` URL param — this reads it rather than owning its own input, so
   // there's exactly one search box on the page, not two.
@@ -1082,7 +1094,7 @@ function ProductListInner({ products }: { products: TenantProduct[] }) {
           <span className="hint text-sm" style={{ color: 'var(--ink-2)' }}>
             {dict.products.productCount.replace('{count}', String(sortedProducts.length))}
           </span>
-          <div className="relative">
+          <div ref={sortRef} className="relative">
             <button
               type="button"
               className="btn-ghost"
