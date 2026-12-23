@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { TenantProductMedia } from "./get-tenant-products";
 import { Icon } from "./Icon";
 import { useDictionary } from "@/lib/i18n/use-dictionary";
+import { ImageLightbox } from "./ImageLightbox";
 
 // Board 6: the stage is always a square, and the media inside it is
 // always shown in FULL (object-contain) — never cropped. The space
@@ -95,6 +96,7 @@ function VideoThumb({ url }: { url: string }) {
 
 export function ProductMediaCarousel({ media, productName }: { media: TenantProductMedia[]; productName: string }) {
   const [index, setIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const dict = useDictionary();
 
@@ -126,13 +128,18 @@ export function ProductMediaCarousel({ media, productName }: { media: TenantProd
     <div className="flex flex-col gap-3">
       <div
         className="glass relative w-full overflow-hidden"
-        style={{ aspectRatio: "1 / 1", borderRadius: "var(--radius-card)" }}
+        style={{ aspectRatio: "1 / 1", borderRadius: "var(--radius-card)", cursor: current.type === "image" ? "zoom-in" : undefined }}
         onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
         onTouchEnd={(e) => {
           if (touchStartX.current == null) return;
           const dx = e.changedTouches[0].clientX - touchStartX.current;
-          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+          if (Math.abs(dx) > 40) {
+            go(dx < 0 ? 1 : -1);
+          }
           touchStartX.current = null;
+        }}
+        onClick={() => {
+          if (current.type === "image") setLightboxOpen(true);
         }}
       >
         <div
@@ -202,6 +209,13 @@ export function ProductMediaCarousel({ media, productName }: { media: TenantProd
             </button>
           ))}
         </div>
+      )}
+      {lightboxOpen && (
+        <ImageLightbox
+          media={media}
+          initialIndex={index}
+          onClose={() => setLightboxOpen(false)}
+        />
       )}
     </div>
   );

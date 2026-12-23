@@ -12,6 +12,7 @@ import { isLowStock } from '@/lib/inventory-availability';
 import { useDictionary } from '@/lib/i18n/use-dictionary';
 import { Icon } from './Icon';
 import { iconForCategory } from './category-icon';
+import { VoucherCountdown } from './VoucherCountdown';
 
 function formatVnd(price: number): string {
   return `${price.toLocaleString('vi-VN')} ₫`;
@@ -321,7 +322,7 @@ export function ProductRow({
   // ORDER-scope voucher, if any (see vouchers.ts's
   // getActiveAutoOrderVoucher). Grid cards never pass this; the line only
   // ever renders in the !linkToDetail (PDP) branch below.
-  activeOrderVoucher?: { label: string | null; discountValue: number } | null;
+  activeOrderVoucher?: { label: string | null; discountValue: number; endsAt?: string | null } | null;
   // PDP trust block (QA round, 2026-11-23): replaces static copy — the
   // Giao hàng row shows the lowest fee among these, hidden entirely when
   // empty; the Thanh toán row lists these by name, hidden when empty.
@@ -597,11 +598,20 @@ export function ProductRow({
               )}
             </div>
             {activeOrderVoucher && (
-              <p className="savings-pill" style={{ width: 'fit-content' }}>
-                {dict.products.autoVoucherHint
-                  .replace('{label}', activeOrderVoucher.label ?? 'Voucher')
-                  .replace('{percent}', String(activeOrderVoucher.discountValue))}
-              </p>
+              <>
+                <p className="savings-pill" style={{ width: 'fit-content' }}>
+                  {dict.products.autoVoucherHint
+                    .replace('{label}', activeOrderVoucher.label ?? 'Voucher')
+                    .replace('{percent}', String(activeOrderVoucher.discountValue))}
+                </p>
+                {activeOrderVoucher.endsAt && (
+                  <VoucherCountdown
+                    label={activeOrderVoucher.label}
+                    discountValue={activeOrderVoucher.discountValue}
+                    endsAt={activeOrderVoucher.endsAt}
+                  />
+                )}
+              </>
             )}
             <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
               {dict.products.weightLabel} {product.weightGrams.toLocaleString()} g

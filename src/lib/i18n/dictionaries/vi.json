@@ -511,5 +511,25 @@
     "helpDrawerTitle": "Trợ giúp",
     "helpDrawerSearchPlaceholder": "Tìm trong hướng dẫn…",
     "helpDrawerOpenFull": "Mở hướng dẫn đầy đủ"
+  },
+  "orderTimeline": {
+    "progress": "Tiến trình đơn hàng",
+    "ordered": "Đặt hàng",
+    "confirmed": "Đã xác nhận",
+    "fulfilled": "Đã giao",
+    "cancelled": "Đã hủy"
+  },
+  "voucherCountdown": {
+    "endsIn": "Kết thúc sau",
+    "days": "ngày",
+    "hours": "giờ",
+    "minutes": "phút",
+    "seconds": "giây"
+  },
+  "lightbox": {
+    "close": "Đóng",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "pinchToZoom": "Chạm 2 ngón để phóng to"
   }
 }

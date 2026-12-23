@@ -10,6 +10,7 @@ import {
 import type { CustomerOrderView } from '@/lib/order-queries';
 import { useDictionary } from '@/lib/i18n/use-dictionary';
 import { translatePaymentInstructions } from '@/lib/payments/payment-instructions-i18n';
+import { OrderTimeline } from './OrderTimeline';
 
 function formatVnd(price: number): string {
   return `${price.toLocaleString('vi-VN')} ₫`;
@@ -81,6 +82,14 @@ function OrderDetails({ order }: { order: CustomerOrderView }) {
         <p className="mt-1 text-xs text-muted-foreground">
           {order.createdAt.toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short' })}
         </p>
+      </div>
+
+      <div className="px-4 sm:px-6" style={{ borderBottom: '1px solid var(--divider)' }}>
+        <OrderTimeline
+          orderStatus={order.status}
+          paymentStatus={order.paymentStatus}
+          createdAt={order.createdAt}
+        />
       </div>
 
       <div className="grid gap-6 p-4 sm:p-6">

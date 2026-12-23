@@ -219,6 +219,7 @@ export type ActiveOrderVoucherSummary = {
   label: string | null;
   code: string | null;
   discountValue: number;
+  endsAt: string | null;
 };
 
 /**
@@ -253,7 +254,7 @@ export async function getActiveAutoOrderVoucher(
     const info = toVoucherInfo(voucher);
     if (!isVoucherActive(info, now)) continue;
     if (!best || info.discountValue > best.discountValue) {
-      best = { label: info.label, code: info.code, discountValue: info.discountValue };
+      best = { label: info.label, code: info.code, discountValue: info.discountValue, endsAt: info.endsAt?.toISOString() ?? null };
     }
   }
   return best;

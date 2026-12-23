@@ -511,5 +511,25 @@
     "helpDrawerTitle": "Help",
     "helpDrawerSearchPlaceholder": "Search the guide…",
     "helpDrawerOpenFull": "Open the full guide"
+  },
+  "orderTimeline": {
+    "progress": "Order progress",
+    "ordered": "Ordered",
+    "confirmed": "Confirmed",
+    "fulfilled": "Delivered",
+    "cancelled": "Cancelled"
+  },
+  "voucherCountdown": {
+    "endsIn": "Ends in",
+    "days": "days",
+    "hours": "hrs",
+    "minutes": "min",
+    "seconds": "sec"
+  },
+  "lightbox": {
+    "close": "Close",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "pinchToZoom": "Pinch to zoom"
   }
 }
