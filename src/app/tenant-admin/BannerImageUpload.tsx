@@ -149,11 +149,11 @@ export function BannerImageUpload({
       />
       <p className="text-xs text-muted-foreground">{helpText}</p>
       {error && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
-      {required && !url && <p className="text-xs text-red-600">Chưa chọn ảnh desktop. Cần có ảnh để thêm banner.</p>}
+      {required && !url && <p className="text-xs text-red-600 dark:text-red-400">Chưa chọn ảnh desktop. Cần có ảnh để thêm banner.</p>}
     </div>
   );
 }

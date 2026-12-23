@@ -157,7 +157,7 @@ export function BulkOrderStatusForm({
         </span>
       )}
       {selectionError && (
-        <span role="alert" className="text-red-600">
+        <span role="alert" className="text-red-600 dark:text-red-400">
           {selectionError}
         </span>
       )}
@@ -167,7 +167,7 @@ export function BulkOrderStatusForm({
             {`Đã cập nhật ${state.data.updated}${state.data.failed ? `, ${state.data.failed} lỗi` : ""}.`}
           </span>
         ) : (
-          <span role="alert" className="text-red-600">
+          <span role="alert" className="text-red-600 dark:text-red-400">
             {state.error}
           </span>
         ))}

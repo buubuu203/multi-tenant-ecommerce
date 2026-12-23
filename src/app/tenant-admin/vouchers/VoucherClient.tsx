@@ -354,7 +354,7 @@ export function VoucherForm({ products }: { products: ProductOption[] }) {
         </button>
       </div>
       {state && !state.success && (
-        <p className="text-sm text-red-600">{state.error}</p>
+        <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>
       )}
     </form>
   );
@@ -396,7 +396,7 @@ export function VoucherRow({ voucher, products }: { voucher: VoucherData; produc
             </button>
           </div>
           {updateState && !updateState.success && (
-            <p className="text-sm text-red-600">{updateState.error}</p>
+            <p className="text-sm text-red-600 dark:text-red-400">{updateState.error}</p>
           )}
         </form>
       </div>
@@ -450,7 +450,7 @@ export function VoucherRow({ voucher, products }: { voucher: VoucherData; produc
         </form>
       </div>
       {deleteState && !deleteState.success && (
-        <p className="w-full text-sm text-red-600">{deleteState.error}</p>
+        <p className="w-full text-sm text-red-600 dark:text-red-400">{deleteState.error}</p>
       )}
     </div>
   );

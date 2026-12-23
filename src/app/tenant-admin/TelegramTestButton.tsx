@@ -35,7 +35,7 @@ export function TelegramTestButton() {
         {sending ? 'Đang gửi…' : 'Gửi thử'}
       </button>
       {message && (
-        <p className={`text-xs ${message.ok ? 'text-green-700' : 'text-red-600'}`}>{message.text}</p>
+        <p className={`text-xs ${message.ok ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>{message.text}</p>
       )}
     </div>
   );

@@ -82,7 +82,7 @@ export function BankTransferForm<T>({
             {pending ? 'Đang lưu…' : 'Lưu chuyển khoản'}
           </button>
           {state && !state.success && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
               {state.error}
             </p>
           )}

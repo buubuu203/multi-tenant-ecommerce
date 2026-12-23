@@ -230,11 +230,11 @@ export function OrderDetailView({
                       <th
                         scope="row"
                         colSpan={3}
-                        className="py-1.5 text-right font-normal text-green-700"
+                        className="py-1.5 text-right font-normal text-green-700 dark:text-green-400"
                       >
                         {order.voucher.code ? `Giảm giá (${order.voucher.code})` : 'Giảm giá'}
                       </th>
-                      <td className="py-1.5 text-right tabular-nums text-green-700">
+                      <td className="py-1.5 text-right tabular-nums text-green-700 dark:text-green-400">
                         −{formatVnd(order.voucher.discount)}
                       </td>
                     </tr>

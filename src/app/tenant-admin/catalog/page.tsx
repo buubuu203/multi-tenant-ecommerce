@@ -156,7 +156,7 @@ function StockControl({
   inventory: { onHand: number; reserved: number } | undefined;
 }) {
   if (!inventory) {
-    return <span className="text-xs text-red-600">Không tìm thấy dòng tồn kho.</span>;
+    return <span className="text-xs text-red-600 dark:text-red-400">Không tìm thấy dòng tồn kho.</span>;
   }
   const available = inventory.onHand - inventory.reserved;
   return (

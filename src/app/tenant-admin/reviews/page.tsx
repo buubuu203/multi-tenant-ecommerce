@@ -5,6 +5,7 @@ import { deleteReviewAction } from '../actions';
 import { ConfirmActionForm } from '@/components/ConfirmActionForm';
 import { AdminPageHeader } from '../AdminPageHeader';
 import { EmptyState } from '../EmptyState';
+import { StatusBadge } from '../StatusBadge';
 import {
   adminPageClassName,
   adminPanelClassName,
@@ -48,7 +49,9 @@ export default async function ReviewsPage() {
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
+        eyebrow="Kinh doanh · Đánh giá"
         title="Đánh giá sản phẩm"
+        helpSectionId="danh-gia"
         description={
           stats._count > 0
             ? `${stats._count} đánh giá · Trung bình ${(stats._avg.rating ?? 0).toFixed(1)} sao`
@@ -70,17 +73,10 @@ export default async function ReviewsPage() {
                   <div className="flex items-center gap-2">
                     <Stars rating={review.rating} />
                     <span className="text-sm font-medium">{review.product.name}</span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                        review.status === 'approved'
-                          ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
-                          : review.status === 'rejected'
-                            ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300'
-                            : 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300'
-                      }`}
-                    >
-                      {review.status === 'approved' ? 'Đã duyệt' : review.status === 'rejected' ? 'Đã từ chối' : 'Chờ duyệt'}
-                    </span>
+                    <StatusBadge
+                      status={review.status === 'approved' ? 'Đã duyệt' : review.status === 'rejected' ? 'Đã từ chối' : 'Chờ duyệt'}
+                      tone={review.status === 'approved' ? 'success' : review.status === 'rejected' ? 'danger' : 'warning'}
+                    />
                   </div>
                   <ConfirmActionForm
                     action={deleteReviewAction}

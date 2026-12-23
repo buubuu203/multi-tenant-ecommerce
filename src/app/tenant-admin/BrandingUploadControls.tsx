@@ -185,7 +185,7 @@ export function BrandingUploadControls({
               event.target.value = '';
             }}
           />
-          {logoError && <p className="text-xs text-red-600">{logoError}</p>}
+          {logoError && <p className="text-xs text-red-600 dark:text-red-400">{logoError}</p>}
         </div>
       </div>
       <div className="flex flex-col gap-2 border-t border-border pt-4">
@@ -232,7 +232,7 @@ export function BrandingUploadControls({
               event.target.value = '';
             }}
           />
-          {faviconError && <p className="text-xs text-red-600">{faviconError}</p>}
+          {faviconError && <p className="text-xs text-red-600 dark:text-red-400">{faviconError}</p>}
         </div>
       </div>
       <div className="flex flex-col gap-2 border-t border-border pt-4">
@@ -266,7 +266,7 @@ export function BrandingUploadControls({
             {hasTokens ? 'Đang áp dụng một cấu hình tokens.' : 'Chưa tải tệp tokens nào.'}
           </p>
           {tokenMessage && (
-            <p className={`text-xs ${tokenMessage.ok ? 'text-green-700' : 'text-red-600'}`}>
+            <p className={`text-xs ${tokenMessage.ok ? 'text-green-700 dark:text-green-400' : 'text-red-600'}`}>
               {tokenMessage.text}
             </p>
           )}

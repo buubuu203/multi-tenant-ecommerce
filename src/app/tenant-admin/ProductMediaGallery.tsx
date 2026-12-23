@@ -725,7 +725,7 @@ export function ProductMediaGallery({
         </div>
       )}
 
-      {formError && <p className="text-xs text-red-600">{formError}</p>}
+      {formError && <p className="text-xs text-red-600 dark:text-red-400">{formError}</p>}
       {anyUploading && (
         <p className="text-xs text-muted-foreground">
           Đang xử lý/tải lên — bạn vẫn có thể tiếp tục điền các phần khác của form.

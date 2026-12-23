@@ -45,8 +45,9 @@ export default async function HelpPage() {
   return (
     <div className={adminPageClassName}>
       <AdminPageHeader
+        eyebrow="Hướng dẫn"
         title="Hướng dẫn sử dụng"
-/>
+      />
 
       <details className={`${adminPanelClassName} group`}>
         <summary className="cursor-pointer list-none marker:content-none">

@@ -324,7 +324,7 @@ export function ImportProductsForm({
       )}
 
       {phase.kind === 'previewFailed' && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {phase.error}
         </p>
       )}
@@ -483,7 +483,7 @@ export function ImportProductsForm({
           </details>
 
           {!preview.importable ? (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
               Không có dòng nào trong file này nhập được. Sửa các lỗi ở trên rồi kiểm tra lại.
             </p>
           ) : (
@@ -516,7 +516,7 @@ export function ImportProductsForm({
       )}
 
       {phase.kind === 'importFailed' && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {phase.error}
         </p>
       )}

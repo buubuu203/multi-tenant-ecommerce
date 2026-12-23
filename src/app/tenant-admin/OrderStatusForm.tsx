@@ -62,7 +62,7 @@ export function OrderStatusForm({
       >
         {label}
       </button>
-      {state && !state.success && <span className="text-xs text-red-600">{state.error}</span>}
+      {state && !state.success && <span className="text-xs text-red-600 dark:text-red-400">{state.error}</span>}
     </form>
   );
 }
