@@ -269,9 +269,20 @@ export function CartWidget({
   const paymentDict = dict.payment as Record<string, string>;
   const [open, setOpen] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLSpanElement>(null);
+  const prevCountRef = useRef(itemCount);
   const dialogId = useId();
   const dialogTitleId = useId();
   const closeCart = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    if (itemCount > prevCountRef.current && badgeRef.current) {
+      badgeRef.current.classList.remove('bounce');
+      void badgeRef.current.offsetWidth;
+      badgeRef.current.classList.add('bounce');
+    }
+    prevCountRef.current = itemCount;
+  }, [itemCount]);
   const [checkout, setCheckout] = useState<CheckoutState>({ status: "idle" });
   const [step, setStep] = useState<CheckoutStep>("cart");
   useOverlayA11y(open, closeCart, modalRef);
@@ -617,7 +628,7 @@ export function CartWidget({
       >
         <Icon name="cart" size={18} />
         <span className="storefront-header-label">{dict.cart.cartButton}</span>
-        {itemCount > 0 && <span className="cartn">{itemCount}</span>}
+        {itemCount > 0 && <span ref={badgeRef} className="cartn">{itemCount}</span>}
       </button>
 
       {open &&

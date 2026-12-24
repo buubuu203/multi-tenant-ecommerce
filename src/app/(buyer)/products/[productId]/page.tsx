@@ -8,6 +8,7 @@ import { StorefrontHeader } from '../../../_storefront/StorefrontHeader';
 import { ProductRow } from '../../../_storefront/ProductList';
 import { CartProvider } from '../../../_storefront/cart-context';
 import { CartWidget } from '../../../_storefront/CartWidget';
+import { CartToastProvider } from '../../../_storefront/CartToast';
 import { getEnabledPaymentMethods } from '@/lib/payments/payment-service';
 import { getEnabledShippingMethods } from '@/lib/shipping-service';
 import { getCurrentPrivacyNotice } from '@/lib/privacy-mutations';
@@ -191,6 +192,7 @@ export default async function ProductDetailPage({
   const jsonLd = seo ? buildProductJsonLd(seo) : null;
 
   return (
+    <CartToastProvider>
     <CartProvider>
       {/* schema.org Product markup. Next.js's own guidance is to render
           JSON-LD as a script tag in the component; JSON.stringify of a
@@ -286,5 +288,6 @@ export default async function ProductDetailPage({
         )}
       </main>
     </CartProvider>
+    </CartToastProvider>
   );
 }

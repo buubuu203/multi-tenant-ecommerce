@@ -13,6 +13,8 @@ import { useDictionary } from '@/lib/i18n/use-dictionary';
 import { Icon } from './Icon';
 import { iconForCategory } from './category-icon';
 import { VoucherCountdown } from './VoucherCountdown';
+import { useCartToast } from './CartToast';
+import { useRevealOnScroll } from './useRevealOnScroll';
 
 function formatVnd(price: number): string {
   return `${price.toLocaleString('vi-VN')} ₫`;
@@ -376,6 +378,7 @@ export function ProductRow({
   // no equivalent (it adds exactly 1, same as before).
   const [pdpQuantity, setPdpQuantity] = useState(1);
   const { items, addItem, requestCheckout } = useCart();
+  const cartToast = useCartToast();
   const dict = useDictionary();
 
   useEffect(() => {
@@ -500,12 +503,15 @@ export function ProductRow({
       options?.quantity ?? 1,
     );
     if (options?.buyNow) {
-      // "Mua ngay" (Board 6): the item is already in the cart by the time
-      // this fires — requestCheckout() only tells CartWidget to open
-      // itself at the shipping step, it never adds anything itself.
       requestCheckout();
     } else {
       setShowAddedFeedback(true);
+      cartToast?.show({
+        productName: product.name,
+        variantLabel,
+        imageUrl: primaryMedia?.url,
+        quantity: options?.quantity ?? 1,
+      });
     }
   }
 
@@ -849,9 +855,12 @@ export function ProductRow({
     );
   }
 
+  const revealRef = useRevealOnScroll<HTMLLIElement>();
+
   return (
     <li
-      className="glass group flex flex-col gap-3 p-3 text-sm"
+      ref={revealRef}
+      className="glass group flex flex-col gap-3 p-3 text-sm reveal-card"
       style={{ borderRadius: 'var(--radius-tile)' }}
     >
       {/* Step 50: on the product list card show only the primary (first)

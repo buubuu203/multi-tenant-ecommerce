@@ -12,6 +12,7 @@ import { ProductList } from '../../_storefront/ProductList';
 import { PlatformMessage } from '../../_storefront/PlatformMessage';
 import { CartProvider } from '../../_storefront/cart-context';
 import { CartWidget } from '../../_storefront/CartWidget';
+import { CartToastProvider } from '../../_storefront/CartToast';
 import { getEnabledPaymentMethods } from '@/lib/payments/payment-service';
 import { getEnabledShippingMethods } from '@/lib/shipping-service';
 import { getCurrentPrivacyNotice } from '@/lib/privacy-mutations';
@@ -95,6 +96,7 @@ export default async function StorefrontHomePage() {
   // generic StorefrontHero when at least one exists — a "coming soon"
   // store never shows banners regardless (it has nothing to promote yet).
   return (
+    <CartToastProvider>
     <CartProvider>
       {storeJsonLd && (
         <script
@@ -172,5 +174,6 @@ export default async function StorefrontHomePage() {
       {!comingSoon && products.length > 0 && <ProductList products={products} />}
       {!comingSoon && products.length > 0 && <TrustStrip />}
     </CartProvider>
+    </CartToastProvider>
   );
 }
