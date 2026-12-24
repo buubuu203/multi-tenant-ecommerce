@@ -1033,6 +1033,23 @@ export function ProductRow({
   );
 }
 
+function LoadMoreSentinel({ onVisible }: { onVisible: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const cb = useRef(onVisible);
+  cb.current = onVisible;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => { if (entries[0].isIntersecting) cb.current(); },
+      { rootMargin: '200px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={ref} aria-hidden="true" style={{ height: '1px' }} />;
+}
+
 type SortOption = 'featured' | 'price_asc' | 'price_desc';
 
 // useSearchParams() (reading the header's ?q= search) requires a Suspense
@@ -1221,6 +1238,7 @@ function ProductListInner({ products }: { products: TenantProduct[] }) {
           </ul>
           {hasMore && (
             <nav aria-label={dict.products.pagination} className="flex flex-col items-center gap-2 py-2">
+              <LoadMoreSentinel onVisible={() => setVisibleState({ resultsKey, count: visibleCount + STOREFRONT_PAGE_SIZE })} />
               <button
                 type="button"
                 className="btn-ghost"
