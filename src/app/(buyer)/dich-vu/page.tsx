@@ -5,6 +5,8 @@ import { resolveBranding, resolveFooterContact } from '../../_storefront/resolve
 import { getRequestOrigin } from '@/lib/seo/request-origin';
 import { Icon } from '../../_storefront/Icon';
 import { Breadcrumb } from '../../_storefront/Breadcrumb';
+import { StorefrontHeader } from '../../_storefront/StorefrontHeader';
+import { getLocale, getDictionary } from '@/lib/i18n';
 
 // Static content, but still tenant-aware: every multi-tenant storefront on
 // this deployment gets its own version of this page at its own host, with
@@ -43,6 +45,8 @@ export default async function ServicesPage() {
   const branding = tenant ? resolveBranding(tenant, tenant.branding) : null;
   const contact = tenant ? resolveFooterContact(tenant.branding) : null;
   const storeName = branding?.storeName ?? 'Cửa hàng';
+  const locale = await getLocale();
+  const dict = await getDictionary(locale);
 
   const hasZalo = Boolean(contact?.zaloUrl);
   const hasPhone = Boolean(contact?.phone);
@@ -50,7 +54,15 @@ export default async function ServicesPage() {
 
   return (
     <>
-    <Breadcrumb items={[{ label: 'Trang chủ', href: '/' }, { label: 'Dịch vụ' }]} />
+    {branding && (
+      <StorefrontHeader
+        branding={branding}
+        backHref="/"
+        backLabel={dict.common.back}
+        searchPlaceholder={dict.products.searchPlaceholder}
+      />
+    )}
+    <Breadcrumb items={[{ label: dict.common.home, href: '/' }, { label: dict.common.services }]} />
     <main className="flex flex-1 flex-col gap-10 py-2">
       <div className="flex flex-col gap-1">
         <h1 className="display-section" style={{ fontSize: 'clamp(26px, 4vw, 36px)', margin: 0 }}>

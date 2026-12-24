@@ -25,7 +25,10 @@
     "noEmail": "Account with no email address",
     "notAuthorized": "Not authorized",
     "notAuthorizedMessage": "Your account does not have access to {surface}. If this is unexpected, sign out and sign back in with an account that does.",
-    "goToStorefront": "Go to storefront"
+    "goToStorefront": "Go to storefront",
+    "services": "Services",
+    "policy": "Policy",
+    "purchasePolicy": "Purchase policy"
   },
   "storefront": {
     "storeNotFound": "Store not found",

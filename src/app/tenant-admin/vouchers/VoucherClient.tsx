@@ -9,6 +9,7 @@ import {
   adminButtonSecondaryClassName,
   adminButtonDangerClassName,
 } from "../styles";
+import { TONE } from "../StatusBadge";
 import { DateTimePicker } from "@/components/DateTimePicker";
 
 function formatVnd(price: number): string {
@@ -61,13 +62,6 @@ function voucherStatusInfo(voucher: VoucherData): {
   return { label: "Đang chạy", tone: "success" };
 }
 
-const STATUS_TONE_CLASS: Record<"success" | "neutral" | "warning", string> = {
-  success:
-    "border-green-300 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-400",
-  neutral: "border-border bg-surface-muted text-muted-foreground",
-  warning:
-    "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400",
-};
 
 function formatDateRange(startsAt: Date | null, endsAt: Date | null): string | null {
   if (!startsAt && !endsAt) return null;
@@ -411,7 +405,7 @@ export function VoucherRow({ voucher, products }: { voucher: VoucherData; produc
             {voucher.triggerType === "automatic" ? (voucher.label ?? "Tự động") : voucher.code}
           </span>
           <span
-            className={`rounded-full border px-2 py-0.5 text-xs font-medium ${STATUS_TONE_CLASS[status.tone]}`}
+            className={`rounded-full border px-2 py-0.5 text-xs font-medium ${TONE[status.tone]}`}
           >
             {status.label}
           </span>
@@ -443,7 +437,14 @@ export function VoucherRow({ voucher, products }: { voucher: VoucherData; produc
         <button type="button" onClick={() => setEditing(true)} className={adminButtonSecondaryClassName}>
           Sửa
         </button>
-        <form action={deleteAction}>
+        <form
+          action={deleteAction}
+          onSubmit={(e) => {
+            if (!window.confirm("Xóa khuyến mãi này? Hành động không thể hoàn tác.")) {
+              e.preventDefault();
+            }
+          }}
+        >
           <button type="submit" disabled={deletePending} className={adminButtonDangerClassName}>
             {deletePending ? "…" : "Xóa"}
           </button>

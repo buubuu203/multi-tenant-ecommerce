@@ -129,7 +129,7 @@ export function ConfirmActionForm<T>({
           disabled={pending}
           className={buttonClassName}
         >
-          {pending ? 'Working…' : submitLabel}
+          {pending ? 'Đang xử lý…' : submitLabel}
         </button>
         {state && !state.success && (
           <p role="alert" className="text-sm text-red-600">

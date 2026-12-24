@@ -233,7 +233,7 @@ export async function uploadBrandingLogoAction(
 ): Promise<ActionResult<{ url: string }>> {
   const { tenantId } = await requireTenantAdmin();
   const file = formData.get('file');
-  if (!(file instanceof File)) return { success: false, error: 'No logo file provided.' };
+  if (!(file instanceof File)) return { success: false, error: 'Chưa chọn file logo.' };
 
   const result = await uploadBrandingLogoFile(tenantId, file);
   if ('error' in result) return { success: false, error: result.error };
@@ -255,7 +255,7 @@ export async function uploadBrandingFaviconAction(
 ): Promise<ActionResult<{ url: string }>> {
   const { tenantId } = await requireTenantAdmin();
   const file = formData.get('file');
-  if (!(file instanceof File)) return { success: false, error: 'No favicon file provided.' };
+  if (!(file instanceof File)) return { success: false, error: 'Chưa chọn file favicon.' };
 
   const result = await uploadBrandingFaviconFile(tenantId, file);
   if ('error' in result) return { success: false, error: result.error };
@@ -268,17 +268,17 @@ export async function uploadBrandingFaviconAction(
 export async function uploadDesignTokensAction(formData: FormData): Promise<ActionResult> {
   const { tenantId } = await requireTenantAdmin();
   const file = formData.get('file');
-  if (!(file instanceof File)) return { success: false, error: 'No design-token file provided.' };
+  if (!(file instanceof File)) return { success: false, error: 'Chưa chọn file design token.' };
   if (!file.name.toLowerCase().endsWith('.md')) {
-    return { success: false, error: 'Upload a Markdown (.md) design-token file.' };
+    return { success: false, error: 'Vui lòng tải lên file Markdown (.md) chứa design token.' };
   }
   if (file.size > DESIGN_TOKEN_FILE_MAX_BYTES) {
-    return { success: false, error: 'Design-token files must be 1MB or smaller.' };
+    return { success: false, error: 'File design token phải nhỏ hơn 1MB.' };
   }
 
   const parsed = parseDesignTokens(await file.text());
   if (!parsed.config)
-    return { success: false, error: parsed.error ?? 'No supported design tokens found.' };
+    return { success: false, error: parsed.error ?? 'Không tìm thấy design token hợp lệ.' };
 
   const result = await updateDesignTokens(tenantId, parsed.config);
   if (result.success) revalidatePath('/tenant-admin', 'layout');
@@ -302,10 +302,10 @@ export async function createProductAction(
   try {
     media = JSON.parse(String(formData.get('media') ?? '[]'));
   } catch {
-    return { success: false, error: 'Invalid media payload.' };
+    return { success: false, error: 'Dữ liệu media không hợp lệ.' };
   }
   if (media.length === 0) {
-    return { success: false, error: 'At least one product image or video is required.' };
+    return { success: false, error: 'Cần ít nhất một ảnh hoặc video sản phẩm.' };
   }
 
   const result = await createProduct(tenantId, {
@@ -358,7 +358,7 @@ export async function uploadProductMediaAction(
 
   const file = formData.get('file');
   if (!(file instanceof File)) {
-    return { success: false, error: 'No file provided.' };
+    return { success: false, error: 'Chưa chọn file.' };
   }
 
   const result = await uploadProductMediaFile(tenantId, file);
@@ -391,7 +391,7 @@ export async function deleteUploadedProductMediaAction(formData: FormData): Prom
   const { tenantId } = await requireTenantAdmin();
   const url = String(formData.get('url') ?? '');
   if (!url) {
-    return { success: false, error: 'No URL provided.' };
+    return { success: false, error: 'Không có URL.' };
   }
   try {
     await deleteProductMediaFile(tenantId, url);
@@ -417,7 +417,7 @@ export async function addProductMediaAction(
   try {
     media = JSON.parse(String(formData.get('media') ?? '[]'));
   } catch {
-    return { success: false, error: 'Invalid media payload.' };
+    return { success: false, error: 'Dữ liệu media không hợp lệ.' };
   }
   const result = await addProductMedia(tenantId, productId, media);
   if (result.success) {
@@ -460,7 +460,7 @@ export async function reorderProductMediaAction(formData: FormData): Promise<Act
   try {
     orderedMediaIds = JSON.parse(String(formData.get('orderedMediaIds') ?? '[]'));
   } catch {
-    return { success: false, error: 'Invalid order payload.' };
+    return { success: false, error: 'Dữ liệu sắp xếp không hợp lệ.' };
   }
   const result = await reorderProductMedia(tenantId, productId, orderedMediaIds);
   if (result.success) {
@@ -488,10 +488,10 @@ export async function previewProductsImportAction(
 
   const file = formData.get('file');
   if (!(file instanceof File)) {
-    return { success: false, error: 'No file selected.' };
+    return { success: false, error: 'Chưa chọn file.' };
   }
   if (file.size === 0) {
-    return { success: false, error: 'That file is empty.' };
+    return { success: false, error: 'File rỗng.' };
   }
 
   const csvText = await file.text();
@@ -517,7 +517,7 @@ export async function importProductsAction(
 
   const file = formData.get('file');
   if (!(file instanceof File)) {
-    return { success: false, error: 'No file selected.' };
+    return { success: false, error: 'Chưa chọn file.' };
   }
 
   const csvText = await file.text();
@@ -534,7 +534,7 @@ export async function importProductsAction(
     if (csvFingerprint(csvText) !== expected) {
       return {
         success: false,
-        error: 'This file has changed since it was previewed. Preview it again before importing.',
+        error: 'File đã thay đổi kể từ lần xem trước. Vui lòng xem trước lại trước khi nhập.',
       };
     }
   }
@@ -826,7 +826,7 @@ export async function updateProductVariantAction(
   const skuRaw = formData.get('sku');
 
   if (!/^\d+$/.test(priceRaw)) {
-    return { success: false, error: 'Price must be a whole number of VND (no decimals).' };
+    return { success: false, error: 'Giá phải là số nguyên (VND), không có số thập phân.' };
   }
 
   const result = await updateProductVariant(tenantId, productVariantId, {
@@ -974,7 +974,7 @@ export async function bulkUpdateOrderStatusAction(
   const nextStatus = String(formData.get('nextStatus') ?? '');
 
   if (orderIds.length === 0) {
-    return { success: false, error: 'No orders selected.' };
+    return { success: false, error: 'Chưa chọn đơn hàng nào.' };
   }
 
   let updated = 0;
@@ -1032,7 +1032,7 @@ export async function adjustInventoryOnHandAction(
   const adjustmentRaw = String(formData.get('adjustment') ?? '').trim();
 
   if (!/^-?\d+$/.test(adjustmentRaw)) {
-    return { success: false, error: 'Adjustment must be a whole number.' };
+    return { success: false, error: 'Số điều chỉnh phải là số nguyên.' };
   }
 
   const result = await adjustInventoryOnHand(tenantId, productVariantId, Number(adjustmentRaw));
@@ -1311,6 +1311,24 @@ export async function deleteProductDiscountAction(
 }
 
 // --- Reviews -----------------------------------------------------------------
+
+export async function updateReviewStatusAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const reviewId = String(formData.get('reviewId') ?? '');
+  const status = String(formData.get('status') ?? '');
+  if (status !== 'approved' && status !== 'rejected') {
+    return { success: false, error: 'Trạng thái không hợp lệ.' };
+  }
+  const { updateReviewStatus } = await import('@/lib/review-mutations');
+  const result = await updateReviewStatus(tenantId, reviewId, status);
+  if (result.success) {
+    revalidatePath('/tenant-admin', 'layout');
+  }
+  return result;
+}
 
 export async function deleteReviewAction(
   _prevState: ActionResult | null,

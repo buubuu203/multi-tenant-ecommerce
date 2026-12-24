@@ -47,7 +47,7 @@ export function ActionForm<T>({
   action,
   children,
   submitLabel,
-  pendingLabel = 'Working…',
+  pendingLabel = 'Đang xử lý…',
   successMessage,
   className,
   disabled = false,

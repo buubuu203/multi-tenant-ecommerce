@@ -13,7 +13,7 @@
  */
 export type BadgeTone = "success" | "warning" | "danger" | "info" | "neutral";
 
-const TONE: Record<BadgeTone, string> = {
+export const TONE: Record<BadgeTone, string> = {
   success:
     "border-green-300 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-400",
   warning:

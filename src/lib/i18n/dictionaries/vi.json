@@ -25,7 +25,10 @@
     "noEmail": "Tài khoản không có email",
     "notAuthorized": "Không có quyền truy cập",
     "notAuthorizedMessage": "Tài khoản của bạn không có quyền truy cập {surface}. Nếu đây là nhầm lẫn, hãy đăng xuất và đăng nhập lại bằng tài khoản khác.",
-    "goToStorefront": "Đến cửa hàng"
+    "goToStorefront": "Đến cửa hàng",
+    "services": "Dịch vụ",
+    "policy": "Chính sách",
+    "purchasePolicy": "Chính sách mua hàng"
   },
   "storefront": {
     "storeNotFound": "Không tìm thấy cửa hàng",

@@ -1,21 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { type BadgeTone } from './StatusBadge';
-
-// Same tone-to-colour map as StatusBadge, so a chip and a badge for the
-// same status never disagree — duplicated rather than imported because
-// StatusBadge's TONE map is private to that module (not exported) and
-// this needs the border/background pairing, not just the badge shape.
-const TONE: Record<BadgeTone, string> = {
-  success:
-    'border-green-300 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-400',
-  warning:
-    'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400',
-  danger: 'border-red-300 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-400',
-  info: 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-300',
-  neutral: 'border-border bg-surface-muted text-muted-foreground',
-};
+import { type BadgeTone, TONE } from './StatusBadge';
 
 /**
  * A status chip that carries its own definition (board 27, section 3:

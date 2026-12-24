@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { requireTenantAdmin } from '@/lib/auth/require-tenant-admin';
 import { getScopedDb } from '@/lib/db/tenant-db';
 import { getTenantKpis } from '@/lib/tenant-kpis';
@@ -57,6 +58,10 @@ export default async function TenantAdminOverviewPage({
   const { period, range } = resolvePeriod(params);
   const db = getScopedDb(tenantId);
   const locale = await getLocale();
+  const headerList = await headers();
+  const proto = headerList.get('x-forwarded-proto') ?? 'http';
+  const currentHost = headerList.get('host') ?? '';
+  const portSuffix = currentHost.includes(':') ? `:${currentHost.split(':')[1]}` : '';
   const [kpis, trend, checklist, needsReviewCount, productsMissingMedia, dict, primaryDomain] =
     await Promise.all([
       getTenantKpis(tenantId, range),
@@ -197,7 +202,7 @@ export default async function TenantAdminOverviewPage({
           <>
             {primaryDomain && (
               <a
-                href={`http://${primaryDomain.hostname}:3000/`}
+                href={`${proto}://${primaryDomain.hostname}${portSuffix}/`}
                 target="_blank"
                 rel="noreferrer"
                 className={adminButtonSecondaryClassName}

@@ -982,7 +982,7 @@ export default async function CatalogPage({
                     <summary className="flex cursor-pointer items-center gap-3 px-6 py-3">
                       <span className="text-sm font-medium">Sản phẩm có nhiều phiên bản</span>
                       {!simpleVariant && activeVariants.length > 0 && (
-                        <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{activeVariants.length} SKU</span>
+                        <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs text-muted-foreground">{activeVariants.length} SKU</span>
                       )}
                     </summary>
                     <div className="flex flex-col gap-4 px-6 pb-6">
@@ -1051,7 +1051,7 @@ export default async function CatalogPage({
                             action={batchUpdateVariantsAction}
                             successMessage="Đã cập nhật."
                             submitLabel="Áp dụng tất cả"
-                            className="flex flex-wrap items-center gap-3 border-b border-border bg-muted/40 px-4 py-2.5"
+                            className="flex flex-wrap items-center gap-3 border-b border-border bg-surface-muted px-4 py-2.5"
                           >
                             <input type="hidden" name="productId" value={product.id} />
                             <span className="text-xs font-medium text-muted-foreground">Đặt hàng loạt:</span>
@@ -1061,7 +1061,7 @@ export default async function CatalogPage({
 
                           <table className="w-full text-left text-sm">
                             <thead>
-                              <tr className="border-b border-border bg-muted/20">
+                              <tr className="border-b border-border bg-surface-muted/50">
                                 <th className="px-4 py-2.5 font-medium text-xs">Biến thể</th>
                                 <th className="px-4 py-2.5 font-medium text-xs w-32">Giá (₫)</th>
                                 <th className="px-4 py-2.5 font-medium text-xs w-20">Kho</th>

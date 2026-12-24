@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { headers } from 'next/headers';
 import { requireTenantAdmin, NotTenantAdminError } from '@/lib/auth/require-tenant-admin';
 import { getScopedDb } from '@/lib/db/tenant-db';
 import { getCurrentTenant } from '../_storefront/get-current-tenant';
@@ -74,12 +75,16 @@ export default async function TenantAdminLayout({ children }: { children: ReactN
   }
 
   const db = getScopedDb(tenantId);
+  const headerList = await headers();
   const [tenant, branding, primaryDomain] = await Promise.all([
     db.tenant.findUnique({ where: { id: tenantId } }),
     db.branding.findUnique({ where: { tenantId } }),
     db.domain.findFirst({ where: { tenantId, isPrimary: true } }),
   ]);
   const themeBranding = resolveBranding(tenant ?? { name: 'Store' }, branding);
+  const proto = headerList.get('x-forwarded-proto') ?? 'http';
+  const currentHost = headerList.get('host') ?? '';
+  const portSuffix = currentHost.includes(':') ? `:${currentHost.split(':')[1]}` : '';
 
   return (
     <TenantTheme branding={themeBranding} className="admin-chrome flex flex-1 flex-col">
@@ -103,7 +108,7 @@ export default async function TenantAdminLayout({ children }: { children: ReactN
           <div className="flex flex-wrap items-stretch gap-2 border-t border-border pt-3 lg:flex-col">
             {primaryDomain && (
               <a
-                href={`http://${primaryDomain.hostname}:3000/`}
+                href={`${proto}://${primaryDomain.hostname}${portSuffix}/`}
                 target="_blank"
                 rel="noreferrer"
                 className={`${adminButtonSecondaryClassName} min-w-0 flex-1 lg:w-full lg:flex-none`}
