@@ -294,7 +294,7 @@ export default async function WholesalePage() {
                   autoComplete="organization"
                   maxLength={120}
                   required
-                  className="field-glass-lg"
+                  className="field-glass field-glass-lg"
                 />
               </label>
 
@@ -307,7 +307,7 @@ export default async function WholesalePage() {
                   autoComplete="tel"
                   maxLength={32}
                   required
-                  className="field-glass-lg"
+                  className="field-glass field-glass-lg"
                 />
               </label>
 
@@ -320,7 +320,7 @@ export default async function WholesalePage() {
                   autoComplete="email"
                   maxLength={254}
                   required
-                  className="field-glass-lg"
+                  className="field-glass field-glass-lg"
                 />
               </label>
 
@@ -336,7 +336,7 @@ export default async function WholesalePage() {
                   maxLength={300}
                   required
                   rows={3}
-                  className="field-glass-lg"
+                  className="field-glass field-glass-lg"
                 />
               </label>
 

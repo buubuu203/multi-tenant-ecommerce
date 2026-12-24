@@ -69,7 +69,7 @@ export function ProductInterestField({ categories }: { categories: Category[] })
           rows={2}
           required={categories.length === 0 && selected.size === 0}
           placeholder="VD: cần số lượng lớn, thiết kế riêng, hoặc sản phẩm cụ thể..."
-          className="field-glass-lg"
+          className="field-glass field-glass-lg"
         />
       </label>
     </>
