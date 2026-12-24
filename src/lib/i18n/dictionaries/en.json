@@ -111,6 +111,7 @@
     "viewAllValues": "View all {count}",
     "selectedLabel": "Selected: {label}",
     "outOfStock": "Out of stock",
+    "newBadge": "New",
     "maxInCart": "Max in cart",
     "addToCart": "Add to cart",
     "addToCartShort": "Cart",

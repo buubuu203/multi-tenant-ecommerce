@@ -31,6 +31,13 @@ export function SearchBox({ placeholder }: { placeholder: string }) {
       e.preventDefault();
       inputRef.current?.focus();
     }
+    if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const tag = (e.target as HTMLElement).tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if ((e.target as HTMLElement).isContentEditable) return;
+      e.preventDefault();
+      inputRef.current?.focus();
+    }
   }, []);
 
   useEffect(() => {
@@ -81,7 +88,7 @@ export function SearchBox({ placeholder }: { placeholder: string }) {
           lineHeight: 1.6,
         }}
       >
-        ⌘K
+        /
       </kbd>
     </div>
   );

@@ -76,6 +76,7 @@ export type TenantProduct = {
   // rule. Empty array means no media set.
   media: TenantProductMedia[];
   variants: TenantProductVariant[];
+  createdAt: string;
 };
 
 // Same pattern as get-current-tenant.ts: reads the trusted x-tenant-id
@@ -147,6 +148,7 @@ type RawTenantProduct = {
   id: string;
   name: string;
   weightGrams: number;
+  createdAt: Date;
   category: { name: string } | null;
   description: string | null;
   media: { id: string; type: string; url: string; sortOrder: number }[];
@@ -179,6 +181,7 @@ function mapTenantProduct(
     descriptionExcerpt: product.description
       ? descriptionHtml?.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() || null
       : null,
+    createdAt: product.createdAt.toISOString(),
     media: product.media.map((m) => ({ id: m.id, type: m.type as "image" | "video", url: m.url, sortOrder: m.sortOrder })),
     variants: product.variants.map((variant) => {
       // Product Discount (V1): the exact same applyDiscount() call

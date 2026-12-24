@@ -326,6 +326,11 @@ body {
   backdrop-filter: blur(26px) saturate(170%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
+  transition: box-shadow 0.25s, transform 0.25s;
+}
+.storefront-glass .glass.group:hover {
+  box-shadow: var(--glass-shadow), 0 6px 20px rgba(0,0,0,.08);
+  transform: translateY(-2px);
 }
 
 .storefront-glass .btn-primary {
@@ -613,6 +618,10 @@ body {
 .storefront-glass .badge-corner.out {
   background: #1d1d1fcc;
   color: #fff;
+}
+.storefront-glass .badge-corner.new {
+  background: var(--accent, #3b82f6);
+  color: var(--accent-on, #fff);
 }
 .storefront-glass .off-pill {
   font-size: 10px;

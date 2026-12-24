@@ -298,7 +298,7 @@ export function MediaThumbnail({
   if (media.type === 'image') {
     // eslint-disable-next-line @next/next/no-img-element -- deliberate: no image-optimization infra in this MVP
     return (
-      <img src={media.url} alt={alt} className="aspect-square w-full rounded-md object-cover" />
+      <img src={media.url} alt={alt} className="aspect-square w-full rounded-md object-cover transition-transform duration-300 group-hover:scale-105" />
     );
   }
   return (
@@ -443,6 +443,7 @@ export function ProductRow({
   );
   const originalPriceDisplay =
     resolvedVariant?.originalPrice != null ? formatVnd(resolvedVariant.originalPrice) : null;
+  const isNewProduct = Date.now() - new Date(product.createdAt).getTime() < 14 * 86_400_000;
 
   let priceDisplay: string;
   let addToCartLabel: string;
@@ -905,6 +906,8 @@ export function ProductRow({
               ? `-${resolvedVariant.discountPercent}%`
               : `-${formatVnd(resolvedVariant.discountAmount)}`}
           </span>
+        ) : isNewProduct ? (
+          <span className="badge-corner new">{dict.products.newBadge}</span>
         ) : null}
       </div>
 
