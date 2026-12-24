@@ -98,6 +98,23 @@ export async function generateViewport(): Promise<Viewport> {
   };
 }
 
+async function BlobPreconnectLinks() {
+  const tenant = await getCurrentTenant();
+  const logoUrl = tenant?.branding?.logoUrl;
+  if (!logoUrl) return null;
+  try {
+    const origin = new URL(logoUrl).origin;
+    return (
+      <>
+        <link rel="dns-prefetch" href={origin} />
+        <link rel="preconnect" href={origin} crossOrigin="anonymous" />
+      </>
+    );
+  } catch {
+    return null;
+  }
+}
+
 export default async function RootLayout({ children }: LayoutProps<'/'>) {
   const locale = await getLocale();
   const dictionary = await getDictionary(locale);
@@ -118,6 +135,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
         suppressHydrationWarning
       >
         <head>
+          <BlobPreconnectLinks />
           {/* Sets data-theme on <html> BEFORE hydration/paint, so a
               returning visitor's saved light/dark/system choice never
               flashes the wrong theme for one frame. Reads the same

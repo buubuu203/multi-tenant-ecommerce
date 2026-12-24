@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { TenantProductMedia } from "./get-tenant-products";
 import { Icon } from "./Icon";
 import { useDictionary } from "@/lib/i18n/use-dictionary";
-import { ImageLightbox } from "./ImageLightbox";
+
+const ImageLightbox = lazy(() => import("./ImageLightbox").then(m => ({ default: m.ImageLightbox })));
 
 // Board 6: the stage is always a square, and the media inside it is
 // always shown in FULL (object-contain) — never cropped. The space
@@ -202,7 +203,7 @@ export function ProductMediaCarousel({ media, productName }: { media: TenantProd
             >
               {item.type === "image" ? (
                 // eslint-disable-next-line @next/next/no-img-element -- deliberate: no image-optimization infra in this MVP
-                <img src={item.url} alt="" className="h-full w-full object-cover" />
+                <img src={item.url} alt="" loading="lazy" decoding="async" width={80} height={80} className="h-full w-full object-cover" />
               ) : (
                 <VideoThumb url={item.url} />
               )}
@@ -211,11 +212,13 @@ export function ProductMediaCarousel({ media, productName }: { media: TenantProd
         </div>
       )}
       {lightboxOpen && (
-        <ImageLightbox
-          media={media}
-          initialIndex={index}
-          onClose={() => setLightboxOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <ImageLightbox
+            media={media}
+            initialIndex={index}
+            onClose={() => setLightboxOpen(false)}
+          />
+        </Suspense>
       )}
     </div>
   );

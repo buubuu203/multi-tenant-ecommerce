@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { OrderLookupForm } from './OrderLookupForm';
 import { getCurrentTenant } from '../../_storefront/get-current-tenant';
 import { resolveBranding } from '../../_storefront/resolve-branding';
@@ -6,6 +7,19 @@ import { Breadcrumb } from '../../_storefront/Breadcrumb';
 import { getLocale, getDictionary } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const tenant = await getCurrentTenant();
+  if (!tenant) return {};
+
+  const storeName = tenant.branding?.storeName || tenant.name;
+  const title = `Tra cứu đơn hàng — ${storeName}`;
+
+  return {
+    title,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function TrackOrderPage() {
   const tenant = await getCurrentTenant();

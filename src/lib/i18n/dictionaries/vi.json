@@ -90,6 +90,7 @@
     "sortFeatured": "Nổi bật",
     "sortPriceLowHigh": "Giá: Thấp đến Cao",
     "sortPriceHighLow": "Giá: Cao đến Thấp",
+    "sortNewest": "Mới nhất",
     "previousMedia": "Nội dung trước",
     "nextMedia": "Nội dung tiếp theo",
     "showMedia": "Hiện nội dung {number}",
@@ -98,6 +99,9 @@
     "searchPlaceholder": "Tìm theo tên, mô tả hoặc phân loại",
     "filterByCategory": "Phân loại",
     "allCategories": "Tất cả phân loại",
+    "priceRange": "Khoảng giá",
+    "priceFrom": "Từ",
+    "priceTo": "Đến",
     "noMatchingProducts": "Không tìm thấy sản phẩm phù hợp.",
     "showingProducts": "Đang xem {end} trong {total}",
     "productCount": "{count} sản phẩm",
@@ -454,6 +458,13 @@
     "namePhoneDisclaimer": "Cả tên và số điện thoại phải khớp chính xác với thông tin bạn đã nhập khi đặt hàng — đây là biện pháp xác minh mạnh hơn vì tên hoặc số điện thoại riêng lẻ không đủ để chứng minh đơn hàng là của bạn.",
     "paymentLabel": "Thanh toán:"
   },
+  "wishlist": {
+    "add": "Thêm vào yêu thích",
+    "remove": "Bỏ yêu thích",
+    "title": "Yêu thích",
+    "empty": "Chưa có sản phẩm yêu thích",
+    "emptyHint": "Nhấn ♡ trên sản phẩm để lưu lại"
+  },
   "admin": {
     "tenantAdmin": "Quản trị cửa hàng",
     "viewStorefront": "Xem cửa hàng",
@@ -552,5 +563,14 @@
     "zoomIn": "Phóng to",
     "zoomOut": "Thu nhỏ",
     "pinchToZoom": "Chạm 2 ngón để phóng to"
+  },
+  "wishlist": {
+    "add": "Thêm vào yêu thích",
+    "remove": "Bỏ khỏi yêu thích",
+    "title": "Sản phẩm yêu thích",
+    "empty": "Chưa có sản phẩm yêu thích nào.",
+    "emptyHint": "Nhấn vào biểu tượng trái tim trên sản phẩm để lưu lại.",
+    "viewAll": "Xem tất cả yêu thích",
+    "count": "{count} sản phẩm"
   }
 }

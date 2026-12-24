@@ -1299,7 +1299,7 @@ export function CartWidget({
                             // eslint-disable-next-line @next/next/no-img-element -- deliberate: no image-optimization infra, see ProductList.tsx
                             <img
                               src={item.imageUrl}
-                              alt=""
+                              alt={item.productName}
                               style={{ width: "100%", height: "100%", objectFit: "cover" }}
                             />
                           )}

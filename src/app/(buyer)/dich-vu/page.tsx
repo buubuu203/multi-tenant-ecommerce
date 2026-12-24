@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getCurrentTenant } from '../../_storefront/get-current-tenant';
 import { resolveBranding, resolveFooterContact } from '../../_storefront/resolve-branding';
 import { getRequestOrigin } from '@/lib/seo/request-origin';
+import { buildBreadcrumbJsonLd } from '@/lib/seo/breadcrumb-jsonld';
 import { Icon } from '../../_storefront/Icon';
 import { Breadcrumb } from '../../_storefront/Breadcrumb';
 import { StorefrontHeader } from '../../_storefront/StorefrontHeader';
@@ -41,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ServicesPage() {
-  const tenant = await getCurrentTenant();
+  const [tenant, origin] = await Promise.all([getCurrentTenant(), getRequestOrigin()]);
   const branding = tenant ? resolveBranding(tenant, tenant.branding) : null;
   const contact = tenant ? resolveFooterContact(tenant.branding) : null;
   const storeName = branding?.storeName ?? 'Cửa hàng';
@@ -52,8 +53,21 @@ export default async function ServicesPage() {
   const hasPhone = Boolean(contact?.phone);
   const hasEmail = Boolean(contact?.email);
 
+  const breadcrumbJsonLd = origin
+    ? buildBreadcrumbJsonLd(origin, [
+        { name: dict.common.home, url: '/' },
+        { name: dict.common.services },
+      ])
+    : null;
+
   return (
     <>
+    {breadcrumbJsonLd && (
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+    )}
     {branding && (
       <StorefrontHeader
         branding={branding}

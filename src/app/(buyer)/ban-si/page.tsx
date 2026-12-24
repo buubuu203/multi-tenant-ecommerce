@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ActionForm } from '@/components/ActionForm';
 import { getRequestOrigin } from '@/lib/seo/request-origin';
+import { buildBreadcrumbJsonLd } from '@/lib/seo/breadcrumb-jsonld';
 import { getDictionary, getLocale } from '@/lib/i18n';
 import { getScopedDb } from '@/lib/db/tenant-db';
 import { getCurrentTenant } from '../../_storefront/get-current-tenant';
@@ -38,6 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: 'vi_VN',
       type: 'website',
     },
+    twitter: { card: 'summary', title, description },
   };
 }
 
@@ -73,7 +75,7 @@ const partnershipSteps = [
 ];
 
 export default async function WholesalePage() {
-  const tenant = await getCurrentTenant();
+  const [tenant, origin] = await Promise.all([getCurrentTenant(), getRequestOrigin()]);
   const locale = await getLocale();
   const dict = await getDictionary(locale);
 
@@ -95,8 +97,21 @@ export default async function WholesalePage() {
     orderBy: { name: 'asc' },
   });
 
+  const breadcrumbJsonLd = origin
+    ? buildBreadcrumbJsonLd(origin, [
+        { name: 'Trang chủ', url: '/' },
+        { name: 'Hợp tác bán sỉ' },
+      ])
+    : null;
+
   return (
     <>
+      {breadcrumbJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
+      )}
       <StorefrontHeader
         branding={branding}
         backHref="/"

@@ -9,6 +9,7 @@ import { ProductRow } from '../../../_storefront/ProductList';
 import { CartProvider } from '../../../_storefront/cart-context';
 import { CartWidget } from '../../../_storefront/CartWidget';
 import { CartToastProvider } from '../../../_storefront/CartToast';
+import { WishlistProvider } from '../../../_storefront/wishlist-context';
 import { getEnabledPaymentMethods } from '@/lib/payments/payment-service';
 import { getEnabledShippingMethods } from '@/lib/shipping-service';
 import { getCurrentPrivacyNotice } from '@/lib/privacy-mutations';
@@ -192,20 +193,36 @@ export default async function ProductDetailPage({
   const seo = await resolveProductSeo(productId);
   const jsonLd = seo ? buildProductJsonLd(seo) : null;
 
+  const faqDict = dict.products as unknown as Record<string, string>;
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      { q: 'faq.shippingQ', a: 'faq.shippingA' },
+      { q: 'faq.returnQ', a: 'faq.returnA' },
+      { q: 'faq.customQ', a: 'faq.customA' },
+      { q: 'faq.paymentQ', a: 'faq.paymentA' },
+    ].map(({ q, a }) => ({
+      '@type': 'Question',
+      name: faqDict[q],
+      acceptedAnswer: { '@type': 'Answer', text: faqDict[a] },
+    })),
+  };
+
   return (
     <CartToastProvider>
     <CartProvider>
-      {/* schema.org Product markup. Next.js's own guidance is to render
-          JSON-LD as a script tag in the component; JSON.stringify of a
-          server-built object cannot inject markup, and every value here
-          comes from this tenant's own already-sanitized product data.
-          Null when the product has no price — see buildProductJsonLd. */}
+    <WishlistProvider>
       {jsonLd && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <StorefrontHeader
         branding={branding}
         searchPlaceholder={dict.products.searchPlaceholder}
@@ -291,6 +308,7 @@ export default async function ProductDetailPage({
           </section>
         )}
       </main>
+    </WishlistProvider>
     </CartProvider>
     </CartToastProvider>
   );

@@ -69,6 +69,35 @@ export type OrganizationJsonLd = {
  * accurate; a placeholder one would misrepresent the brand. `sameAs` lists
  * only the social profiles the tenant actually filled in.
  */
+export type WebSiteJsonLd = {
+  "@context": "https://schema.org";
+  "@type": "WebSite";
+  name: string;
+  url: string;
+  potentialAction: {
+    "@type": "SearchAction";
+    target: { "@type": "EntryPoint"; urlTemplate: string };
+    "query-input": string;
+  };
+};
+
+export function buildWebSiteJsonLd(input: Pick<StoreSeoInput, "storeName" | "origin">): WebSiteJsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: input.storeName,
+    url: input.origin,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${input.origin}/?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
 export function buildStoreJsonLd(input: StoreSeoInput): OrganizationJsonLd {
   const sameAs = input.socialUrls.filter((url): url is string => Boolean(url?.trim()));
   return {

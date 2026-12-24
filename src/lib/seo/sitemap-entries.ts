@@ -59,6 +59,12 @@ export async function buildSitemapEntries(tenantId: string, origin: string): Pro
       changeFrequency: "monthly" as const,
       priority: 0.6,
     },
+    {
+      url: `${origin}/policy`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.3,
+    },
     ...products.map((product) => ({
       url: `${origin}/products/${product.id}`,
       lastModified: product.updatedAt,

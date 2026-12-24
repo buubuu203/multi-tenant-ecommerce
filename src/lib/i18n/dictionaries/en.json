@@ -90,6 +90,7 @@
     "sortFeatured": "Featured",
     "sortPriceLowHigh": "Price: Low to High",
     "sortPriceHighLow": "Price: High to Low",
+    "sortNewest": "Newest",
     "previousMedia": "Previous media",
     "nextMedia": "Next media",
     "showMedia": "Show media {number}",
@@ -98,6 +99,9 @@
     "searchPlaceholder": "Search by name, description or category",
     "filterByCategory": "Category",
     "allCategories": "All categories",
+    "priceRange": "Price range",
+    "priceFrom": "From",
+    "priceTo": "To",
     "noMatchingProducts": "No products match your search or filters.",
     "showingProducts": "Showing {end} of {total}",
     "productCount": "{count} products",
@@ -454,6 +458,13 @@
     "namePhoneDisclaimer": "Both name and phone must match exactly what you gave at checkout — this is a stronger check than email alone, since a name or phone number by itself isn't unique enough to prove it's really your order.",
     "paymentLabel": "Payment:"
   },
+  "wishlist": {
+    "add": "Add to favorites",
+    "remove": "Remove from favorites",
+    "title": "Favorites",
+    "empty": "No favorites yet",
+    "emptyHint": "Tap ♡ on a product to save it"
+  },
   "admin": {
     "tenantAdmin": "Tenant Admin",
     "viewStorefront": "View storefront",
@@ -552,5 +563,14 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "pinchToZoom": "Pinch to zoom"
+  },
+  "wishlist": {
+    "add": "Add to wishlist",
+    "remove": "Remove from wishlist",
+    "title": "Wishlist",
+    "empty": "Your wishlist is empty.",
+    "emptyHint": "Tap the heart icon on a product to save it.",
+    "viewAll": "View all favorites",
+    "count": "{count} products"
   }
 }

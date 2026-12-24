@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import type { TenantProduct, TenantProductVariant } from './get-tenant-products';
 import { useCart } from './cart-context';
 import { ProductMediaCarousel } from './ProductMediaCarousel';
-import { compareByStartingPrice } from '@/lib/product-sort';
+import { compareByStartingPrice, startingPrice } from '@/lib/product-sort';
 import { filterCatalogProducts, STOREFRONT_PAGE_SIZE } from '@/lib/product-catalog';
 import { isLowStock } from '@/lib/inventory-availability';
 import { useDictionary } from '@/lib/i18n/use-dictionary';
@@ -15,6 +15,7 @@ import { iconForCategory } from './category-icon';
 import { VoucherCountdown } from './VoucherCountdown';
 import { useCartToast } from './CartToast';
 import { useRevealOnScroll } from './useRevealOnScroll';
+import { WishlistButton } from './WishlistButton';
 
 function formatVnd(price: number): string {
   return `${price.toLocaleString('vi-VN')} ₫`;
@@ -298,12 +299,12 @@ export function MediaThumbnail({
   if (media.type === 'image') {
     // eslint-disable-next-line @next/next/no-img-element -- deliberate: no image-optimization infra in this MVP
     return (
-      <img src={media.url} alt={alt} className="aspect-square w-full rounded-md object-cover transition-transform duration-300 group-hover:scale-105" />
+      <img src={media.url} alt={alt} loading="lazy" decoding="async" width={400} height={400} className="aspect-square w-full rounded-md object-cover transition-transform duration-300 group-hover:scale-105" />
     );
   }
   return (
     <div className="relative aspect-square w-full overflow-hidden rounded-md">
-      <video src={media.url} muted className="h-full w-full object-cover" />
+      <video src={media.url} muted preload="none" className="h-full w-full object-cover" />
       <span className="absolute inset-0 flex items-center justify-center bg-black/10 text-2xl text-white">
         ▶
       </span>
@@ -938,6 +939,11 @@ export function ProductRow({
         >
           <Icon name="eye" size={14} />
         </button>
+        <WishlistButton
+          productId={product.id}
+          size={15}
+          className="absolute top-2 left-2 z-[1]"
+        />
         {productOutOfStock ? (
           <span className="badge-corner out">{dict.products.outOfStock}</span>
         ) : showDiscount && resolvedVariant ? (
@@ -1150,7 +1156,7 @@ function LoadMoreSentinel({ onVisible }: { onVisible: () => void }) {
   return <div ref={ref} aria-hidden="true" style={{ height: '1px' }} />;
 }
 
-type SortOption = 'featured' | 'price_asc' | 'price_desc';
+type SortOption = 'featured' | 'price_asc' | 'price_desc' | 'newest';
 
 // useSearchParams() (reading the header's ?q= search) requires a Suspense
 // boundary somewhere above it in the App Router — this wrapper is that
@@ -1168,6 +1174,8 @@ export function ProductList(props: { products: TenantProduct[] }) {
 function ProductListInner({ products }: { products: TenantProduct[] }) {
   const [sort, setSort] = useState<SortOption>('featured');
   const [category, setCategory] = useState('');
+  const [priceMin, setPriceMin] = useState('');
+  const [priceMax, setPriceMax] = useState('');
   // Board 5: "Xem thêm N sản phẩm" / "Đang xem X trong Y" — a load-more
   // pattern, not classic prev/next pagination. visibleCount accumulates;
   // it never shrinks except when the filtered set itself changes (a new
@@ -1195,25 +1203,42 @@ function ProductListInner({ products }: { products: TenantProduct[] }) {
   const query = searchParams.get('q') ?? '';
   const sortLabels: Record<SortOption, string> = {
     featured: dict.products.sortFeatured,
+    newest: dict.products.sortNewest,
     price_asc: dict.products.sortPriceLowHigh,
     price_desc: dict.products.sortPriceHighLow,
   };
 
-  const categories = useMemo(
-    () =>
-      [...new Set(products.flatMap((product) => (product.category ? [product.category] : [])))].sort(
-        (a, b) => a.localeCompare(b),
-      ),
-    [products],
-  );
+  const categoriesWithCount = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const product of products) {
+      if (product.category) {
+        counts.set(product.category, (counts.get(product.category) ?? 0) + 1);
+      }
+    }
+    return [...counts.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([name, count]) => ({ name, count }));
+  }, [products]);
 
-  const filteredProducts = useMemo(
-    () => filterCatalogProducts(products, query, category),
-    [products, query, category],
-  );
+  const filteredProducts = useMemo(() => {
+    const base = filterCatalogProducts(products, query, category);
+    const min = priceMin ? Number(priceMin) * 1000 : 0;
+    const max = priceMax ? Number(priceMax) * 1000 : Infinity;
+    if (min === 0 && max === Infinity) return base;
+    return base.filter((p) => {
+      const price = startingPrice(p);
+      if (price === null) return false;
+      return price >= min && price <= max;
+    });
+  }, [products, query, category, priceMin, priceMax]);
 
   const sortedProducts = useMemo(() => {
     if (sort === 'featured') return filteredProducts;
+    if (sort === 'newest') {
+      return [...filteredProducts].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
+    }
     const withDirection: 1 | -1 = sort === 'price_asc' ? 1 : -1;
     return [...filteredProducts].sort((a, b) => compareByStartingPrice(a, b, withDirection));
   }, [filteredProducts, sort]);
@@ -1225,7 +1250,7 @@ function ProductListInner({ products }: { products: TenantProduct[] }) {
   // resultsKey mismatch below), not an effect: this is "adjusting state
   // when a prop changes," which React's own docs single out as the one
   // case that belongs in render, not in an effect.
-  const resultsKey = `${query}\u0000${category}\u0000${sort}`;
+  const resultsKey = `${query}\u0000${category}\u0000${sort}\u0000${priceMin}\u0000${priceMax}`;
   const visibleCount = visibleState.resultsKey === resultsKey ? visibleState.count : STOREFRONT_PAGE_SIZE;
   if (visibleState.resultsKey !== resultsKey) {
     setVisibleState({ resultsKey, count: STOREFRONT_PAGE_SIZE });
@@ -1309,19 +1334,57 @@ function ProductListInner({ products }: { products: TenantProduct[] }) {
             <Icon name="tag" size={15} />
             {dict.products.allCategories}
           </button>
-          {categories.map((option) => (
+          {categoriesWithCount.map((cat) => (
             <button
-              key={option}
+              key={cat.name}
               type="button"
-              onClick={() => setCategory(option)}
-              aria-pressed={category === option}
-              className={`${category === option ? 'chip chip-solid' : 'chip'} shrink-0`}
+              onClick={() => setCategory(cat.name)}
+              aria-pressed={category === cat.name}
+              className={`${category === cat.name ? 'chip chip-solid' : 'chip'} shrink-0`}
               style={{ minHeight: '44px' }}
             >
-              <Icon name={iconForCategory(option)} size={15} />
-              {option}
+              <Icon name={iconForCategory(cat.name)} size={15} />
+              {cat.name}
+              <span style={{ opacity: 0.6 }}>({cat.count})</span>
             </button>
           ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium" style={{ color: 'var(--ink-2)' }}>
+            {dict.products.priceRange} (×1.000₫):
+          </span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            value={priceMin}
+            onChange={(e) => setPriceMin(e.target.value)}
+            placeholder={dict.products.priceFrom}
+            className="field-glass"
+            style={{ width: '90px', padding: '6px 10px', fontSize: '13px', minHeight: '36px' }}
+          />
+          <span style={{ color: 'var(--ink-3)' }}>–</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            value={priceMax}
+            onChange={(e) => setPriceMax(e.target.value)}
+            placeholder={dict.products.priceTo}
+            className="field-glass"
+            style={{ width: '90px', padding: '6px 10px', fontSize: '13px', minHeight: '36px' }}
+          />
+          {(priceMin || priceMax) && (
+            <button
+              type="button"
+              className="chip"
+              style={{ minHeight: '36px' }}
+              onClick={() => { setPriceMin(''); setPriceMax(''); }}
+            >
+              <Icon name="x" size={12} />
+              {dict.common.reset}
+            </button>
+          )}
         </div>
       </div>
 

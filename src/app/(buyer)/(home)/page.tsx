@@ -3,7 +3,7 @@ import { getCurrentTenant } from '../../_storefront/get-current-tenant';
 import { getTenantProducts } from '../../_storefront/get-tenant-products';
 import { resolveBranding, resolveFooterContact } from '../../_storefront/resolve-branding';
 import { getRequestOrigin } from '@/lib/seo/request-origin';
-import { buildStoreJsonLd } from '@/lib/seo/store-seo';
+import { buildStoreJsonLd, buildWebSiteJsonLd } from '@/lib/seo/store-seo';
 import { StorefrontHeader } from '../../_storefront/StorefrontHeader';
 import { StorefrontHero } from '../../_storefront/StorefrontHero';
 import { BannerCarousel } from '../../_storefront/BannerCarousel';
@@ -20,6 +20,7 @@ import { getLocale, getDictionary } from '@/lib/i18n';
 import { Icon } from '../../_storefront/Icon';
 import { TrustStrip } from '../../_storefront/TrustStrip';
 import { GiftFinder } from '../../_storefront/GiftFinder';
+import { WishlistProvider } from '../../_storefront/wishlist-context';
 
 // This page's content depends on the request's hostname (resolved by
 // src/proxy.ts into the x-tenant-id header). Force dynamic rendering so
@@ -77,6 +78,9 @@ export default async function StorefrontHomePage() {
         socialUrls: [contact.facebookUrl, contact.tiktokUrl, contact.zaloUrl, contact.instagramUrl],
       })
     : null;
+  const webSiteJsonLd = origin
+    ? buildWebSiteJsonLd({ storeName: branding.storeName, origin })
+    : null;
   // Step 39: CartWidget's quantity controls need each variant's current
   // availability to cap increments (see CartWidget.tsx) — it has no other
   // access to product data, so this flat id -> available map is passed
@@ -98,14 +102,20 @@ export default async function StorefrontHomePage() {
   return (
     <CartToastProvider>
     <CartProvider>
+    <WishlistProvider>
       {storeJsonLd && (
         <script
           type="application/ld+json"
-          // JSON.stringify never emits unescaped '<', so a stray "</script>"
-          // inside a merchant-supplied tagline/name can't break out of this
-          // tag — the one XSS-relevant risk with inline JSON-LD.
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(storeJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
+      {webSiteJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(webSiteJsonLd).replace(/</g, '\\u003c'),
           }}
         />
       )}
@@ -173,6 +183,7 @@ export default async function StorefrontHomePage() {
       )}
       {!comingSoon && products.length > 0 && <ProductList products={products} />}
       {!comingSoon && products.length > 0 && <TrustStrip />}
+    </WishlistProvider>
     </CartProvider>
     </CartToastProvider>
   );

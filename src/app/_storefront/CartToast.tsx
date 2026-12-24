@@ -81,7 +81,7 @@ function CartToastPopup({
       {toast.imageUrl ? (
         <img
           src={toast.imageUrl}
-          alt=""
+          alt={toast.productName ?? ''}
           style={{
             width: '48px',
             height: '48px',

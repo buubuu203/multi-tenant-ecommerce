@@ -6,6 +6,7 @@ import { SiteFooter } from "../_storefront/SiteFooter";
 import { AnnouncementBar } from "../_storefront/AnnouncementBar";
 import { FloatingContact } from "../_storefront/FloatingContact";
 import { BackToTop } from "../_storefront/BackToTop";
+import { WishlistProvider } from "../_storefront/wishlist-context";
 import { TenantTheme } from "@/components/TenantTheme";
 import { getLocale, getDictionary } from "@/lib/i18n";
 import { getScopedDb } from "@/lib/db/tenant-db";
@@ -61,7 +62,9 @@ export default async function BuyerLayout({ children }: { children: ReactNode })
           {announcement && (
             <AnnouncementBar text={announcement.text} url={announcement.url} />
           )}
-          {children}
+          <WishlistProvider>
+            {children}
+          </WishlistProvider>
           <SiteFooter branding={branding} contact={contact} dict={dict} />
         </div>
       </div>
