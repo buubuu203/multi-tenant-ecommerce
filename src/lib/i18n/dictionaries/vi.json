@@ -458,13 +458,6 @@
     "namePhoneDisclaimer": "Cả tên và số điện thoại phải khớp chính xác với thông tin bạn đã nhập khi đặt hàng — đây là biện pháp xác minh mạnh hơn vì tên hoặc số điện thoại riêng lẻ không đủ để chứng minh đơn hàng là của bạn.",
     "paymentLabel": "Thanh toán:"
   },
-  "wishlist": {
-    "add": "Thêm vào yêu thích",
-    "remove": "Bỏ yêu thích",
-    "title": "Yêu thích",
-    "empty": "Chưa có sản phẩm yêu thích",
-    "emptyHint": "Nhấn ♡ trên sản phẩm để lưu lại"
-  },
   "admin": {
     "tenantAdmin": "Quản trị cửa hàng",
     "viewStorefront": "Xem cửa hàng",

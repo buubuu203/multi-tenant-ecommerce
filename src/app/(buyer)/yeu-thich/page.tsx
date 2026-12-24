@@ -5,6 +5,7 @@ import { StorefrontHeader } from '../../_storefront/StorefrontHeader';
 import { Breadcrumb } from '../../_storefront/Breadcrumb';
 import { getTenantProducts } from '../../_storefront/get-tenant-products';
 import { getLocale, getDictionary } from '@/lib/i18n';
+import { WishlistProvider } from '../../_storefront/wishlist-context';
 import { WishlistGrid } from './WishlistGrid';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +29,7 @@ export default async function WishlistPage() {
   const products = await getTenantProducts();
 
   return (
-    <>
+    <WishlistProvider>
       {branding && (
         <StorefrontHeader
           branding={branding}
@@ -44,6 +45,6 @@ export default async function WishlistPage() {
         </h1>
         <WishlistGrid products={products} />
       </main>
-    </>
+    </WishlistProvider>
   );
 }
