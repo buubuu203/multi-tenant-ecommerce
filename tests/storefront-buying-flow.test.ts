@@ -47,10 +47,9 @@ test('mobile storefront header reflows search and keeps action buttons compact',
 function productRowSource(): string {
   const src = code(LIST);
   const start = src.indexOf('export function ProductRow(');
-  // ProductList is declared after ProductRow and has its own return, so
-  // the search has to stop at the end of ProductRow or it picks up the
-  // wrong component entirely.
-  const end = src.indexOf('type SortOption');
+  // LoadMoreSentinel sits between ProductRow and ProductList, so the
+  // search stops there to avoid picking up its own return statements.
+  const end = src.indexOf('function LoadMoreSentinel');
   assert.ok(start > 0 && end > start, 'ProductRow must still be its own component');
   return src.slice(start, end);
 }
@@ -96,7 +95,7 @@ test('mobile category filters scroll horizontally and expose their selected stat
   const src = code(LIST);
   assert.match(src, /flex-nowrap items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible/);
   assert.match(src, /aria-pressed=\{category === ''\}/);
-  assert.match(src, /aria-pressed=\{category === option\}/);
+  assert.match(src, /aria-pressed=\{category === cat\.name\}/);
 });
 
 test('sort options use native button semantics instead of nested listbox roles', () => {
