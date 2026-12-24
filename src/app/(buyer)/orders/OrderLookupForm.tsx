@@ -11,6 +11,7 @@ import type { CustomerOrderView } from '@/lib/order-queries';
 import { useDictionary } from '@/lib/i18n/use-dictionary';
 import { translatePaymentInstructions } from '@/lib/payments/payment-instructions-i18n';
 import { OrderTimeline } from './OrderTimeline';
+import { CopyButton } from '@/components/CopyButton';
 
 function formatVnd(price: number): string {
   return `${price.toLocaleString('vi-VN')} ₫`;
@@ -60,8 +61,14 @@ function OrderDetails({ order }: { order: CustomerOrderView }) {
     >
       <div className="px-4 py-4 sm:px-6" style={{ borderBottom: '1px solid var(--divider)' }}>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-xs">
+          <span className="inline-flex items-center gap-1 font-mono text-xs">
             {dict.orders.order} {order.id}
+            <CopyButton
+              value={order.id}
+              label={dict.common.copy}
+              copiedLabel={dict.common.copied}
+              className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
+            />
           </span>
           <span
             className={`rounded-full border px-2 py-0.5 text-xs font-medium capitalize ${ORDER_STATUS_BADGE[order.status] ?? 'border-border'}`}
@@ -224,8 +231,14 @@ function OrderDetails({ order }: { order: CustomerOrderView }) {
           <p className="font-medium">{paymentInstructions.title}</p>
           {paymentInstructions.bankName && <p className="mt-1">{paymentInstructions.bankName}</p>}
           {(paymentInstructions.accountNumber || paymentInstructions.virtualAccountNumber) && (
-            <p className="font-mono">
+            <p className="inline-flex items-center gap-1.5 font-mono">
               {paymentInstructions.virtualAccountNumber ?? paymentInstructions.accountNumber}
+              <CopyButton
+                value={paymentInstructions.virtualAccountNumber ?? paymentInstructions.accountNumber ?? ''}
+                label={dict.common.copy}
+                copiedLabel={dict.common.copied}
+                className="inline-flex size-7 items-center justify-center rounded-lg border border-amber-300 text-amber-800 transition-colors hover:bg-amber-100"
+              />
             </p>
           )}
           {paymentInstructions.accountHolder && <p>{paymentInstructions.accountHolder}</p>}

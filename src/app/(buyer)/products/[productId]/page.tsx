@@ -250,6 +250,7 @@ export default async function ProductDetailPage({
             activeOrderVoucher={activeOrderVoucher}
             enabledShippingMethods={enabledShippingMethods}
             enabledPaymentMethods={enabledPaymentMethods}
+            reviewSummary={{ averageRating: ratingSummary.averageRating, totalReviews: ratingSummary.totalReviews }}
           />
         </ul>
 

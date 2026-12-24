@@ -578,6 +578,11 @@ body {
 .storefront-glass .badge-corner.sale {
   background: var(--pst);
   color: var(--pst-ink);
+  animation: sale-pulse 2s ease-in-out infinite;
+}
+@keyframes sale-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
 }
 .storefront-glass .badge-corner.out {
   background: #1d1d1fcc;

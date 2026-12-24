@@ -130,7 +130,9 @@
     "autoVoucherHint": "{label} −{percent}%, tự áp dụng ở giỏ hàng",
     "weightInputLabel": "Trọng lượng ước tính (g / sản phẩm)",
     "weightInputHint": "Nhập cân nặng ước tính của một sản phẩm, tính bằng gram; chưa tính bao bì.",
-    "weightImportHint": "Sản phẩm mới cần cột weight_grams (gram). Khi cập nhật SKU đã có, có thể bỏ cột này để giữ nguyên trọng lượng."
+    "weightImportHint": "Sản phẩm mới cần cột weight_grams (gram). Khi cập nhật SKU đã có, có thể bỏ cột này để giữ nguyên trọng lượng.",
+    "writeReview": "Viết đánh giá",
+    "reviewCount": "{count} đánh giá"
   },
   "cart": {
     "checkout": "Thanh toán",

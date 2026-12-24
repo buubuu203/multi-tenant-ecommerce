@@ -315,6 +315,7 @@ export function ProductRow({
   activeOrderVoucher = null,
   enabledShippingMethods = [],
   enabledPaymentMethods = [],
+  reviewSummary = null,
 }: {
   product: TenantProduct;
   linkToDetail?: boolean;
@@ -329,6 +330,7 @@ export function ProductRow({
   // Grid cards never pass either, same posture as activeOrderVoucher.
   enabledShippingMethods?: { name: string; amount: number }[];
   enabledPaymentMethods?: ('cod' | 'momo' | 'bank_transfer')[];
+  reviewSummary?: { averageRating: number; totalReviews: number } | null;
 }) {
   // Simple-product path: unchanged from before this step — a product with
   // exactly one variant carrying the combinationKey === "" sentinel (the
@@ -616,6 +618,22 @@ export function ProductRow({
             <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
               {dict.products.weightLabel} {product.weightGrams.toLocaleString()} g
             </p>
+            {reviewSummary && (
+              <a
+                href="#reviews"
+                className="inline-flex items-center gap-1.5 text-sm transition-opacity hover:opacity-70"
+                style={{ color: 'var(--ink-2)', width: 'fit-content' }}
+              >
+                <span className="inline-flex gap-0.5">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <span key={i} style={{ color: i <= Math.round(reviewSummary.averageRating) ? '#f59e0b' : 'var(--ink-3)' }}>★</span>
+                  ))}
+                </span>
+                {reviewSummary.totalReviews > 0
+                  ? `${reviewSummary.averageRating.toFixed(1)} (${reviewSummary.totalReviews})`
+                  : dict.products.writeReview ?? 'Viết đánh giá'}
+              </a>
+            )}
           </div>
 
           {/* Product Description Rich Text: descriptionHtml is ALREADY

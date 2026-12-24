@@ -76,6 +76,7 @@ export function ReviewSection({
 
   return (
     <section
+      id="reviews"
       className="flex flex-col gap-6 border-t pt-8"
       style={{ borderColor: 'var(--divider)' }}
     >

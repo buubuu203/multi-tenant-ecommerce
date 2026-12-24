@@ -130,7 +130,9 @@
     "autoVoucherHint": "{label} −{percent}%, automatically applied at checkout",
     "weightInputLabel": "Estimated weight (g per product)",
     "weightInputHint": "Enter an estimated weight for one product in grams; packaging is not included.",
-    "weightImportHint": "New products require the weight_grams column in grams. For an existing SKU update, you can omit it to keep the current weight."
+    "weightImportHint": "New products require the weight_grams column in grams. For an existing SKU update, you can omit it to keep the current weight.",
+    "writeReview": "Write a review",
+    "reviewCount": "{count} reviews"
   },
   "cart": {
     "checkout": "Checkout",
