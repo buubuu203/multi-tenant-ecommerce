@@ -306,8 +306,8 @@ test('where refunds are mentioned, it is only to say they happen elsewhere', () 
   // payment-reconciliation tells a merchant to refund OUTSIDE this
   // system. That wording is deliberate and must not become an action.
   const recon = source('src/lib/payment-reconciliation.ts');
-  assert.match(recon, /Refund the customer outside this system/);
-  assert.match(recon, /Refund the difference outside this system/);
+  assert.match(recon, /Hoàn tiền cho khách ngoài hệ thống này/);
+  assert.match(recon, /Hoàn lại phần thừa ngoài hệ thống này/);
 });
 
 test('the reconciliation projection reports no refund state', async () => {
