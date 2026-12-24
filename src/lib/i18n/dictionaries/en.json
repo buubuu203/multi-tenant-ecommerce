@@ -9,6 +9,7 @@
     "myOrders": "Orders",
     "continueShopping": "Continue shopping",
     "close": "Close",
+    "skipToContent": "Skip to main content",
     "apply": "Apply",
     "reset": "Reset",
     "copy": "Copy",
@@ -103,6 +104,7 @@
     "previousPage": "Previous",
     "nextPage": "Next",
     "viewDetails": "View details",
+    "quickView": "Quick view",
     "noImage": "No image",
     "productDetails": "Product details",
     "selectOptions": "Select options",
@@ -133,7 +135,18 @@
     "weightInputHint": "Enter an estimated weight for one product in grams; packaging is not included.",
     "weightImportHint": "New products require the weight_grams column in grams. For an existing SKU update, you can omit it to keep the current weight.",
     "writeReview": "Write a review",
-    "reviewCount": "{count} reviews"
+    "reviewCount": "{count} reviews",
+    "soldCount": "{count} sold",
+    "faq.eyebrow": "FAQ",
+    "faq.title": "Frequently asked questions",
+    "faq.shippingQ": "How long does delivery take?",
+    "faq.shippingA": "Products are printed to order, taking up to 7 days to produce. Delivery takes 1–3 days depending on your area.",
+    "faq.returnQ": "Do you accept returns or exchanges?",
+    "faq.returnA": "Since products are printed on demand, returns and exchanges are not supported. Please check carefully before ordering.",
+    "faq.customQ": "Can I order custom designs?",
+    "faq.customA": "Yes! Contact us directly via Zalo or email to discuss your design and quantity.",
+    "faq.paymentQ": "What payment methods are supported?",
+    "faq.paymentA": "We currently accept cash on delivery (COD), bank transfer, and MoMo wallet."
   },
   "cart": {
     "checkout": "Checkout",
@@ -379,7 +392,9 @@
     "shippingFromHint": "Nationwide shipping, from {amount}",
     "policyTitle": "Policy",
     "policyLink": "No returns or exchanges — please check carefully before ordering",
-    "paymentTitle": "Payment"
+    "paymentTitle": "Payment",
+    "estimatedDeliveryTitle": "Estimated delivery",
+    "estimatedDeliveryRange": "Receive from {from} – {to}"
   },
   "trustStrip": {
     "shippingTitle": "Nationwide shipping",

@@ -311,6 +311,20 @@ export function MediaThumbnail({
   );
 }
 
+function EstimatedDelivery({ label }: { label: string }) {
+  const now = new Date();
+  const minDays = 3;
+  const maxDays = 10;
+  const from = new Date(now.getTime() + minDays * 86_400_000);
+  const to = new Date(now.getTime() + maxDays * 86_400_000);
+  const fmt = (d: Date) => d.toLocaleDateString('vi-VN', { day: 'numeric', month: 'short' });
+  return (
+    <div className="text-xs" style={{ color: 'var(--ink-2)' }}>
+      {label.replace('{from}', fmt(from)).replace('{to}', fmt(to))}
+    </div>
+  );
+}
+
 export function ProductRow({
   product,
   linkToDetail = true,
@@ -318,6 +332,7 @@ export function ProductRow({
   enabledShippingMethods = [],
   enabledPaymentMethods = [],
   reviewSummary = null,
+  soldCount = 0,
 }: {
   product: TenantProduct;
   linkToDetail?: boolean;
@@ -333,6 +348,7 @@ export function ProductRow({
   enabledShippingMethods?: { name: string; amount: number }[];
   enabledPaymentMethods?: ('cod' | 'momo' | 'bank_transfer')[];
   reviewSummary?: { averageRating: number; totalReviews: number } | null;
+  soldCount?: number;
 }) {
   // Simple-product path: unchanged from before this step — a product with
   // exactly one variant carrying the combinationKey === "" sentinel (the
@@ -374,6 +390,7 @@ export function ProductRow({
   const optionIds = useMemo(() => options.map((o) => o.variantOptionId), [options]);
   const [selection, setSelection] = useState<Record<string, string>>({});
   const [showAddedFeedback, setShowAddedFeedback] = useState(false);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
   // Board 6: a 1–99 quantity stepper on the PDP only — the grid card has
   // no equivalent (it adds exactly 1, same as before).
   const [pdpQuantity, setPdpQuantity] = useState(1);
@@ -641,6 +658,12 @@ export function ProductRow({
                   : dict.products.writeReview ?? 'Viết đánh giá'}
               </a>
             )}
+            {soldCount > 0 && (
+              <p className="inline-flex items-center gap-1.5 text-sm" style={{ color: 'var(--ink-2)' }}>
+                <Icon name="flame" size={14} />
+                {dict.products.soldCount.replace('{count}', soldCount.toLocaleString('vi-VN'))}
+              </p>
+            )}
           </div>
 
           {/* Product Description Rich Text: descriptionHtml is ALREADY
@@ -767,6 +790,15 @@ export function ProductRow({
                 </div>
               </div>
             )}
+            <div className="flex items-center gap-3" style={{ padding: '6px 18px', borderTop: '1px solid var(--divider)' }}>
+              <span className="ibox" style={{ width: '20px', height: '20px', borderRadius: '7px' }}>
+                <Icon name="clock" size={12} />
+              </span>
+              <div>
+                <b className="block text-[15px]">{dict.pdpTrust.estimatedDeliveryTitle}</b>
+                <EstimatedDelivery label={dict.pdpTrust.estimatedDeliveryRange} />
+              </div>
+            </div>
             <div
               className="flex items-center gap-3"
               style={{
@@ -898,6 +930,14 @@ export function ProductRow({
             </div>
           )}
         </Link>
+        <button
+          type="button"
+          className="quick-view-btn"
+          aria-label={dict.products.quickView}
+          onClick={() => setQuickViewOpen(true)}
+        >
+          <Icon name="eye" size={14} />
+        </button>
         {productOutOfStock ? (
           <span className="badge-corner out">{dict.products.outOfStock}</span>
         ) : showDiscount && resolvedVariant ? (
@@ -1029,6 +1069,66 @@ export function ProductRow({
           </Link>
         )}
       </div>
+
+      {quickViewOpen && (
+        <dialog
+          open
+          className="quick-view-dialog"
+          onClick={(e) => { if (e.target === e.currentTarget) setQuickViewOpen(false); }}
+        >
+          <div className="glass quick-view-content" style={{ borderRadius: 'var(--radius-tile)' }}>
+            <button
+              type="button"
+              className="btn-ghost quick-view-close"
+              onClick={() => setQuickViewOpen(false)}
+              aria-label={dict.common.close}
+            >
+              <Icon name="x" size={18} />
+            </button>
+            <div className="flex flex-col gap-4 sm:flex-row">
+              <div className="sm:w-1/2">
+                {primaryMedia ? (
+                  <MediaThumbnail media={primaryMedia} alt={product.name} />
+                ) : (
+                  <div
+                    className="flex aspect-square items-center justify-center text-xs"
+                    style={{ background: 'var(--field-fill)', color: 'var(--ink-2)' }}
+                  >
+                    {dict.products.noImage}
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-col gap-2 sm:w-1/2">
+                {product.category && (
+                  <span className="kicker flex items-center gap-1">
+                    <Icon name={iconForCategory(product.category)} size={13} />
+                    {product.category}
+                  </span>
+                )}
+                <h3 className="title-card" style={{ fontSize: '18px', margin: 0 }}>
+                  {product.name}
+                </h3>
+                <span className="money ui-text">{priceDisplay}</span>
+                {product.descriptionExcerpt && (
+                  <p className="text-sm" style={{ color: 'var(--ink-2)', lineHeight: 1.6 }}>
+                    {product.descriptionExcerpt}
+                  </p>
+                )}
+                <p className="text-xs" style={{ color: 'var(--ink-2)' }}>
+                  {dict.products.weightLabel} {product.weightGrams.toLocaleString()} g
+                </p>
+                <Link
+                  href={`/products/${product.id}`}
+                  className="btn-primary cta mt-2"
+                  style={{ alignSelf: 'flex-start' }}
+                >
+                  {dict.products.viewDetails}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </dialog>
+      )}
     </li>
   );
 }

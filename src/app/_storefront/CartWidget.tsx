@@ -283,6 +283,12 @@ export function CartWidget({
     }
     prevCountRef.current = itemCount;
   }, [itemCount]);
+
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\)\s*/, '');
+    document.title = itemCount > 0 ? `(${itemCount}) ${base}` : base;
+    return () => { document.title = base; };
+  }, [itemCount]);
   const [checkout, setCheckout] = useState<CheckoutState>({ status: "idle" });
   const [step, setStep] = useState<CheckoutStep>("cart");
   useOverlayA11y(open, closeCart, modalRef);

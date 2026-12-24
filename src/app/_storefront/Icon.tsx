@@ -40,7 +40,12 @@ export type IconName =
   | "phone"
   | "store"
   | "play"
-  | "share";
+  | "share"
+  | "clock"
+  | "eye"
+  | "skip"
+  | "question"
+  | "flame";
 
 const PATHS: Record<IconName, string> = {
   search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3",
@@ -87,6 +92,11 @@ const PATHS: Record<IconName, string> = {
     "M3 7l1.5-4h15L21 7M3 7v12a1 1 0 0 0 1 1h3v-7h10v7h3a1 1 0 0 0 1-1V7M3 7h18",
   play: "M6 4.5v15l14-7.5-14-7.5Z",
   share: "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4l3 3",
+  eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12Zm11 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+  skip: "M5 3v18M11 3l10 9-10 9V3Z",
+  question: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-1-6h2v-1a3 3 0 1 0-4-3 M12 17h.01",
+  flame: "M12 22c-4 0-7-3-7-7.5 0-3.5 2.5-6 4-7.5.5 3 2.5 4.5 3 5 .5-2 1.5-5 0-7 3 1 5 4 5 7.5 0 4.5-2 7.5-5 7.5Z",
 };
 
 export function Icon({

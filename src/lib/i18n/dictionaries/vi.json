@@ -9,6 +9,7 @@
     "myOrders": "Đơn hàng",
     "continueShopping": "Tiếp tục mua sắm",
     "close": "Đóng",
+    "skipToContent": "Chuyển đến nội dung chính",
     "apply": "Áp dụng",
     "reset": "Đặt lại",
     "copy": "Sao chép",
@@ -103,6 +104,7 @@
     "previousPage": "Trước",
     "nextPage": "Tiếp",
     "viewDetails": "Xem chi tiết",
+    "quickView": "Xem nhanh",
     "noImage": "Chưa có ảnh",
     "productDetails": "Chi tiết sản phẩm",
     "selectOptions": "Chọn tùy chọn",
@@ -133,7 +135,18 @@
     "weightInputHint": "Nhập cân nặng ước tính của một sản phẩm, tính bằng gram; chưa tính bao bì.",
     "weightImportHint": "Sản phẩm mới cần cột weight_grams (gram). Khi cập nhật SKU đã có, có thể bỏ cột này để giữ nguyên trọng lượng.",
     "writeReview": "Viết đánh giá",
-    "reviewCount": "{count} đánh giá"
+    "reviewCount": "{count} đánh giá",
+    "soldCount": "Đã bán {count} sản phẩm",
+    "faq.eyebrow": "Hỏi đáp",
+    "faq.title": "Câu hỏi thường gặp",
+    "faq.shippingQ": "Thời gian giao hàng bao lâu?",
+    "faq.shippingA": "Sản phẩm được in theo đơn, thời gian sản xuất tối đa 7 ngày. Giao hàng từ 1–3 ngày tùy khu vực.",
+    "faq.returnQ": "Có hỗ trợ đổi trả không?",
+    "faq.returnA": "Vì sản phẩm in theo yêu cầu nên không hỗ trợ đổi trả. Vui lòng kiểm tra kỹ trước khi đặt hàng.",
+    "faq.customQ": "Có nhận in theo yêu cầu riêng không?",
+    "faq.customA": "Có! Liên hệ trực tiếp qua Zalo hoặc email để trao đổi về thiết kế và số lượng.",
+    "faq.paymentQ": "Hỗ trợ những hình thức thanh toán nào?",
+    "faq.paymentA": "Hiện hỗ trợ thanh toán khi nhận hàng (COD), chuyển khoản ngân hàng và ví MoMo."
   },
   "cart": {
     "checkout": "Thanh toán",
@@ -379,7 +392,9 @@
     "shippingFromHint": "Giao toàn quốc, phí từ {amount}",
     "policyTitle": "Chính sách",
     "policyLink": "Không hỗ trợ đổi trả, vui lòng kiểm tra kỹ trước khi đặt",
-    "paymentTitle": "Thanh toán"
+    "paymentTitle": "Thanh toán",
+    "estimatedDeliveryTitle": "Thời gian dự kiến",
+    "estimatedDeliveryRange": "Nhận hàng từ {from} – {to}"
   },
   "trustStrip": {
     "shippingTitle": "Giao toàn quốc",

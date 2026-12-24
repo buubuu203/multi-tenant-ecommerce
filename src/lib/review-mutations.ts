@@ -90,6 +90,21 @@ export async function getProductRatingSummary(
   };
 }
 
+export async function getProductSoldCount(
+  tenantId: string,
+  productId: string,
+): Promise<number> {
+  const db = getScopedDb(tenantId);
+  const result = await db.orderItem.aggregate({
+    where: {
+      tenantId,
+      productVariant: { productId },
+    },
+    _sum: { quantity: true },
+  });
+  return result._sum.quantity ?? 0;
+}
+
 export async function updateReviewStatus(
   tenantId: string,
   reviewId: string,

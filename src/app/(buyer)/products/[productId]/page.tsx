@@ -25,10 +25,11 @@ import {
   toAbsoluteUrl,
   type ProductSeoInput,
 } from '@/lib/seo/product-seo';
-import { getProductReviews, getProductRatingSummary } from '@/lib/review-mutations';
+import { getProductReviews, getProductRatingSummary, getProductSoldCount } from '@/lib/review-mutations';
 import { ReviewSection } from './ReviewSection';
 import { RecentlyViewed } from '../../../_storefront/RecentlyViewed';
 import { ShareButton } from '../../../_storefront/ShareButton';
+import { ProductFaq } from '../../../_storefront/ProductFaq';
 
 // This page's content depends on the request's hostname (resolved by
 // src/proxy.ts into the x-tenant-id header), same as the storefront home
@@ -173,9 +174,9 @@ export default async function ProductDetailPage({
   const enabledShippingMethods = tenantId ? await getEnabledShippingMethods(tenantId) : [];
   const privacyNotice = tenantId ? await getCurrentPrivacyNotice(tenantId) : null;
   const activeOrderVoucher = tenantId ? await getActiveAutoOrderVoucher(tenantId) : null;
-  const [reviews, ratingSummary] = tenantId
-    ? await Promise.all([getProductReviews(tenantId, productId), getProductRatingSummary(tenantId, productId)])
-    : [[], { averageRating: 0, totalReviews: 0 }];
+  const [reviews, ratingSummary, soldCount] = tenantId
+    ? await Promise.all([getProductReviews(tenantId, productId), getProductRatingSummary(tenantId, productId), getProductSoldCount(tenantId, productId)])
+    : [[], { averageRating: 0, totalReviews: 0 }, 0];
   // Same branded header as the homepage (see StorefrontHeader's doc
   // comment) — previously this page showed no store name/logo at all, so
   // a customer arriving here directly (a shared product link, a search
@@ -253,6 +254,7 @@ export default async function ProductDetailPage({
             enabledShippingMethods={enabledShippingMethods}
             enabledPaymentMethods={enabledPaymentMethods}
             reviewSummary={{ averageRating: ratingSummary.averageRating, totalReviews: ratingSummary.totalReviews }}
+            soldCount={soldCount}
           />
         </ul>
 
@@ -268,6 +270,8 @@ export default async function ProductDetailPage({
           averageRating={ratingSummary.averageRating}
           totalReviews={ratingSummary.totalReviews}
         />
+
+        <ProductFaq dict={dict.products as unknown as Record<string, string>} />
 
         <RecentlyViewed products={[...allProducts, product]} currentProductId={productId} />
 

@@ -53,8 +53,11 @@ export default async function BuyerLayout({ children }: { children: ReactNode })
 
   return (
     <TenantTheme branding={branding} className="storefront-glass ground flex flex-1 flex-col">
+      <a href="#main-content" className="skip-to-content">
+        {dict.common.skipToContent}
+      </a>
       <div className="flex flex-1 flex-col px-4 pt-7 pb-16 lg:px-12">
-        <div className="mx-auto flex w-full max-w-[1344px] flex-1 flex-col gap-7">
+        <div id="main-content" className="mx-auto flex w-full max-w-[1344px] flex-1 flex-col gap-7">
           {announcement && (
             <AnnouncementBar text={announcement.text} url={announcement.url} />
           )}

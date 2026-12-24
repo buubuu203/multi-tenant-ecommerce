@@ -61,12 +61,23 @@ export function GiftFinder({ products }: { products: TenantProduct[] }) {
 
   return (
     <section
-      className="glass mx-auto mt-8 w-full max-w-6xl p-4 sm:p-6"
+      className="glass mx-auto mt-8 w-full max-w-6xl overflow-hidden"
       style={{ borderRadius: 'var(--radius-tile)' }}
       aria-labelledby="gift-finder-title"
     >
-      <div className="mb-5 flex items-start gap-3">
-        <span className="ibox mt-0.5">
+      <div
+        className="flex items-start gap-3 p-4 sm:p-6"
+        style={{
+          background: 'linear-gradient(135deg, var(--accent, var(--ink))0a, transparent 60%)',
+        }}
+      >
+        <span
+          className="ibox mt-0.5"
+          style={{
+            background: 'var(--accent, var(--ink))',
+            color: 'var(--accent-on, var(--on-ink))',
+          }}
+        >
           <Icon name="gift" size={20} />
         </span>
         <div>
@@ -78,6 +89,8 @@ export function GiftFinder({ products }: { products: TenantProduct[] }) {
           </p>
         </div>
       </div>
+
+      <div className="p-4 sm:px-6 sm:pb-6">
 
       <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <label className="form-field">
@@ -232,6 +245,7 @@ export function GiftFinder({ products }: { products: TenantProduct[] }) {
           )}
         </div>
       )}
+      </div>
     </section>
   );
 }
