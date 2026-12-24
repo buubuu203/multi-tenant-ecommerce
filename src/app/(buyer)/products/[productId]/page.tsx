@@ -30,6 +30,7 @@ import { getProductReviews, getProductRatingSummary, getProductSoldCount } from 
 import { ReviewSection } from './ReviewSection';
 import { RecentlyViewed } from '../../../_storefront/RecentlyViewed';
 import { ShareButton } from '../../../_storefront/ShareButton';
+import { WishlistButton } from '../../../_storefront/WishlistButton';
 import { ProductFaq } from '../../../_storefront/ProductFaq';
 
 // This page's content depends on the request's hostname (resolved by
@@ -261,6 +262,7 @@ export default async function ProductDetailPage({
           {product.category && <> › {product.category}</>} › {product.name}
         </span>
         <ShareButton productName={product.name} productUrl={`/products/${productId}`} />
+        <WishlistButton productId={productId} size={18} />
       </div>
       <main className="flex flex-col gap-10">
         <ul>

@@ -135,6 +135,13 @@ export default async function StorefrontHomePage() {
         rightSlot={
           <>
             <Link
+              href="/yeu-thich"
+              className="btn-ghost storefront-header-icon"
+              aria-label={dict.wishlist.title}
+            >
+              <Icon name="heart" size={18} />
+            </Link>
+            <Link
               href="/orders"
               className="btn-ghost storefront-header-icon"
               aria-label={dict.common.myOrders}
