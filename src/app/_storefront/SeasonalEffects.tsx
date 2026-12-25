@@ -2,7 +2,10 @@
 
 import { useEffect, useRef } from 'react';
 
-export type SeasonalEffectType = 'snow' | 'money' | 'hearts' | 'sakura' | 'none';
+export type SeasonalEffectType =
+  | 'snow' | 'money' | 'hearts' | 'sakura'
+  | 'confetti' | 'fireflies' | 'leaves'
+  | 'none';
 
 type ParticleConfig = {
   count: number;
@@ -50,6 +53,31 @@ const EFFECTS: Record<Exclude<SeasonalEffectType, 'none'>, ParticleConfig> = {
     emojis: ['🌸', '💮'],
     className: 'seasonal-sakura',
   },
+  confetti: {
+    count: 15,
+    minSize: 6,
+    maxSize: 10,
+    minDuration: 8,
+    maxDuration: 14,
+    className: 'seasonal-confetti',
+  },
+  fireflies: {
+    count: 12,
+    minSize: 3,
+    maxSize: 6,
+    minDuration: 6,
+    maxDuration: 12,
+    className: 'seasonal-firefly',
+  },
+  leaves: {
+    count: 10,
+    minSize: 14,
+    maxSize: 20,
+    minDuration: 12,
+    maxDuration: 20,
+    emojis: ['🍂', '🍁', '🍃'],
+    className: 'seasonal-leaf',
+  },
 };
 
 function resolveAutoEffect(): SeasonalEffectType {
@@ -60,6 +88,7 @@ function resolveAutoEffect(): SeasonalEffectType {
   if ((m === 1 && d >= 15) || (m === 2 && d <= 15)) return 'money';
   if (m === 2 && d >= 1 && d <= 20) return 'hearts';
   if (m >= 3 && m <= 4) return 'sakura';
+  if (m >= 9 && m <= 11) return 'leaves';
   return 'none';
 }
 
@@ -104,6 +133,10 @@ export function SeasonalEffects({ effect }: { effect: string | null }) {
 
       if (config.emojis) {
         el.textContent = pick(config.emojis);
+      }
+      if (resolvedEffect === 'confetti') {
+        const colors = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff6fb5', '#c084fc'];
+        el.style.setProperty('--confetti-color', pick(colors));
       }
       particles.push(el);
       container.appendChild(el);

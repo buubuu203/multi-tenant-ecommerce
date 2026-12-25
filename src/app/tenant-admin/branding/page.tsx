@@ -143,6 +143,9 @@ export default async function BrandingPage({
                 <option value="money">🧧 Tiền rơi (Tết)</option>
                 <option value="hearts">💝 Trái tim (Valentine)</option>
                 <option value="sakura">🌸 Hoa anh đào (Xuân)</option>
+                <option value="confetti">🎉 Confetti (Lễ hội)</option>
+                <option value="fireflies">✨ Đom đóm (Hè)</option>
+                <option value="leaves">🍂 Lá rơi (Thu)</option>
                 <option value="none">Tắt</option>
               </select>
             </label>

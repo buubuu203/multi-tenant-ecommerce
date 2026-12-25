@@ -1456,6 +1456,53 @@ body {
   filter: drop-shadow(0 1px 2px rgba(255,182,193,0.3));
 }
 
+/* Confetti */
+@keyframes seasonal-confettifall {
+  0%   { transform: translateY(-10px) translateX(0) rotateZ(0deg); opacity: 0; }
+  8%   { opacity: 0.7; }
+  50%  { transform: translateY(50vh) translateX(var(--drift)) rotateZ(180deg); }
+  92%  { opacity: 0.4; }
+  100% { transform: translateY(100vh) translateX(calc(var(--drift) * -0.5)) rotateZ(360deg); opacity: 0; }
+}
+.seasonal-confetti {
+  width: var(--size); height: calc(var(--size) * 0.4);
+  background: var(--confetti-color);
+  border-radius: 1px;
+  animation-name: seasonal-confettifall;
+}
+
+/* Fireflies */
+@keyframes seasonal-fireflyFloat {
+  0%   { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  15%  { opacity: 0.7; }
+  25%  { transform: translate(var(--drift), 15vh) scale(1); opacity: 0.3; }
+  50%  { transform: translate(calc(var(--drift) * -0.5), 40vh) scale(0.8); opacity: 0.8; }
+  75%  { transform: translate(var(--drift), 65vh) scale(0.6); opacity: 0.2; }
+  90%  { opacity: 0.6; }
+  100% { transform: translate(calc(var(--drift) * 0.3), 90vh) scale(0.4); opacity: 0; }
+}
+.seasonal-firefly {
+  width: var(--size); height: var(--size);
+  background: #ffd54f; border-radius: 50%;
+  box-shadow: 0 0 6px 2px rgba(255,213,79,0.4);
+  animation-name: seasonal-fireflyFloat;
+}
+
+/* Autumn leaves */
+@keyframes seasonal-leaffall {
+  0%   { transform: translateY(-10px) translateX(0) rotate(var(--rotate-start)); opacity: 0; }
+  8%   { opacity: 0.6; }
+  35%  { transform: translateY(35vh) translateX(var(--drift)) rotate(calc(var(--rotate-start) + 90deg)); }
+  65%  { transform: translateY(65vh) translateX(calc(var(--drift) * -0.7)) rotate(calc(var(--rotate-start) + 200deg)); }
+  92%  { opacity: 0.3; }
+  100% { transform: translateY(100vh) translateX(var(--drift)) rotate(calc(var(--rotate-start) + 320deg)); opacity: 0; }
+}
+.seasonal-leaf {
+  font-size: var(--size);
+  animation-name: seasonal-leaffall;
+  filter: drop-shadow(0 1px 2px rgba(139,69,19,0.2));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .seasonal-effects-container { display: none; }
 }
