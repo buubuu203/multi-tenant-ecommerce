@@ -4,11 +4,11 @@ import { estimateShippingAmount } from '../src/lib/shipping-estimate';
 
 test('uses the configured base through 500 g, then rounds each extra half-kilo up', () => {
   assert.equal(estimateShippingAmount(20_000, 'Tp Hồ Chí Minh', [{ weightGrams: 500, quantity: 1 }]), 20_000);
-  assert.equal(estimateShippingAmount(20_000, 'Tp Hồ Chí Minh', [{ weightGrams: 501, quantity: 1 }]), 30_000);
+  assert.equal(estimateShippingAmount(20_000, 'Tp Hồ Chí Minh', [{ weightGrams: 501, quantity: 1 }]), 25_000);
 });
 
 test('adds the interprovincial surcharge for provinces outside Ho Chi Minh City', () => {
-  assert.equal(estimateShippingAmount(20_000, 'Hà Nội', [{ weightGrams: 500, quantity: 1 }]), 40_000);
+  assert.equal(estimateShippingAmount(20_000, 'Hà Nội', [{ weightGrams: 500, quantity: 1 }]), 28_000);
   assert.equal(estimateShippingAmount(20_000, 'TP. Hồ Chí Minh', [{ weightGrams: 500, quantity: 1 }]), 20_000);
   assert.equal(estimateShippingAmount(20_000, 'Thành phố Hồ Chí Minh', [{ weightGrams: 500, quantity: 1 }]), 20_000);
 });
@@ -19,7 +19,7 @@ test('multiplies item weight by quantity before calculating the fee', () => {
       { weightGrams: 200, quantity: 2 },
       { weightGrams: 150, quantity: 1 },
     ]),
-    50_000,
+    33_000,
   );
 });
 

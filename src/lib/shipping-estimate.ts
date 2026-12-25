@@ -1,7 +1,7 @@
 export const SHIPPING_ORIGIN_PROVINCE = 'Tp Hồ Chí Minh';
 export const SHIPPING_INCLUDED_WEIGHT_GRAMS = 500;
-export const INTERPROVINCIAL_SURCHARGE_VND = 20_000;
-export const EXTRA_HALF_KILO_FEE_VND = 10_000;
+export const INTERPROVINCIAL_SURCHARGE_VND = 8_000;
+export const EXTRA_HALF_KILO_FEE_VND = 5_000;
 const MAX_STORED_AMOUNT_VND = 2_147_483_647;
 
 export type WeightedShippingItem = {

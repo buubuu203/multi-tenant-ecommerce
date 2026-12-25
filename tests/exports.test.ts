@@ -16,7 +16,7 @@ import { toCsv } from "../src/lib/csv";
 
 const PRICE = 250_000;
 const SHIPPING = 30_000;
-const EXPECTED_REMOTE_SHIPPING = SHIPPING + 20_000;
+const EXPECTED_REMOTE_SHIPPING = SHIPPING + 8_000;
 
 let tenantA: { id: string };
 let tenantB: { id: string };
