@@ -130,7 +130,10 @@ export function ReviewSection({
         className="glass rounded-xl p-5"
         style={{ borderRadius: 'var(--radius-card)' }}
       >
-        <h3 className="mb-4 text-sm font-medium">Viết đánh giá</h3>
+        <h3 className="mb-1 text-sm font-medium">Viết đánh giá</h3>
+        <p className="mb-4 text-xs" style={{ color: 'var(--ink-2)' }}>
+          Chỉ khách đã mua sản phẩm mới có thể đánh giá. Hệ thống sẽ kiểm tra email đặt hàng của bạn.
+        </p>
         <form action={formAction} className="flex flex-col gap-4">
           <input type="hidden" name="productId" value={productId} />
           <input type="hidden" name="rating" value={rating} />

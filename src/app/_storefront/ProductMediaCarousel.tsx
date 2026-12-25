@@ -186,7 +186,7 @@ export function ProductMediaCarousel({ media, productName }: { media: TenantProd
       </div>
 
       {media.length > 1 && (
-        <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${media.length > 5 ? 5 : media.length}, 1fr)` }}>
+        <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${media.length > 5 ? 5 : media.length}, minmax(0, 80px))` }}>
           {media.map((item, i) => (
             <button
               key={item.id}
@@ -196,7 +196,7 @@ export function ProductMediaCarousel({ media, productName }: { media: TenantProd
               aria-label={dict.products.showMedia.replace("{number}", String(i + 1))}
               className="relative aspect-square overflow-hidden"
               style={{
-                borderRadius: "18px",
+                borderRadius: "10px",
                 outline: i === index ? "2.5px solid var(--ink)" : "1px solid var(--glass-border)",
                 outlineOffset: "2px",
               }}
