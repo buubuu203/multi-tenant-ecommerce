@@ -42,6 +42,7 @@ export type BrandingInput = {
   telegramChatId?: string;
   announcementText?: string;
   announcementUrl?: string;
+  seasonalEffect?: string;
 };
 
 /**
@@ -144,6 +145,7 @@ export async function updateBranding(
     ...(input.telegramChatId !== undefined ? { telegramChatId: trimToNull(input.telegramChatId) } : {}),
     ...(input.announcementText !== undefined ? { announcementText: trimToNull(input.announcementText) } : {}),
     ...(input.announcementUrl !== undefined ? { announcementUrl: trimToNull(input.announcementUrl) } : {}),
+    ...(input.seasonalEffect !== undefined ? { seasonalEffect: trimToNull(input.seasonalEffect) ?? 'auto' } : {}),
   };
 
   try {

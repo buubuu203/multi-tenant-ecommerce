@@ -124,6 +124,29 @@ export default async function BrandingPage({
             hasTokens={Boolean(branding?.designTokens)}
             primaryColor={resolvedBranding.primaryColor}
           />
+          <section aria-labelledby="brand-seasonal" className={adminPanelClassName}>
+            <h3 id="brand-seasonal" className={adminPanelTitleClassName}>
+              Hiệu ứng theo mùa
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Hiệu ứng hạt rơi trên storefront. &quot;Tự động&quot; chọn theo ngày: Noel → tuyết, Tết → tiền, Valentine → trái tim, Xuân → hoa anh đào.
+            </p>
+            <label className={adminLabelClassName}>
+              Loại hiệu ứng
+              <select
+                name="seasonalEffect"
+                defaultValue={branding?.seasonalEffect ?? 'auto'}
+                className={adminInputClassName}
+              >
+                <option value="auto">Tự động (theo ngày)</option>
+                <option value="snow">❄️ Tuyết rơi (Noel)</option>
+                <option value="money">🧧 Tiền rơi (Tết)</option>
+                <option value="hearts">💝 Trái tim (Valentine)</option>
+                <option value="sakura">🌸 Hoa anh đào (Xuân)</option>
+                <option value="none">Tắt</option>
+              </select>
+            </label>
+          </section>
         </div>
 
         <section

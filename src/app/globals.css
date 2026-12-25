@@ -1387,3 +1387,75 @@ body {
 .admin-chrome [class~='hover:bg-red-50']:hover { background-color: var(--st-err-bg); }
 .admin-chrome .admin-account-bar-fix { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .admin-chrome [class~='text-amber-900'] { color: var(--st-warn-fg); }
+
+/* ── Seasonal particle effects ───────────────────────────────────── */
+.seasonal-effects-container {
+  position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50;
+}
+.seasonal-particle {
+  position: absolute; top: -30px;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  opacity: 0;
+}
+
+/* Snow */
+@keyframes seasonal-snowfall {
+  0%   { transform: translateY(-10px) translateX(0) rotate(0deg); opacity: 0; }
+  8%   { opacity: 0.6; }
+  92%  { opacity: 0.4; }
+  100% { transform: translateY(100vh) translateX(var(--drift)) rotate(360deg); opacity: 0; }
+}
+.seasonal-snow {
+  width: var(--size); height: var(--size);
+  background: white; border-radius: 50%;
+  box-shadow: 0 0 3px rgba(255,255,255,0.4);
+  animation-name: seasonal-snowfall;
+}
+
+/* Money / Tết */
+@keyframes seasonal-moneyfall {
+  0%   { transform: translateY(-20px) translateX(0) rotateY(0deg) rotateZ(var(--rotate-start)); opacity: 0; }
+  8%   { opacity: 0.6; }
+  50%  { transform: translateY(50vh) translateX(var(--drift)) rotateY(180deg) rotateZ(calc(var(--rotate-start) + 10deg)); }
+  92%  { opacity: 0.4; }
+  100% { transform: translateY(100vh) translateX(calc(var(--drift) * -0.5)) rotateY(360deg) rotateZ(calc(var(--rotate-start) + 20deg)); opacity: 0; }
+}
+.seasonal-money {
+  font-size: var(--size);
+  animation-name: seasonal-moneyfall;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.15));
+}
+
+/* Hearts / Valentine */
+@keyframes seasonal-heartfall {
+  0%   { transform: translateY(-10px) translateX(0) scale(0.8) rotate(var(--rotate-start)); opacity: 0; }
+  10%  { opacity: 0.5; }
+  50%  { transform: translateY(50vh) translateX(var(--drift)) scale(0.8) rotate(calc(var(--rotate-start) + 15deg)); }
+  90%  { opacity: 0.3; }
+  100% { transform: translateY(100vh) translateX(calc(var(--drift) * -0.3)) scale(0.8) rotate(calc(var(--rotate-start) - 10deg)); opacity: 0; }
+}
+.seasonal-heart {
+  font-size: var(--size);
+  animation-name: seasonal-heartfall;
+  filter: drop-shadow(0 1px 2px rgba(233,30,99,0.2));
+}
+
+/* Sakura / Cherry blossom */
+@keyframes seasonal-sakurafall {
+  0%   { transform: translateY(-10px) translateX(0) rotate(0deg); opacity: 0; }
+  8%   { opacity: 0.5; }
+  40%  { transform: translateY(40vh) translateX(var(--drift)) rotate(120deg); }
+  70%  { transform: translateY(70vh) translateX(calc(var(--drift) * -0.6)) rotate(240deg); }
+  92%  { opacity: 0.3; }
+  100% { transform: translateY(100vh) translateX(var(--drift)) rotate(360deg); opacity: 0; }
+}
+.seasonal-sakura {
+  font-size: var(--size);
+  animation-name: seasonal-sakurafall;
+  filter: drop-shadow(0 1px 2px rgba(255,182,193,0.3));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-effects-container { display: none; }
+}

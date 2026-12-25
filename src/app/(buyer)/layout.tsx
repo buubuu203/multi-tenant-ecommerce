@@ -6,6 +6,7 @@ import { SiteFooter } from "../_storefront/SiteFooter";
 import { AnnouncementBar } from "../_storefront/AnnouncementBar";
 import { FloatingContact } from "../_storefront/FloatingContact";
 import { BackToTop } from "../_storefront/BackToTop";
+import { SeasonalEffects } from "../_storefront/SeasonalEffects";
 import { WishlistProvider } from "../_storefront/wishlist-context";
 import { TenantTheme } from "@/components/TenantTheme";
 import { getLocale, getDictionary } from "@/lib/i18n";
@@ -41,15 +42,17 @@ export default async function BuyerLayout({ children }: { children: ReactNode })
   const dict = await getDictionary(locale);
 
   let announcement: { text: string; url: string | null } | null = null;
+  let seasonalEffect: string | null = 'auto';
   if (tenant) {
     const db = getScopedDb(tenant.id);
     const brandingRow = await db.branding.findUnique({
       where: { tenantId: tenant.id },
-      select: { announcementText: true, announcementUrl: true, zaloUrl: true },
+      select: { announcementText: true, announcementUrl: true, zaloUrl: true, seasonalEffect: true },
     });
     if (brandingRow?.announcementText) {
       announcement = { text: brandingRow.announcementText, url: brandingRow.announcementUrl };
     }
+    seasonalEffect = brandingRow?.seasonalEffect ?? 'auto';
   }
 
   return (
@@ -70,6 +73,7 @@ export default async function BuyerLayout({ children }: { children: ReactNode })
       </div>
       {contact?.zaloUrl && <FloatingContact zaloUrl={contact.zaloUrl} />}
       <BackToTop />
+      <SeasonalEffects effect={seasonalEffect} />
     </TenantTheme>
   );
 }

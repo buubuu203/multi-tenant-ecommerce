@@ -175,6 +175,10 @@ model Branding {
   telegramChatId    String?
   announcementText  String?
   announcementUrl   String?
+  // Configurable seasonal particle effect overlaid on the storefront.
+  // Values: 'auto' (date-based), 'snow', 'money', 'hearts', 'sakura',
+  // 'none'. Default 'auto' selects by calendar date.
+  seasonalEffect    String?  @default("auto")
   updatedAt         DateTime @updatedAt
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)

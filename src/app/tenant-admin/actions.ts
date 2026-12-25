@@ -126,6 +126,7 @@ export async function updateBrandingAction(
     instagramUrl: String(formData.get('instagramUrl') ?? ''),
     announcementText: String(formData.get('announcementText') ?? ''),
     announcementUrl: String(formData.get('announcementUrl') ?? ''),
+    seasonalEffect: String(formData.get('seasonalEffect') ?? ''),
     ...(isOwner
       ? {
           telegramBotToken: String(formData.get('telegramBotToken') ?? ''),
