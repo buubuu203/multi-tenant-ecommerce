@@ -17,6 +17,7 @@ import type { ShippingMethodOption } from "@/lib/shipping-service";
 import { estimateShippingAmount } from "@/lib/shipping-estimate";
 import { useDictionary } from "@/lib/i18n/use-dictionary";
 import { useOverlayA11y } from "@/components/useOverlayA11y";
+import { FreeShippingBar } from "./FreeShippingBar";
 
 function formatVnd(price: number): string {
   return `${price.toLocaleString("vi-VN")} ₫`;
@@ -1332,6 +1333,7 @@ export function CartWidget({
                     ))}
                   </div>
                 )}
+                <FreeShippingBar subtotal={subtotal} />
                 <div className="mb-1 flex items-center justify-between text-xs" style={{ color: "var(--ink-2)" }}>
                   <span>{dict.cart.subtotal}</span>
                   <span className="money">{formatVnd(subtotal)}</span>

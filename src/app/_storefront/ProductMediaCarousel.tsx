@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { TenantProductMedia } from "./get-tenant-products";
 import { Icon } from "./Icon";
 import { useDictionary } from "@/lib/i18n/use-dictionary";
@@ -18,6 +18,15 @@ const ImageLightbox = lazy(() => import("./ImageLightbox").then(m => ({ default:
 // backdrop reuses the video itself (muted, no controls, paused on frame
 // 1) rather than inventing a poster that doesn't exist.
 function MediaStage({ item, productName }: { item: TenantProductMedia; productName: string }) {
+  const [zoomOrigin, setZoomOrigin] = useState("50% 50%");
+  const [zooming, setZooming] = useState(false);
+  const handleMove = useCallback((e: React.MouseEvent<HTMLImageElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setZoomOrigin(`${x}% ${y}%`);
+  }, []);
+
   if (item.type === "image") {
     return (
       <>
@@ -32,6 +41,14 @@ function MediaStage({ item, productName }: { item: TenantProductMedia; productNa
           src={item.url}
           alt={productName}
           className="relative z-[1] h-full w-full object-contain"
+          onMouseEnter={() => setZooming(true)}
+          onMouseLeave={() => setZooming(false)}
+          onMouseMove={handleMove}
+          style={{
+            transformOrigin: zoomOrigin,
+            transform: zooming ? "scale(1.8)" : "scale(1)",
+            transition: "transform 0.15s ease",
+          }}
         />
       </>
     );

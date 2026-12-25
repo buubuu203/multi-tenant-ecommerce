@@ -13,6 +13,7 @@ import { useDictionary } from '@/lib/i18n/use-dictionary';
 import { Icon } from './Icon';
 import { iconForCategory } from './category-icon';
 import { VoucherCountdown } from './VoucherCountdown';
+import { StickyAddToCart } from './StickyAddToCart';
 import { useCartToast } from './CartToast';
 import { useRevealOnScroll } from './useRevealOnScroll';
 import { WishlistButton } from './WishlistButton';
@@ -725,7 +726,7 @@ export function ProductRow({
                 </button>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2" data-sticky-sentinel>
               <button
                 type="button"
                 onClick={() => handleAddToCart({ quantity: pdpQuantity })}
@@ -885,6 +886,13 @@ export function ProductRow({
             {dict.products.buyNow}
           </button>
         </div>
+        <StickyAddToCart
+          productName={product.name}
+          price={resolvedVariant?.price ?? startingPrice(product) ?? 0}
+          imageUrl={product.media[0]?.type === 'image' ? product.media[0].url : null}
+          outOfStock={productOutOfStock}
+          onAddToCart={() => handleAddToCart({ quantity: 1 })}
+        />
       </li>
     );
   }

@@ -32,6 +32,7 @@ import { RecentlyViewed } from '../../../_storefront/RecentlyViewed';
 import { ShareButton } from '../../../_storefront/ShareButton';
 import { WishlistButton } from '../../../_storefront/WishlistButton';
 import { ProductFaq } from '../../../_storefront/ProductFaq';
+import { ScrollReveal } from '../../../_storefront/ScrollReveal';
 
 // This page's content depends on the request's hostname (resolved by
 // src/proxy.ts into the x-tenant-id header), same as the storefront home
@@ -277,6 +278,7 @@ export default async function ProductDetailPage({
           />
         </ul>
 
+        <ScrollReveal>
         <ReviewSection
           productId={productId}
           reviews={reviews.map((r) => ({
@@ -289,12 +291,18 @@ export default async function ProductDetailPage({
           averageRating={ratingSummary.averageRating}
           totalReviews={ratingSummary.totalReviews}
         />
+        </ScrollReveal>
 
+        <ScrollReveal delay={100}>
         <ProductFaq dict={dict.products as unknown as Record<string, string>} />
+        </ScrollReveal>
 
+        <ScrollReveal delay={150}>
         <RecentlyViewed products={[...allProducts, product]} currentProductId={productId} />
+        </ScrollReveal>
 
         {relatedProducts.length > 0 && (
+          <ScrollReveal delay={200}>
           <section className="flex flex-col gap-5 border-t pt-8" style={{ borderColor: 'var(--divider)' }}>
             <div className="flex flex-col gap-1">
               <span className="eyebrow">{dict.products.keepBrowsing}</span>
@@ -308,6 +316,7 @@ export default async function ProductDetailPage({
               ))}
             </ul>
           </section>
+          </ScrollReveal>
         )}
       </main>
     </WishlistProvider>
