@@ -69,7 +69,9 @@ export async function generateMetadata(): Promise<Metadata> {
     title: storeName,
     description,
     ...(origin ? { alternates: { canonical: origin } } : {}),
-    icons: tenant.branding?.faviconUrl ? { icon: tenant.branding.faviconUrl } : undefined,
+    icons: tenant.branding?.faviconUrl
+      ? { icon: tenant.branding.faviconUrl, apple: tenant.branding.logoUrl ?? tenant.branding.faviconUrl }
+      : undefined,
     openGraph: {
       title: ogTitle,
       description,

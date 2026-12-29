@@ -195,6 +195,16 @@ export default async function ProductDetailPage({
   const seo = await resolveProductSeo(productId);
   const jsonLd = seo ? buildProductJsonLd(seo) : null;
 
+  const breadcrumbJsonLd = seo ? {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: seo.storeName, item: seo.origin },
+      ...(product.category ? [{ '@type': 'ListItem', position: 2, name: product.category }] : []),
+      { '@type': 'ListItem', position: product.category ? 3 : 2, name: product.name },
+    ],
+  } : null;
+
   const faqDict = dict.products as unknown as Record<string, string>;
   const faqJsonLd = {
     '@context': 'https://schema.org',
@@ -225,6 +235,12 @@ export default async function ProductDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
+      {breadcrumbJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
+      )}
       <StorefrontHeader
         branding={branding}
         searchPlaceholder={dict.products.searchPlaceholder}

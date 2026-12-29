@@ -18,6 +18,7 @@ import { estimateShippingAmount } from "@/lib/shipping-estimate";
 import { useDictionary } from "@/lib/i18n/use-dictionary";
 import { useOverlayA11y } from "@/components/useOverlayA11y";
 import { FreeShippingBar } from "./FreeShippingBar";
+import { burstConfetti } from "./confetti";
 
 function formatVnd(price: number): string {
   return `${price.toLocaleString("vi-VN")} ₫`;
@@ -595,6 +596,7 @@ export function CartWidget({
       // whatever went wrong (or just retry) without re-adding anything.
       clearCart();
       setCheckout({ status: "success", orderId: result.data.orderId, instructions: result.data.instructions });
+      burstConfetti();
     } else {
       setCheckout({ status: "error", message: result.error });
     }
