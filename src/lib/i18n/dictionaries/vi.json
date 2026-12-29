@@ -153,7 +153,9 @@
     "faq.customQ": "Có nhận in theo yêu cầu riêng không?",
     "faq.customA": "Có! Liên hệ trực tiếp qua Zalo hoặc email để trao đổi về thiết kế và số lượng.",
     "faq.paymentQ": "Hỗ trợ những hình thức thanh toán nào?",
-    "faq.paymentA": "Hiện hỗ trợ thanh toán khi nhận hàng (COD), chuyển khoản ngân hàng và ví MoMo."
+    "faq.paymentA": "Hiện hỗ trợ thanh toán khi nhận hàng (COD), chuyển khoản ngân hàng và ví MoMo.",
+    "stickyAddToCart": "Thêm vào giỏ",
+    "stickyOutOfStock": "Hết hàng"
   },
   "cart": {
     "checkout": "Thanh toán",
@@ -176,7 +178,9 @@
     "viewYourOrder": "Xem đơn hàng",
     "stepCart": "Giỏ hàng",
     "stepShipping": "Vận chuyển & liên hệ",
-    "stepPayment": "Thanh toán"
+    "stepPayment": "Thanh toán",
+    "freeShippingReached": "🎉 Bạn được miễn phí vận chuyển!",
+    "freeShippingRemaining": "Mua thêm {amount} để được miễn phí vận chuyển"
   },
   "voucher": {
     "voucherCode": "Mã giảm giá",

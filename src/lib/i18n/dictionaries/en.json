@@ -153,7 +153,9 @@
     "faq.customQ": "Can I order custom designs?",
     "faq.customA": "Yes! Contact us directly via Zalo or email to discuss your design and quantity.",
     "faq.paymentQ": "What payment methods are supported?",
-    "faq.paymentA": "We currently accept cash on delivery (COD), bank transfer, and MoMo wallet."
+    "faq.paymentA": "We currently accept cash on delivery (COD), bank transfer, and MoMo wallet.",
+    "stickyAddToCart": "Add to Cart",
+    "stickyOutOfStock": "Out of Stock"
   },
   "cart": {
     "checkout": "Checkout",
@@ -176,7 +178,9 @@
     "viewYourOrder": "View your order",
     "stepCart": "Cart",
     "stepShipping": "Shipping & contact",
-    "stepPayment": "Payment"
+    "stepPayment": "Payment",
+    "freeShippingReached": "🎉 You qualify for free shipping!",
+    "freeShippingRemaining": "Add {amount} more for free shipping"
   },
   "voucher": {
     "voucherCode": "Voucher code",

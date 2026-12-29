@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useDictionary } from '@/lib/i18n/use-dictionary';
 
 export function StickyAddToCart({
   productName,
@@ -16,6 +17,7 @@ export function StickyAddToCart({
   onAddToCart: () => void;
 }) {
   const [visible, setVisible] = useState(false);
+  const dict = useDictionary();
 
   useEffect(() => {
     const sentinel = document.querySelector('[data-sticky-sentinel]');
@@ -31,7 +33,7 @@ export function StickyAddToCart({
   if (!visible) return null;
 
   return (
-    <div className="sticky-add-to-cart">
+    <nav className="sticky-add-to-cart" aria-label={productName}>
       <div className="sticky-add-inner">
         {imageUrl && (
           <img
@@ -50,9 +52,9 @@ export function StickyAddToCart({
           disabled={outOfStock}
           onClick={onAddToCart}
         >
-          {outOfStock ? 'Hết hàng' : 'Thêm vào giỏ'}
+          {outOfStock ? dict.products.stickyOutOfStock : dict.products.stickyAddToCart}
         </button>
       </div>
-    </div>
+    </nav>
   );
 }
