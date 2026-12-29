@@ -7,7 +7,7 @@ export type RecentPurchase = {
   customerName: string;
   productName: string;
   imageUrl: string | null;
-  timeAgo: string;
+  minutesAgo: number;
 };
 
 export async function getRecentPurchases(): Promise<RecentPurchase[]> {
@@ -51,12 +51,6 @@ export async function getRecentPurchases(): Promise<RecentPurchase[]> {
   return recentOrders.map((item) => {
     const diffMs = now - item.order.createdAt.getTime();
     const diffMin = Math.floor(diffMs / 60000);
-    const diffHr = Math.floor(diffMin / 60);
-    const timeAgo =
-      diffMin < 1 ? 'vừa xong' :
-      diffMin < 60 ? `${diffMin} phút trước` :
-      diffHr < 24 ? `${diffHr} giờ trước` :
-      `${Math.floor(diffHr / 24)} ngày trước`;
 
     const name = item.order.customer.name;
     const masked = name.length > 2
@@ -67,7 +61,7 @@ export async function getRecentPurchases(): Promise<RecentPurchase[]> {
       customerName: masked,
       productName: item.productVariant.product.name,
       imageUrl: item.productVariant.product.media[0]?.url ?? null,
-      timeAgo,
+      minutesAgo: diffMin,
     };
   });
 }

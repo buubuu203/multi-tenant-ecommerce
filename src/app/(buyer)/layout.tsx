@@ -74,7 +74,7 @@ export default async function BuyerLayout({ children }: { children: ReactNode })
       </div>
       {contact?.zaloUrl && <FloatingContact zaloUrl={contact.zaloUrl} />}
       <BackToTop />
-      <SocialProofToast />
+      <SocialProofToast dict={dict.socialProof} />
       <SeasonalEffects effect={seasonalEffect} />
     </TenantTheme>
   );

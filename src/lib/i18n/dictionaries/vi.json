@@ -569,5 +569,13 @@
     "emptyHint": "Nhấn vào biểu tượng trái tim trên sản phẩm để lưu lại.",
     "viewAll": "Xem tất cả yêu thích",
     "count": "{count} sản phẩm"
+  },
+  "socialProof": {
+    "justBought": "{name} đã mua",
+    "justNow": "vừa xong",
+    "minutesAgo": "{n} phút trước",
+    "hoursAgo": "{n} giờ trước",
+    "daysAgo": "{n} ngày trước",
+    "close": "Đóng"
   }
 }

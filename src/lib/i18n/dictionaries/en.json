@@ -569,5 +569,13 @@
     "emptyHint": "Tap the heart icon on a product to save it.",
     "viewAll": "View all favorites",
     "count": "{count} products"
+  },
+  "socialProof": {
+    "justBought": "{name} just bought",
+    "justNow": "just now",
+    "minutesAgo": "{n} min ago",
+    "hoursAgo": "{n}h ago",
+    "daysAgo": "{n}d ago",
+    "close": "Close"
   }
 }

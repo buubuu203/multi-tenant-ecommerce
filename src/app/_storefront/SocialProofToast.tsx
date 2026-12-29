@@ -3,7 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { getRecentPurchases, type RecentPurchase } from './social-proof-actions';
 
-export function SocialProofToast() {
+type SocialProofDict = {
+  justBought: string;
+  justNow: string;
+  minutesAgo: string;
+  hoursAgo: string;
+  daysAgo: string;
+  close: string;
+};
+
+export function SocialProofToast({ dict }: { dict: SocialProofDict }) {
   const [purchases, setPurchases] = useState<RecentPurchase[]>([]);
   const [current, setCurrent] = useState<RecentPurchase | null>(null);
   const [visible, setVisible] = useState(false);
@@ -74,13 +83,19 @@ export function SocialProofToast() {
         )}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium" style={{ margin: 0 }}>
-            {current.customerName} đã mua
+            {dict.justBought.replace('{name}', current.customerName)}
           </p>
           <p className="truncate text-sm" style={{ margin: 0, color: 'var(--ink-2)' }}>
             {current.productName}
           </p>
           <p className="text-xs" style={{ margin: 0, color: 'var(--ink-3)' }}>
-            {current.timeAgo}
+            {current.minutesAgo < 1
+              ? dict.justNow
+              : current.minutesAgo < 60
+                ? dict.minutesAgo.replace('{n}', String(current.minutesAgo))
+                : current.minutesAgo < 1440
+                  ? dict.hoursAgo.replace('{n}', String(Math.floor(current.minutesAgo / 60)))
+                  : dict.daysAgo.replace('{n}', String(Math.floor(current.minutesAgo / 1440)))}
           </p>
         </div>
         <button
@@ -88,7 +103,7 @@ export function SocialProofToast() {
           onClick={() => setVisible(false)}
           className="btn-ghost flex-shrink-0"
           style={{ padding: '4px', minHeight: 'unset', minWidth: 'unset' }}
-          aria-label="Đóng"
+          aria-label={dict.close}
         >
           ✕
         </button>
