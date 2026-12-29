@@ -7,6 +7,7 @@ import { AnnouncementBar } from "../_storefront/AnnouncementBar";
 import { FloatingContact } from "../_storefront/FloatingContact";
 import { BackToTop } from "../_storefront/BackToTop";
 import { SeasonalEffects } from "../_storefront/SeasonalEffects";
+import { SocialProofToast } from "../_storefront/SocialProofToast";
 import { WishlistProvider } from "../_storefront/wishlist-context";
 import { TenantTheme } from "@/components/TenantTheme";
 import { getLocale, getDictionary } from "@/lib/i18n";
@@ -73,6 +74,7 @@ export default async function BuyerLayout({ children }: { children: ReactNode })
       </div>
       {contact?.zaloUrl && <FloatingContact zaloUrl={contact.zaloUrl} />}
       <BackToTop />
+      <SocialProofToast />
       <SeasonalEffects effect={seasonalEffect} />
     </TenantTheme>
   );
