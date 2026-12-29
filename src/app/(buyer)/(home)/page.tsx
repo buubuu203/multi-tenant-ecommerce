@@ -20,6 +20,7 @@ import { getLocale, getDictionary } from '@/lib/i18n';
 import { Icon } from '../../_storefront/Icon';
 import { TrustStrip } from '../../_storefront/TrustStrip';
 import { ReviewCarousel, type TopReview } from '../../_storefront/ReviewCarousel';
+import { RecentlyViewed } from '../../_storefront/RecentlyViewed';
 import { getTopReviews } from '@/lib/review-mutations';
 import { GiftFinder } from '../../_storefront/GiftFinder';
 import { WishlistProvider } from '../../_storefront/wishlist-context';
@@ -209,6 +210,7 @@ export default async function StorefrontHomePage() {
           subtitle={dict.storefront.whatCustomersSay}
         />
       )}
+      {!comingSoon && products.length > 0 && <RecentlyViewed products={products} currentProductId="" />}
       {!comingSoon && products.length > 0 && <TrustStrip />}
     </WishlistProvider>
     </CartProvider>
