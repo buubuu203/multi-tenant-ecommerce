@@ -19,6 +19,8 @@ import { getCurrentPrivacyNotice } from '@/lib/privacy-mutations';
 import { getLocale, getDictionary } from '@/lib/i18n';
 import { Icon } from '../../_storefront/Icon';
 import { TrustStrip } from '../../_storefront/TrustStrip';
+import { ReviewCarousel, type TopReview } from '../../_storefront/ReviewCarousel';
+import { getTopReviews } from '@/lib/review-mutations';
 import { GiftFinder } from '../../_storefront/GiftFinder';
 import { WishlistProvider } from '../../_storefront/wishlist-context';
 
@@ -54,7 +56,7 @@ export default async function StorefrontHomePage() {
 
   const branding = resolveBranding(tenant, tenant.branding);
   const comingSoon = tenant.status === 'pending';
-  const [products, enabledPaymentMethods, enabledShippingMethods, privacyNotice, banners, origin] =
+  const [products, enabledPaymentMethods, enabledShippingMethods, privacyNotice, banners, origin, topReviewsRaw] =
     await Promise.all([
       comingSoon ? Promise.resolve([]) : getTenantProducts(),
       getEnabledPaymentMethods(tenant.id),
@@ -62,7 +64,18 @@ export default async function StorefrontHomePage() {
       getCurrentPrivacyNotice(tenant.id),
       comingSoon ? Promise.resolve([]) : getActiveBanners(),
       getRequestOrigin(),
+      comingSoon ? Promise.resolve([] as Awaited<ReturnType<typeof getTopReviews>>) : getTopReviews(tenant.id),
     ]);
+  const topReviews: TopReview[] = topReviewsRaw.map((r) => ({
+    id: r.id,
+    rating: r.rating,
+    comment: r.comment,
+    customerName: r.customer.name,
+    productId: r.product.id,
+    productName: r.product.name,
+    productImage: r.product.media[0]?.url ?? null,
+    createdAt: r.createdAt.toISOString(),
+  }));
   // Organization JSON-LD for search engines, home page only (Google's own
   // guidance for site-level Organization markup). Omitted when the origin
   // can't be resolved — same guard sitemap.ts/robots.ts use, since an
@@ -189,6 +202,13 @@ export default async function StorefrontHomePage() {
         </section>
       )}
       {!comingSoon && products.length > 0 && <ProductList products={products} />}
+      {!comingSoon && topReviews.length > 0 && (
+        <ReviewCarousel
+          reviews={topReviews}
+          title={dict.storefront.customerReviews}
+          subtitle={dict.storefront.whatCustomersSay}
+        />
+      )}
       {!comingSoon && products.length > 0 && <TrustStrip />}
     </WishlistProvider>
     </CartProvider>

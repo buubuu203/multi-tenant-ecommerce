@@ -52,7 +52,9 @@
     "showBanner": "Hiện banner {current} / {total}",
     "promotionalBanner": "Banner khuyến mãi",
     "emptyCatalogHeading": "Sản phẩm đang được cập nhật",
-    "emptyCatalogBody": "Cửa hàng đang chuẩn bị danh mục sản phẩm. Quay lại sau nhé!"
+    "emptyCatalogBody": "Cửa hàng đang chuẩn bị danh mục sản phẩm. Quay lại sau nhé!",
+    "customerReviews": "Khách hàng nói gì",
+    "whatCustomersSay": "Đánh giá"
   },
   "giftFinder": {
     "title": "Tìm quà phù hợp",

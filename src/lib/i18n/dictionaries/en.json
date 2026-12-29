@@ -52,7 +52,9 @@
     "showBanner": "Show banner {current} of {total}",
     "promotionalBanner": "Promotional banner",
     "emptyCatalogHeading": "Products coming soon",
-    "emptyCatalogBody": "The store is preparing its catalog. Check back soon!"
+    "emptyCatalogBody": "The store is preparing its catalog. Check back soon!",
+    "customerReviews": "What customers say",
+    "whatCustomersSay": "Reviews"
   },
   "giftFinder": {
     "title": "Find a thoughtful gift",

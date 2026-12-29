@@ -123,6 +123,25 @@ export async function updateReviewStatus(
   return { success: true, data: undefined };
 }
 
+export async function getTopReviews(tenantId: string, limit = 6) {
+  const db = getScopedDb(tenantId);
+  return db.productReview.findMany({
+    where: { tenantId, status: 'approved', rating: { gte: 4 } },
+    include: {
+      customer: { select: { name: true } },
+      product: {
+        select: {
+          id: true,
+          name: true,
+          media: { where: { type: 'image' }, select: { url: true }, orderBy: { sortOrder: 'asc' }, take: 1 },
+        },
+      },
+    },
+    orderBy: { rating: 'desc' },
+    take: limit,
+  });
+}
+
 export async function deleteReview(
   tenantId: string,
   reviewId: string,
