@@ -1344,3 +1344,32 @@ export async function deleteReviewAction(
   }
   return result;
 }
+
+export async function answerQuestionAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const questionId = String(formData.get('questionId') ?? '');
+  const answer = String(formData.get('answer') ?? '');
+  const { answerQuestion } = await import('@/lib/question-mutations');
+  const result = await answerQuestion(tenantId, questionId, answer);
+  if (result.success) {
+    revalidatePath('/tenant-admin', 'layout');
+  }
+  return result;
+}
+
+export async function deleteQuestionAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const questionId = String(formData.get('questionId') ?? '');
+  const { deleteQuestion } = await import('@/lib/question-mutations');
+  const result = await deleteQuestion(tenantId, questionId);
+  if (result.success) {
+    revalidatePath('/tenant-admin', 'layout');
+  }
+  return result;
+}

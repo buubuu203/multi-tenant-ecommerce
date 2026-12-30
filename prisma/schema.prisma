@@ -50,6 +50,7 @@ model Tenant {
   voucherUsages     VoucherUsage[]
   privacyNotices    PrivacyNoticeVersion[]
   productReviews    ProductReview[]
+  productQuestions  ProductQuestion[]
 
   @@map("tenants")
 }
@@ -257,6 +258,7 @@ model Product {
   discount        Discount?
   voucherProducts VoucherProduct[]
   reviews         ProductReview[]
+  questions       ProductQuestion[]
 
   @@unique([id, tenantId])
   @@index([tenantId])
@@ -538,6 +540,7 @@ model Customer {
   orders        Order[]
   privacyEvents CustomerPrivacyEvent[]
   reviews       ProductReview[]
+  questions     ProductQuestion[]
 
   @@unique([tenantId, email])
   @@unique([id, tenantId])
@@ -1153,4 +1156,24 @@ model VoucherUsage {
   @@index([voucherId])
   @@index([tenantId])
   @@map("voucher_usages")
+}
+
+// Product Q&A: customers ask questions, store owner answers from admin.
+model ProductQuestion {
+  id         String   @id @default(uuid())
+  tenantId   String
+  productId  String
+  customerId String
+  question   String
+  answer     String?
+  answeredAt DateTime?
+  createdAt  DateTime @default(now())
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@index([tenantId, productId])
+  @@index([tenantId])
+  @@map("product_questions")
 }

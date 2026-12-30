@@ -42,6 +42,7 @@ type AdminNavLabelKey =
   | "customers"
   | "catalog"
   | "reviews"
+  | "questions"
   | "promotions"
   | "analytics"
   | "interface"
@@ -55,6 +56,7 @@ const NAV_ITEMS: readonly { group: NavGroupKey; href: string; key: AdminNavLabel
   { group: "business", href: "/tenant-admin/customers", key: "customers" },
   { group: "business", href: "/tenant-admin/catalog", key: "catalog" },
   { group: "business", href: "/tenant-admin/reviews", key: "reviews" },
+  { group: "business", href: "/tenant-admin/questions", key: "questions" },
   { group: "business", href: "/tenant-admin/vouchers", key: "promotions" },
   { group: "business", href: "/tenant-admin/analytics", key: "analytics" },
   // Thiết lập

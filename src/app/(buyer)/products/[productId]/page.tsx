@@ -31,6 +31,7 @@ import { ReviewSection } from './ReviewSection';
 import { RecentlyViewed } from '../../../_storefront/RecentlyViewed';
 import { ShareButton } from '../../../_storefront/ShareButton';
 import { FrequentlyBoughtTogether } from '../../../_storefront/FrequentlyBoughtTogether';
+import { ProductQA } from '../../../_storefront/ProductQA';
 import { WishlistButton } from '../../../_storefront/WishlistButton';
 import { ProductFaq } from '../../../_storefront/ProductFaq';
 import { ScrollReveal } from '../../../_storefront/ScrollReveal';
@@ -319,15 +320,19 @@ export default async function ProductDetailPage({
         </ScrollReveal>
 
         <ScrollReveal delay={150}>
-        <ProductFaq dict={dict.products as unknown as Record<string, string>} />
+        <ProductQA productId={productId} dict={dict.products as unknown as Record<string, string>} />
         </ScrollReveal>
 
         <ScrollReveal delay={200}>
+        <ProductFaq dict={dict.products as unknown as Record<string, string>} />
+        </ScrollReveal>
+
+        <ScrollReveal delay={250}>
         <RecentlyViewed products={[...allProducts, product]} currentProductId={productId} />
         </ScrollReveal>
 
         {relatedProducts.length > 0 && (
-          <ScrollReveal delay={250}>
+          <ScrollReveal delay={300}>
           <section className="flex flex-col gap-5 border-t pt-8" style={{ borderColor: 'var(--divider)' }}>
             <div className="flex flex-col gap-1">
               <span className="eyebrow">{dict.products.keepBrowsing}</span>
