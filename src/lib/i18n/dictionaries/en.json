@@ -138,6 +138,8 @@
     "youMightAlsoLike": "You might also like",
     "shareProduct": "Share",
     "recentlyViewed": "Recently viewed",
+    "frequentlyBoughtTogether": "Frequently bought together",
+    "customersBoughtTogether": "Customers also bought",
     "weightLabel": "Weight:",
     "autoVoucherHint": "{label} −{percent}%, automatically applied at checkout",
     "weightInputLabel": "Estimated weight (g per product)",
