@@ -1523,6 +1523,25 @@ export async function saveCustomerNoteAction(
   return { success: true, data: undefined };
 }
 
+export async function updateCustomerTagsAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const customerId = String(formData.get('customerId') ?? '');
+  const tagsRaw = String(formData.get('tags') ?? '');
+  const tags = tagsRaw
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const db = getScopedDb(tenantId);
+  const customer = await db.customer.findFirst({ where: { id: customerId, tenantId } });
+  if (!customer) return { success: false, error: 'Không tìm thấy khách hàng.' };
+  await db.customer.update({ where: { id: customerId }, data: { tags } });
+  revalidatePath('/tenant-admin/customers', 'layout');
+  return { success: true, data: undefined };
+}
+
 export async function toggleProductStatusAction(
   _prevState: ActionResult | null,
   formData: FormData,

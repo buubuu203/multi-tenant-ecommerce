@@ -6,7 +6,7 @@ import { getDictionary, getLocale } from '@/lib/i18n';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 import { ActionForm } from '@/components/ActionForm';
 import { AdminPageHeader } from '../../AdminPageHeader';
-import { anonymizeCustomerAction, saveCustomerNoteAction } from '../../actions';
+import { anonymizeCustomerAction, saveCustomerNoteAction, updateCustomerTagsAction } from '../../actions';
 import { StatusBadge, toneForStatus } from '../../StatusBadge';
 import { formatVnd } from '../../format';
 import {
@@ -108,6 +108,42 @@ export default async function CustomerDetailPage({
             {dict.customerDetail.duplicatePhoneWarning}
           </p>
         )}
+      </section>
+
+      <section aria-labelledby="customer-tags" className={adminPanelClassName}>
+        <h3 id="customer-tags" className={adminPanelTitleClassName}>
+          Nhãn khách hàng
+        </h3>
+        {customer.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1 mb-2">
+            {customer.tags.map((tag) => (
+              <span
+                key={tag}
+                className="chip"
+                style={{ fontSize: 12, padding: '2px 8px' }}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+        <ActionForm
+          action={updateCustomerTagsAction}
+          submitLabel="Cập nhật nhãn"
+          successMessage="Đã cập nhật nhãn."
+          className="flex flex-col gap-3"
+        >
+          <input type="hidden" name="customerId" value={customer.id} />
+          <label className={adminLabelClassName}>
+            <input
+              name="tags"
+              type="text"
+              defaultValue={customer.tags.join(', ')}
+              placeholder="VD: VIP, Mua sỉ, Khách quen (phân cách bằng dấu phẩy)"
+              className={adminInputClassName}
+            />
+          </label>
+        </ActionForm>
       </section>
 
       <section aria-labelledby="admin-note" className={adminPanelClassName}>

@@ -536,6 +536,7 @@ model Customer {
   name         String
   phone        String
   adminNote    String?
+  tags         String[]  @default([])
   anonymizedAt DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
