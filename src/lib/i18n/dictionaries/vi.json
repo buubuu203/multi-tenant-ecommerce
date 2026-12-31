@@ -440,6 +440,12 @@
     "supportTitle": "Hỗ trợ trực tiếp",
     "supportHint": "Phản hồi trong giờ làm việc"
   },
+  "storeStats": {
+    "products": "Sản phẩm",
+    "ordersCompleted": "Đơn hoàn thành",
+    "customers": "Khách hàng",
+    "reviews": "Đánh giá"
+  },
   "footer": {
     "shop": "Mua sắm",
     "allProducts": "Tất cả sản phẩm",

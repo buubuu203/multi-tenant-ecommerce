@@ -440,6 +440,12 @@
     "supportTitle": "Direct support",
     "supportHint": "We respond during business hours"
   },
+  "storeStats": {
+    "products": "Products",
+    "ordersCompleted": "Orders completed",
+    "customers": "Customers",
+    "reviews": "Reviews"
+  },
   "footer": {
     "shop": "Shop",
     "allProducts": "All products",

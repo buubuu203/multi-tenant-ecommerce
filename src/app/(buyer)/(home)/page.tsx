@@ -23,6 +23,7 @@ import { ReviewCarousel, type TopReview } from '../../_storefront/ReviewCarousel
 import { RecentlyViewed } from '../../_storefront/RecentlyViewed';
 import { getTopReviews } from '@/lib/review-mutations';
 import { GiftFinder } from '../../_storefront/GiftFinder';
+import { StoreStats } from '../../_storefront/StoreStats';
 import { WishlistProvider } from '../../_storefront/wishlist-context';
 
 // This page's content depends on the request's hostname (resolved by
@@ -212,6 +213,7 @@ export default async function StorefrontHomePage() {
       )}
       {!comingSoon && products.length > 0 && <RecentlyViewed products={products} currentProductId="" />}
       {!comingSoon && products.length > 0 && <TrustStrip />}
+      {!comingSoon && <StoreStats />}
     </WishlistProvider>
     </CartProvider>
     </CartToastProvider>
