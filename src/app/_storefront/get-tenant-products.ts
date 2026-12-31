@@ -78,6 +78,7 @@ export type TenantProduct = {
   variants: TenantProductVariant[];
   discountEndsAt: string | null;
   soldCount: number;
+  isFeatured: boolean;
   createdAt: string;
 };
 
@@ -160,6 +161,7 @@ type RawTenantProduct = {
   name: string;
   weightGrams: number;
   createdAt: Date;
+  isFeatured: boolean;
   category: { name: string } | null;
   description: string | null;
   media: { id: string; type: string; url: string; sortOrder: number }[];
@@ -195,6 +197,7 @@ function mapTenantProduct(
       : null,
     discountEndsAt: product.discount?.endsAt?.toISOString() ?? null,
     soldCount,
+    isFeatured: product.isFeatured,
     createdAt: product.createdAt.toISOString(),
     media: product.media.map((m) => ({ id: m.id, type: m.type as "image" | "video", url: m.url, sortOrder: m.sortOrder })),
     variants: product.variants.map((variant) => {

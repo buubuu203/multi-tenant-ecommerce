@@ -25,6 +25,7 @@ function product({
     descriptionExcerpt,
     discountEndsAt: null,
     soldCount: 0,
+    isFeatured: false,
     createdAt: new Date().toISOString(),
     media: [],
     variants: prices.map((price, index) => ({

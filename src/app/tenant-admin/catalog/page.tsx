@@ -23,6 +23,7 @@ import {
   updateProductCategoryAction,
   duplicateProductAction,
   toggleProductStatusAction,
+  toggleProductFeaturedAction,
 } from '../actions';
 import { listDiscountsByProduct } from '@/lib/discount-mutations';
 import { BulkDeleteProductsForm, BULK_DELETE_PRODUCTS_FORM_ID } from '../BulkDeleteProductsForm';
@@ -702,6 +703,9 @@ export default async function CatalogPage({
                     )}
                     {/* Shared badge, so a draft product reads the same here as
                       everywhere else in the admin. */}
+                    {product.isFeatured && (
+                      <StatusBadge status="★ Nổi bật" tone="info" />
+                    )}
                     <StatusBadge
                       status={PRODUCT_STATUS_LABELS[product.status] ?? product.status}
                       tone={product.status === 'active' ? 'success' : 'warning'}
@@ -968,6 +972,13 @@ export default async function CatalogPage({
                             action={toggleProductStatusAction}
                             submitLabel={product.status === 'active' ? 'Chuyển bản nháp' : 'Đăng bán'}
                             successMessage={product.status === 'active' ? 'Đã chuyển sang bản nháp.' : 'Đã đăng bán sản phẩm.'}
+                          >
+                            <input type="hidden" name="productId" value={product.id} />
+                          </ActionForm>
+                          <ActionForm
+                            action={toggleProductFeaturedAction}
+                            submitLabel={product.isFeatured ? '★ Bỏ nổi bật' : '☆ Nổi bật'}
+                            successMessage={product.isFeatured ? 'Đã bỏ nổi bật.' : 'Đã đánh dấu nổi bật.'}
                           >
                             <input type="hidden" name="productId" value={product.id} />
                           </ActionForm>

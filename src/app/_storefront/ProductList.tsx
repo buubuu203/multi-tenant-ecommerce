@@ -1259,7 +1259,9 @@ function ProductListInner({ products }: { products: TenantProduct[] }) {
   }, [products, query, category, priceMin, priceMax]);
 
   const sortedProducts = useMemo(() => {
-    if (sort === 'featured') return filteredProducts;
+    if (sort === 'featured') {
+      return [...filteredProducts].sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
+    }
     if (sort === 'newest') {
       return [...filteredProducts].sort(
         (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
