@@ -26,6 +26,8 @@ import { GiftFinder } from '../../_storefront/GiftFinder';
 import { StoreStats } from '../../_storefront/StoreStats';
 import { NewArrivals } from '../../_storefront/NewArrivals';
 import { WishlistProvider } from '../../_storefront/wishlist-context';
+import { CompareProvider } from '../../_storefront/compare-context';
+import { CompareDrawer } from '../../_storefront/CompareDrawer';
 
 // This page's content depends on the request's hostname (resolved by
 // src/proxy.ts into the x-tenant-id header). Force dynamic rendering so
@@ -119,6 +121,7 @@ export default async function StorefrontHomePage() {
     <CartToastProvider>
     <CartProvider>
     <WishlistProvider>
+    <CompareProvider allProducts={products}>
       {storeJsonLd && (
         <script
           type="application/ld+json"
@@ -216,6 +219,8 @@ export default async function StorefrontHomePage() {
       {!comingSoon && products.length > 0 && <RecentlyViewed products={products} currentProductId="" />}
       {!comingSoon && products.length > 0 && <TrustStrip />}
       {!comingSoon && <StoreStats />}
+      <CompareDrawer />
+    </CompareProvider>
     </WishlistProvider>
     </CartProvider>
     </CartToastProvider>

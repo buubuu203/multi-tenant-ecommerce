@@ -621,5 +621,20 @@
     "hoursAgo": "{n}h ago",
     "daysAgo": "{n}d ago",
     "close": "Close"
+  },
+  "compare": {
+    "title": "Compare products",
+    "clear": "Clear all",
+    "compareNow": "Compare now",
+    "remove": "Remove",
+    "price": "Price",
+    "category": "Category",
+    "availability": "Availability",
+    "inStock": "In stock",
+    "variants": "Variants",
+    "description": "Description",
+    "addToCompare": "Compare",
+    "removeFromCompare": "Remove from compare",
+    "compareFull": "Max 4 products reached"
   }
 }

@@ -16,6 +16,8 @@ import { getLocale, getDictionary } from '@/lib/i18n';
 import { Icon } from '../../../_storefront/Icon';
 import { Breadcrumb } from '../../../_storefront/Breadcrumb';
 import { PlatformMessage } from '../../../_storefront/PlatformMessage';
+import { CompareProvider } from '../../../_storefront/compare-context';
+import { CompareDrawer } from '../../../_storefront/CompareDrawer';
 
 export const dynamic = 'force-dynamic';
 
@@ -111,6 +113,7 @@ export default async function CategoryPage({
             }
           />
 
+          <CompareProvider allProducts={allProducts}>
           <Breadcrumb
             items={[
               { label: dict.common.home, href: '/' },
@@ -143,6 +146,8 @@ export default async function CategoryPage({
               </Link>
             </section>
           )}
+          <CompareDrawer />
+          </CompareProvider>
         </WishlistProvider>
       </CartProvider>
     </CartToastProvider>

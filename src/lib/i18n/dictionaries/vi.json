@@ -621,5 +621,20 @@
     "hoursAgo": "{n} giờ trước",
     "daysAgo": "{n} ngày trước",
     "close": "Đóng"
+  },
+  "compare": {
+    "title": "So sánh sản phẩm",
+    "clear": "Xóa tất cả",
+    "compareNow": "So sánh ngay",
+    "remove": "Bỏ",
+    "price": "Giá",
+    "category": "Phân loại",
+    "availability": "Tình trạng",
+    "inStock": "Còn hàng",
+    "variants": "Phiên bản",
+    "description": "Mô tả",
+    "addToCompare": "So sánh",
+    "removeFromCompare": "Bỏ so sánh",
+    "compareFull": "Đã đủ 4 sản phẩm"
   }
 }

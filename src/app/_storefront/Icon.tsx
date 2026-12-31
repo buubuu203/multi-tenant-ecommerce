@@ -45,7 +45,8 @@ export type IconName =
   | "eye"
   | "skip"
   | "question"
-  | "flame";
+  | "flame"
+  | "scale";
 
 const PATHS: Record<IconName, string> = {
   search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3",
@@ -97,6 +98,7 @@ const PATHS: Record<IconName, string> = {
   skip: "M5 3v18M11 3l10 9-10 9V3Z",
   question: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-1-6h2v-1a3 3 0 1 0-4-3 M12 17h.01",
   flame: "M12 22c-4 0-7-3-7-7.5 0-3.5 2.5-6 4-7.5.5 3 2.5 4.5 3 5 .5-2 1.5-5 0-7 3 1 5 4 5 7.5 0 4.5-2 7.5-5 7.5Z",
+  scale: "M12 3v18m-7-4 3-8h1l3 8m-6-2h5m4 2 3-8h1l3 8m-6-2h5M8 3h8",
 };
 
 export function Icon({

@@ -19,6 +19,7 @@ import { StickyAddToCart } from './StickyAddToCart';
 import { useCartToast } from './CartToast';
 import { useRevealOnScroll } from './useRevealOnScroll';
 import { WishlistButton } from './WishlistButton';
+import { CompareButton } from './CompareButton';
 import { VariantTable } from './VariantTable';
 
 function formatVnd(price: number): string {
@@ -968,6 +969,11 @@ export function ProductRow({
           productId={product.id}
           size={15}
           className="absolute top-2 left-2 z-[1]"
+        />
+        <CompareButton
+          productId={product.id}
+          size={14}
+          className="absolute top-10 left-2 z-[1]"
         />
         {productOutOfStock ? (
           <span className="badge-corner out">{dict.products.outOfStock}</span>
