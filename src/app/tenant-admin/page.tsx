@@ -23,6 +23,7 @@ import { resolvePeriod, PERIODS } from '@/lib/analytics/periods';
 import { ANALYTICS_TIMEZONE_LABEL, RANGE_ADJUSTMENT_MESSAGE } from '@/lib/analytics/date-range';
 import { statusLabel } from './StatusBadge';
 import { getDictionary, getLocale } from '@/lib/i18n';
+import { getTopSellingProducts } from '@/lib/analytics/top-products';
 
 const PERIOD_SHORT_LABEL: Record<(typeof PERIODS)[number], string> = {
   today: 'Hôm nay',
@@ -62,19 +63,17 @@ export default async function TenantAdminOverviewPage({
   const proto = headerList.get('x-forwarded-proto') ?? 'http';
   const currentHost = headerList.get('host') ?? '';
   const portSuffix = currentHost.includes(':') ? `:${currentHost.split(':')[1]}` : '';
-  const [kpis, trend, checklist, needsReviewCount, productsMissingMedia, dict, primaryDomain] =
+  const [kpis, trend, checklist, needsReviewCount, productsMissingMedia, dict, primaryDomain, topProducts, pendingQuestionsCount] =
     await Promise.all([
       getTenantKpis(tenantId, range),
       getDailyOrderTrend(tenantId, range),
       getOnboardingChecklist(tenantId),
-      // "5 đơn chuyển khoản QR chờ đối soát" — board 11's example maps 1:1
-      // onto the same predicate Thanh toán's "Giao dịch" tab already uses.
       countPaymentsNeedingReview(tenantId),
-      // "17/20 sản phẩm chưa có ảnh" — products with zero ProductMedia rows.
       db.product.count({ where: { tenantId, media: { none: {} } } }),
       getDictionary(locale),
-      // Same link the sidebar's own "Xem cửa hàng ↗" uses (layout.tsx).
       db.domain.findFirst({ where: { tenantId, isPrimary: true } }),
+      getTopSellingProducts(tenantId, 5),
+      db.productQuestion.count({ where: { tenantId, answer: null } }),
     ]);
 
   /**
@@ -165,6 +164,13 @@ export default async function TenantAdminOverviewPage({
       title: 'Biến thể sắp hết hàng',
       detail: `Còn từ ${LOW_STOCK_THRESHOLD} trở xuống.`,
       href: '/tenant-admin/catalog',
+    },
+    {
+      id: 'pending-questions',
+      count: pendingQuestionsCount,
+      title: 'Câu hỏi chờ trả lời',
+      detail: `${pendingQuestionsCount} câu hỏi từ khách hàng chưa được trả lời.`,
+      href: '/tenant-admin/questions?filter=unanswered',
     },
   ].filter((todo) => todo.count > 0);
 
@@ -305,7 +311,7 @@ export default async function TenantAdminOverviewPage({
                   <span className="text-muted-foreground">{todo.detail}</span>
                 </p>
                 <Link href={todo.href} className={adminButtonSecondaryClassName}>
-                  {todo.id === 'needs-review' ? 'Mở thanh toán' : 'Mở danh mục'}
+                  {todo.id === 'needs-review' ? 'Mở thanh toán' : todo.id === 'pending-questions' ? 'Mở hỏi đáp' : 'Mở danh mục'}
                 </Link>
               </li>
             ))}
@@ -448,6 +454,48 @@ export default async function TenantAdminOverviewPage({
           ))}
         </dl>
       </section>
+
+      {topProducts.length > 0 && (
+        <section aria-labelledby="top-products-heading" className={adminPanelClassName}>
+          <div className="flex items-center justify-between">
+            <h3 id="top-products-heading" className={adminPanelTitleClassName}>
+              Sản phẩm bán chạy
+            </h3>
+            <Link href="/tenant-admin/catalog" className="text-sm text-muted-foreground hover:underline">
+              Xem tất cả →
+            </Link>
+          </div>
+          <ol className="flex flex-col">
+            {topProducts.map((p, i) => (
+              <li
+                key={p.productId}
+                className={`flex items-center gap-3 py-3 ${i > 0 ? 'border-t border-border' : ''}`}
+              >
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs font-bold tabular-nums">
+                  {i + 1}
+                </span>
+                {p.imageUrl ? (
+                  <img
+                    src={p.imageUrl}
+                    alt=""
+                    className="size-10 shrink-0 rounded-lg object-cover"
+                  />
+                ) : (
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-muted-foreground">
+                    📦
+                  </span>
+                )}
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-sm font-medium">{p.productName}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {p.totalQuantity} đã bán · {formatVnd(p.totalRevenue)}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }
