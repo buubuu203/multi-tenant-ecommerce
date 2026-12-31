@@ -216,7 +216,14 @@
     "applied": "Đã áp dụng: {code}",
     "scopeOrder": "Toàn đơn hàng",
     "scopeProduct": "Sản phẩm cụ thể",
-    "noEligibleItems": "Mã giảm giá này không áp dụng cho sản phẩm nào trong giỏ hàng."
+    "noEligibleItems": "Mã giảm giá này không áp dụng cho sản phẩm nào trong giỏ hàng.",
+    "available": "Ưu đãi đang có",
+    "off": "giảm",
+    "minOrder": "Đơn tối thiểu",
+    "maxDiscount": "Giảm tối đa",
+    "expires": "HSD",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép!"
   },
   "checkout": {
     "yourOrder": "Đơn của bạn",

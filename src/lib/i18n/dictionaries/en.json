@@ -216,7 +216,14 @@
     "applied": "Applied: {code}",
     "scopeOrder": "Whole order",
     "scopeProduct": "Specific products",
-    "noEligibleItems": "This voucher doesn't apply to any items in your cart."
+    "noEligibleItems": "This voucher doesn't apply to any items in your cart.",
+    "available": "Available offers",
+    "off": "off",
+    "minOrder": "Min. order",
+    "maxDiscount": "Max discount",
+    "expires": "Expires",
+    "copy": "Copy",
+    "copied": "Copied!"
   },
   "checkout": {
     "yourOrder": "Your order",

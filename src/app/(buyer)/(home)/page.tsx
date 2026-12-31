@@ -28,6 +28,8 @@ import { NewArrivals } from '../../_storefront/NewArrivals';
 import { WishlistProvider } from '../../_storefront/wishlist-context';
 import { CompareProvider } from '../../_storefront/compare-context';
 import { CompareDrawer } from '../../_storefront/CompareDrawer';
+import { VoucherShowcase } from '../../_storefront/VoucherShowcase';
+import { getPublicVouchers } from '@/lib/public-vouchers';
 
 // This page's content depends on the request's hostname (resolved by
 // src/proxy.ts into the x-tenant-id header). Force dynamic rendering so
@@ -61,7 +63,7 @@ export default async function StorefrontHomePage() {
 
   const branding = resolveBranding(tenant, tenant.branding);
   const comingSoon = tenant.status === 'pending';
-  const [products, enabledPaymentMethods, enabledShippingMethods, privacyNotice, banners, origin, topReviewsRaw] =
+  const [products, enabledPaymentMethods, enabledShippingMethods, privacyNotice, banners, origin, topReviewsRaw, publicVouchers] =
     await Promise.all([
       comingSoon ? Promise.resolve([]) : getTenantProducts(),
       getEnabledPaymentMethods(tenant.id),
@@ -70,6 +72,7 @@ export default async function StorefrontHomePage() {
       comingSoon ? Promise.resolve([]) : getActiveBanners(),
       getRequestOrigin(),
       comingSoon ? Promise.resolve([] as Awaited<ReturnType<typeof getTopReviews>>) : getTopReviews(tenant.id),
+      comingSoon ? Promise.resolve([]) : getPublicVouchers(tenant.id),
     ]);
   const topReviews: TopReview[] = topReviewsRaw.map((r) => ({
     id: r.id,
@@ -192,6 +195,7 @@ export default async function StorefrontHomePage() {
           fillViewport={comingSoon || products.length === 0}
         />
       )}
+      {!comingSoon && publicVouchers.length > 0 && <VoucherShowcase vouchers={publicVouchers} />}
       {!comingSoon && products.length > 0 && <NewArrivals products={products} />}
       {!comingSoon && products.length > 0 && <GiftFinder products={products} />}
       {!comingSoon && products.length === 0 && (
