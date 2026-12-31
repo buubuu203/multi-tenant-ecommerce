@@ -491,6 +491,27 @@ model Inventory {
   @@map("inventory")
 }
 
+enum InventoryMovementType {
+  restock
+  sale
+  adjustment
+  return_stock
+}
+
+model InventoryMovement {
+  id               String                @id @default(uuid())
+  tenantId         String
+  productVariantId String
+  type             InventoryMovementType
+  quantity         Int
+  note             String?
+  createdAt        DateTime              @default(now())
+
+  @@index([tenantId, productVariantId])
+  @@index([tenantId, createdAt])
+  @@map("inventory_movements")
+}
+
 // --- Order foundation (Checkpoint 4G, Step 28) --------------------------
 //
 // Minimum order-creation model only — no payment, no shipping, no

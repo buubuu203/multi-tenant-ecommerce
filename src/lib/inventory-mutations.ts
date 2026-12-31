@@ -225,12 +225,18 @@ export async function adjustInventoryOnHandInTx(
   `;
 
   if (affected === 0) {
-    // Either there is no Inventory row for this variant, or the adjustment
-    // would take onHand below the currently reserved quantity or below
-    // zero — all distinct from the invariant this call protects, so all
-    // reported the same way: the adjustment did not happen.
     throw new InventoryError("This adjustment would leave stock below what is currently reserved, or below zero.");
   }
+
+  await tx.inventoryMovement.create({
+    data: {
+      tenantId,
+      productVariantId,
+      type: adjustment > 0 ? 'restock' : 'adjustment',
+      quantity: adjustment,
+      note: adjustment > 0 ? 'Manual restock' : 'Manual adjustment',
+    },
+  });
 }
 
 export async function setInventoryOnHandInTx(

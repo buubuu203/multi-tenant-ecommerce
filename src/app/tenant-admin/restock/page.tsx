@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { requireTenantAdmin } from '@/lib/auth/require-tenant-admin';
 import { getScopedDb } from '@/lib/db/tenant-db';
 import { markRestockNotifiedAction } from '../actions';
@@ -6,7 +7,7 @@ import { ActionForm } from '@/components/ActionForm';
 import { AdminPageHeader } from '../AdminPageHeader';
 import { EmptyState } from '../EmptyState';
 import { StatusBadge } from '../StatusBadge';
-import { adminPageClassName, adminPanelClassName } from '../styles';
+import { adminPageClassName, adminPanelClassName, adminButtonQuietClassName } from '../styles';
 
 export const metadata: Metadata = { title: 'Thông báo có hàng' };
 export const dynamic = 'force-dynamic';
@@ -38,6 +39,10 @@ export default async function RestockPage() {
         title="Thông báo có hàng"
         description={`${notifications.length} đăng ký · ${pendingCount} chờ thông báo`}
       />
+
+      <Link href="/tenant-admin/inventory-history" className={adminButtonQuietClassName} style={{ alignSelf: 'flex-start' }}>
+        📋 Xem lịch sử kho
+      </Link>
 
       {notifications.length === 0 ? (
         <EmptyState

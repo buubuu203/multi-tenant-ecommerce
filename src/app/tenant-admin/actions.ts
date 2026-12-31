@@ -1570,3 +1570,41 @@ export async function toggleProductFeaturedAction(
   revalidatePath('/tenant-admin', 'layout');
   return { success: true, data: undefined };
 }
+
+export async function quickEditProductAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const productId = String(formData.get('productId') ?? '');
+  const name = String(formData.get('name') ?? '').trim();
+  const categoryName = String(formData.get('category') ?? '').trim();
+  if (!name) return { success: false, error: 'Tên sản phẩm không được để trống.' };
+
+  const db = getScopedDb(tenantId);
+  const product = await db.product.findFirst({ where: { id: productId, tenantId } });
+  if (!product) return { success: false, error: 'Không tìm thấy sản phẩm.' };
+
+  let categoryId: string | null = null;
+  if (categoryName) {
+    const existing = await db.productCategory.findFirst({
+      where: { tenantId, name: categoryName },
+    });
+    if (existing) {
+      categoryId = existing.id;
+    } else {
+      const created = await db.productCategory.create({
+        data: { tenantId, name: categoryName },
+      });
+      categoryId = created.id;
+    }
+  }
+
+  await db.product.update({
+    where: { id: productId },
+    data: { name, categoryId },
+  });
+
+  revalidatePath('/tenant-admin', 'layout');
+  return { success: true, data: undefined };
+}
