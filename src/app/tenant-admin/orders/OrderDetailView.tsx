@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { OrderDetail } from '@/lib/order-detail';
 import { actorLabel, eventTypeLabel, type OrderEventType } from '@/lib/order-events';
-import { markManualPaymentReceivedAction, updateOrderStatusAction } from '../actions';
+import { markManualPaymentReceivedAction, updateOrderStatusAction, saveOrderNoteAction } from '../actions';
 import { ActionForm } from '@/components/ActionForm';
 import { OrderStatusForm } from '../OrderStatusForm';
 import { formatVnd, formatOrderDateTime } from '../format';
@@ -391,6 +391,23 @@ export function OrderDetailView({
           forms: printing mutates nothing. Each carries which document AND
           which order, because "In" alone tells a screen-reader user
           neither. */}
+          <section aria-labelledby="admin-note" className={adminPanelClassName}>
+            <h3 id="admin-note" className={adminPanelTitleClassName}>
+              Ghi chú nội bộ
+            </h3>
+            <ActionForm action={saveOrderNoteAction} submitLabel="Lưu ghi chú" className="flex flex-col gap-2">
+              <input type="hidden" name="orderId" value={order.id} />
+              <textarea
+                name="adminNote"
+                rows={3}
+                defaultValue={order.adminNote ?? ''}
+                placeholder="Thêm ghi chú nội bộ cho đơn hàng này..."
+                className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foreground/20"
+                style={{ resize: 'vertical' }}
+              />
+            </ActionForm>
+          </section>
+
           <section aria-labelledby="print" className={adminPanelClassName}>
             <h3 id="print" className={adminPanelTitleClassName}>
               In chứng từ

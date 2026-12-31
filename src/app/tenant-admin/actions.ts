@@ -1392,3 +1392,18 @@ export async function markRestockNotifiedAction(
   revalidatePath('/tenant-admin', 'layout');
   return { success: true, data: undefined };
 }
+
+export async function saveOrderNoteAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const orderId = String(formData.get('orderId') ?? '');
+  const adminNote = String(formData.get('adminNote') ?? '').trim() || null;
+  const db = (await import('@/lib/db/tenant-db')).getScopedDb(tenantId);
+  const order = await db.order.findFirst({ where: { id: orderId, tenantId } });
+  if (!order) return { success: false, error: 'Không tìm thấy đơn hàng.' };
+  await db.order.update({ where: { id: orderId }, data: { adminNote } });
+  revalidatePath('/tenant-admin/orders', 'layout');
+  return { success: true, data: undefined };
+}

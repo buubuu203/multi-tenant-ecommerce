@@ -653,6 +653,7 @@ model Order {
   privacyNoticeVersionId   String?
   privacyNoticeAvailableAt DateTime?
   privacyConsentAt         DateTime?
+  adminNote                String?
 
   tenant               Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   customer             Customer              @relation(fields: [customerId, tenantId], references: [id, tenantId], onDelete: Restrict)

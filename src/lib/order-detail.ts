@@ -77,6 +77,7 @@ export type OrderDetail = {
   };
   totalUnits: number;
   timeline: OrderTimelineEntry[];
+  adminNote: string | null;
 };
 
 /**
@@ -111,6 +112,7 @@ export async function getOrderDetail(
       shippingAmount: true,
       voucherCode: true,
       voucherDiscount: true,
+      adminNote: true,
       customer: { select: { id: true, name: true, email: true, phone: true } },
       payment: {
         select: {
@@ -212,5 +214,6 @@ export async function getOrderDetail(
     },
     totalUnits: items.reduce((sum, line) => sum + line.quantity, 0),
     timeline: await getOrderTimeline(tenantId, order.id),
+    adminNote: order.adminNote ?? null,
   };
 }
