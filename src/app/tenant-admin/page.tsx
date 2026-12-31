@@ -63,7 +63,7 @@ export default async function TenantAdminOverviewPage({
   const proto = headerList.get('x-forwarded-proto') ?? 'http';
   const currentHost = headerList.get('host') ?? '';
   const portSuffix = currentHost.includes(':') ? `:${currentHost.split(':')[1]}` : '';
-  const [kpis, trend, checklist, needsReviewCount, productsMissingMedia, dict, primaryDomain, topProducts, pendingQuestionsCount] =
+  const [kpis, trend, checklist, needsReviewCount, productsMissingMedia, dict, primaryDomain, topProducts, pendingQuestionsCount, pendingRestockCount] =
     await Promise.all([
       getTenantKpis(tenantId, range),
       getDailyOrderTrend(tenantId, range),
@@ -74,6 +74,7 @@ export default async function TenantAdminOverviewPage({
       db.domain.findFirst({ where: { tenantId, isPrimary: true } }),
       getTopSellingProducts(tenantId, 5),
       db.productQuestion.count({ where: { tenantId, answer: null } }),
+      db.restockNotification.count({ where: { tenantId, notified: false } }),
     ]);
 
   /**
@@ -171,6 +172,13 @@ export default async function TenantAdminOverviewPage({
       title: 'Câu hỏi chờ trả lời',
       detail: `${pendingQuestionsCount} câu hỏi từ khách hàng chưa được trả lời.`,
       href: '/tenant-admin/questions?filter=unanswered',
+    },
+    {
+      id: 'pending-restock',
+      count: pendingRestockCount,
+      title: 'Khách chờ thông báo có hàng',
+      detail: `${pendingRestockCount} khách đăng ký nhận thông báo khi sản phẩm có hàng lại.`,
+      href: '/tenant-admin/restock',
     },
   ].filter((todo) => todo.count > 0);
 
