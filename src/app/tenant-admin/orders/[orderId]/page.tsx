@@ -7,6 +7,7 @@ import { StatusBadge } from '../../StatusBadge';
 import { OrderDetailView } from '../OrderDetailView';
 import { formatOrderDateTime } from '../../format';
 import { adminPageClassName, adminButtonSecondaryClassName } from '../../styles';
+import { CopyOrderLink } from '../CopyOrderLink';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,6 +62,7 @@ export default async function OrderDetailPage({
             >
               In
             </Link>
+            <CopyOrderLink orderId={order.id} className={adminButtonSecondaryClassName} />
           </>
         }
       />
