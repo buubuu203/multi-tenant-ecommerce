@@ -1373,3 +1373,22 @@ export async function deleteQuestionAction(
   }
   return result;
 }
+
+export async function markRestockNotifiedAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const notificationId = String(formData.get('notificationId') ?? '');
+  const db = (await import('@/lib/db/tenant-db')).getScopedDb(tenantId);
+  const record = await db.restockNotification.findFirst({
+    where: { id: notificationId, tenantId },
+  });
+  if (!record) return { success: false, error: 'Không tìm thấy.' };
+  await db.restockNotification.update({
+    where: { id: notificationId },
+    data: { notified: true },
+  });
+  revalidatePath('/tenant-admin', 'layout');
+  return { success: true, data: undefined };
+}

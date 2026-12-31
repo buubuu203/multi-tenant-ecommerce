@@ -14,6 +14,7 @@ import { Icon } from './Icon';
 import { iconForCategory } from './category-icon';
 import { VoucherCountdown } from './VoucherCountdown';
 import { DiscountCountdown } from './DiscountCountdown';
+import { RestockNotify } from './RestockNotify';
 import { StickyAddToCart } from './StickyAddToCart';
 import { useCartToast } from './CartToast';
 import { useRevealOnScroll } from './useRevealOnScroll';
@@ -775,6 +776,12 @@ export function ProductRow({
                   : addToCartLabel}
               </button>
             </div>
+            {outOfStock && resolvedVariant && (
+              <RestockNotify
+                variantId={resolvedVariant.id}
+                dict={dict.products as unknown as Record<string, string>}
+              />
+            )}
           </div>
 
           {/* Board 6: trust block lives IN the info column, right under

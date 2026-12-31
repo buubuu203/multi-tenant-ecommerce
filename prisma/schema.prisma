@@ -50,7 +50,8 @@ model Tenant {
   voucherUsages     VoucherUsage[]
   privacyNotices    PrivacyNoticeVersion[]
   productReviews    ProductReview[]
-  productQuestions  ProductQuestion[]
+  productQuestions       ProductQuestion[]
+  restockNotifications  RestockNotification[]
 
   @@map("tenants")
 }
@@ -371,6 +372,7 @@ model ProductVariant {
   optionValuesByProduct ProductVariantOptionValue[] @relation("PVOV_VariantProductCheck")
   inventory             Inventory[]
   orderItems            OrderItem[]
+  restockNotifications  RestockNotification[]
 
   @@unique([tenantId, sku])
   @@unique([tenantId, productId, combinationKey])
@@ -1176,4 +1178,24 @@ model ProductQuestion {
   @@index([tenantId, productId])
   @@index([tenantId])
   @@map("product_questions")
+}
+
+// Restock notification: customers sign up to be notified when an
+// out-of-stock product variant is back. Admin sees the waitlist and
+// can mark entries as notified. No external email/SMS API needed.
+model RestockNotification {
+  id               String   @id @default(uuid())
+  tenantId         String
+  productVariantId String
+  phone            String
+  name             String
+  notified         Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  productVariant ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, productVariantId, phone])
+  @@index([tenantId])
+  @@map("restock_notifications")
 }
