@@ -77,6 +77,7 @@ export type TenantProduct = {
   media: TenantProductMedia[];
   variants: TenantProductVariant[];
   discountEndsAt: string | null;
+  soldCount: number;
   createdAt: string;
 };
 
@@ -133,12 +134,21 @@ export async function getTenantProducts(): Promise<TenantProduct[]> {
   // filter, same trust boundary as the rest of this function (plain
   // prisma client, not getScopedDb() — see this function's own doc
   // comment for why).
-  const inventoryRows = await prisma.inventory.findMany({ where: { tenantId } });
+  const [inventoryRows, soldAgg] = await Promise.all([
+    prisma.inventory.findMany({ where: { tenantId } }),
+    prisma.orderItem.groupBy({
+      by: ['productVariantId'],
+      where: { order: { tenantId, status: { not: 'cancelled' } } },
+      _sum: { quantity: true },
+    }),
+  ]);
   const availableByVariant = new Map(inventoryRows.map((inv) => [inv.productVariantId, inv.onHand - inv.reserved]));
+  const soldByVariant = new Map(soldAgg.map((row) => [row.productVariantId, row._sum.quantity ?? 0]));
 
-  return products.map((product) =>
-    mapTenantProduct(product, optionNameById, valueLabelById, availableByVariant, false),
-  );
+  return products.map((product) => {
+    const soldCount = product.variants.reduce((sum, v) => sum + (soldByVariant.get(v.id) ?? 0), 0);
+    return mapTenantProduct(product, optionNameById, valueLabelById, availableByVariant, false, soldCount);
+  });
 }
 
 // Raw shape shared by both getTenantProducts()'s and getTenantProduct()'s
@@ -170,6 +180,7 @@ function mapTenantProduct(
   valueLabelById: Map<string, string>,
   availableByVariant: Map<string, number>,
   includeDescriptionHtml: boolean,
+  soldCount = 0,
 ): TenantProduct {
   const descriptionHtml = product.description ? renderDescriptionMarkdown(product.description) : null;
 
@@ -183,6 +194,7 @@ function mapTenantProduct(
       ? descriptionHtml?.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() || null
       : null,
     discountEndsAt: product.discount?.endsAt?.toISOString() ?? null,
+    soldCount,
     createdAt: product.createdAt.toISOString(),
     media: product.media.map((m) => ({ id: m.id, type: m.type as "image" | "video", url: m.url, sortOrder: m.sortOrder })),
     variants: product.variants.map((variant) => {

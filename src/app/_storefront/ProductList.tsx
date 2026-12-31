@@ -1178,7 +1178,7 @@ function LoadMoreSentinel({ onVisible }: { onVisible: () => void }) {
   return <div ref={ref} aria-hidden="true" style={{ height: '1px' }} />;
 }
 
-type SortOption = 'featured' | 'price_asc' | 'price_desc' | 'newest';
+type SortOption = 'featured' | 'price_asc' | 'price_desc' | 'newest' | 'bestselling';
 
 // useSearchParams() (reading the header's ?q= search) requires a Suspense
 // boundary somewhere above it in the App Router — this wrapper is that
@@ -1228,6 +1228,7 @@ function ProductListInner({ products }: { products: TenantProduct[] }) {
     newest: dict.products.sortNewest,
     price_asc: dict.products.sortPriceLowHigh,
     price_desc: dict.products.sortPriceHighLow,
+    bestselling: dict.products.sortBestselling ?? 'Bán chạy',
   };
 
   const categoriesWithCount = useMemo(() => {
@@ -1260,6 +1261,9 @@ function ProductListInner({ products }: { products: TenantProduct[] }) {
       return [...filteredProducts].sort(
         (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       );
+    }
+    if (sort === 'bestselling') {
+      return [...filteredProducts].sort((a, b) => (b.soldCount ?? 0) - (a.soldCount ?? 0));
     }
     const withDirection: 1 | -1 = sort === 'price_asc' ? 1 : -1;
     return [...filteredProducts].sort((a, b) => compareByStartingPrice(a, b, withDirection));
