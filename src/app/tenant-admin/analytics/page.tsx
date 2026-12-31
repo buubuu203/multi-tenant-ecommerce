@@ -16,6 +16,7 @@ import {
 import { AdminPageHeader } from '../AdminPageHeader';
 import { TrendChart } from '../TrendChart';
 import { getDailyOrderTrend } from '@/lib/analytics/order-trend';
+import { getCategoryRevenue } from '@/lib/analytics/category-revenue';
 import { formatVnd } from '../format';
 import {
   adminPageClassName,
@@ -221,8 +222,8 @@ export default async function AnalyticsPage({
 
   const params = await searchParams;
   const range = resolveAnalyticsRange({ from: params.from, to: params.to });
-  const [metrics, trend]: [OperationalMetrics, Awaited<ReturnType<typeof getDailyOrderTrend>>] =
-    await Promise.all([getOperationalMetrics(tenantId, range), getDailyOrderTrend(tenantId, range)]);
+  const [metrics, trend, categoryRevenue]: [OperationalMetrics, Awaited<ReturnType<typeof getDailyOrderTrend>>, Awaited<ReturnType<typeof getCategoryRevenue>>] =
+    await Promise.all([getOperationalMetrics(tenantId, range), getDailyOrderTrend(tenantId, range), getCategoryRevenue(tenantId, range)]);
   const { snapshot } = metrics;
 
   const averageOrderValue =
@@ -461,6 +462,25 @@ export default async function AnalyticsPage({
           </p>
         </Panel>
       </div>
+
+      {categoryRevenue.length > 0 && (
+        <Panel
+          id="category-revenue"
+          title="Giá trị theo phân loại"
+          note="Giá trị đơn hàng (không tính đơn hủy) chia theo phân loại sản phẩm, trong kỳ đang xem."
+        >
+          <KeyValueTable caption="Giá trị theo phân loại">
+            {categoryRevenue.map((row) => (
+              <Row
+                key={row.categoryName}
+                label={row.categoryName}
+                value={formatVnd(row.totalValue)}
+                note={`${row.orderItemCount} sản phẩm đã bán`}
+              />
+            ))}
+          </KeyValueTable>
+        </Panel>
+      )}
 
       {/* Board 20: bốn đoạn định nghĩa cố định gom vào MỘT nút ⓘ. The words
           are unchanged — only where they live. */}

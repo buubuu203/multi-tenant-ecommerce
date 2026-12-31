@@ -162,9 +162,14 @@ export default async function ProductDetailPage({
   // current product and capped at 4 so the rail never dwarfs the product
   // itself.
   const allProducts = await getTenantProducts();
-  const relatedProducts = allProducts
-    .filter((p) => p.id !== product.id)
-    .slice(0, 4);
+  const otherProducts = allProducts.filter((p) => p.id !== product.id);
+  const sameCategoryProducts = product.category
+    ? otherProducts.filter((p) => p.category === product.category)
+    : [];
+  const relatedProducts = [
+    ...sameCategoryProducts,
+    ...otherProducts.filter((p) => !sameCategoryProducts.includes(p)),
+  ].slice(0, 4);
   const availabilityByVariant = Object.fromEntries(
     product.variants.map((variant) => [variant.id, variant.available]),
   );
