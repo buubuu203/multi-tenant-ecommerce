@@ -24,6 +24,8 @@ import { ANALYTICS_TIMEZONE_LABEL, RANGE_ADJUSTMENT_MESSAGE } from '@/lib/analyt
 import { statusLabel } from './StatusBadge';
 import { getDictionary, getLocale } from '@/lib/i18n';
 import { getTopSellingProducts } from '@/lib/analytics/top-products';
+import { ActionForm } from '@/components/ActionForm';
+import { adjustInventoryOnHandAction } from './actions';
 
 const PERIOD_SHORT_LABEL: Record<(typeof PERIODS)[number], string> = {
   today: 'Hôm nay',
@@ -63,7 +65,7 @@ export default async function TenantAdminOverviewPage({
   const proto = headerList.get('x-forwarded-proto') ?? 'http';
   const currentHost = headerList.get('host') ?? '';
   const portSuffix = currentHost.includes(':') ? `:${currentHost.split(':')[1]}` : '';
-  const [kpis, trend, checklist, needsReviewCount, productsMissingMedia, dict, primaryDomain, topProducts, pendingQuestionsCount, pendingRestockCount] =
+  const [kpis, trend, checklist, needsReviewCount, productsMissingMedia, dict, primaryDomain, topProducts, pendingQuestionsCount, pendingRestockCount, lowStockItems] =
     await Promise.all([
       getTenantKpis(tenantId, range),
       getDailyOrderTrend(tenantId, range),
@@ -75,6 +77,18 @@ export default async function TenantAdminOverviewPage({
       getTopSellingProducts(tenantId, 5),
       db.productQuestion.count({ where: { tenantId, answer: null } }),
       db.restockNotification.count({ where: { tenantId, notified: false } }),
+      db.inventory.findMany({
+        where: { tenantId, onHand: { lte: LOW_STOCK_THRESHOLD } },
+        take: 10,
+        orderBy: { onHand: 'asc' },
+        include: {
+          productVariant: {
+            include: {
+              product: { select: { name: true } },
+            },
+          },
+        },
+      }),
     ]);
 
   /**
@@ -462,6 +476,48 @@ export default async function TenantAdminOverviewPage({
           ))}
         </dl>
       </section>
+
+      {lowStockItems.length > 0 && (
+        <section aria-labelledby="low-stock-heading" className={adminPanelClassName}>
+          <div className="flex items-center justify-between">
+            <h3 id="low-stock-heading" className={adminPanelTitleClassName}>
+              Sắp hết hàng
+            </h3>
+            <Link href="/tenant-admin/catalog" className="text-sm text-muted-foreground hover:underline">
+              Xem tất cả →
+            </Link>
+          </div>
+          <ul className="flex flex-col">
+            {lowStockItems.map((inv) => {
+              const productName = inv.productVariant.product.name;
+              const sku = inv.productVariant.sku;
+              const available = inv.onHand - inv.reserved;
+              return (
+                <li key={inv.id} className="flex flex-wrap items-center gap-3 border-t border-border py-3 first:border-0">
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-sm font-medium">{productName}</span>
+                    {sku && (
+                      <span className="text-xs text-muted-foreground">SKU: {sku}</span>
+                    )}
+                    <span className="text-xs text-muted-foreground">
+                      Thực tồn: {inv.onHand} · Khả dụng: {available}
+                    </span>
+                  </div>
+                  <ActionForm
+                    action={adjustInventoryOnHandAction}
+                    submitLabel="+10"
+                    successMessage="Đã điều chỉnh tồn kho."
+                    className="flex items-center gap-1"
+                  >
+                    <input type="hidden" name="productVariantId" value={inv.productVariantId} />
+                    <input type="hidden" name="adjustment" value="10" />
+                  </ActionForm>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {topProducts.length > 0 && (
         <section aria-labelledby="top-products-heading" className={adminPanelClassName}>
