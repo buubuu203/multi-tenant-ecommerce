@@ -448,6 +448,11 @@
     "outOfStock": "Out of stock",
     "inStock": "In stock"
   },
+  "newArrivals": {
+    "title": "New Arrivals",
+    "viewAll": "View all",
+    "badge": "New"
+  },
   "storeStats": {
     "products": "Products",
     "ordersCompleted": "Orders completed",

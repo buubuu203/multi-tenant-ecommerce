@@ -448,6 +448,11 @@
     "outOfStock": "Hết hàng",
     "inStock": "Còn hàng"
   },
+  "newArrivals": {
+    "title": "Mới về",
+    "viewAll": "Xem tất cả",
+    "badge": "Mới"
+  },
   "storeStats": {
     "products": "Sản phẩm",
     "ordersCompleted": "Đơn hoàn thành",

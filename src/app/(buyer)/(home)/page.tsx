@@ -24,6 +24,7 @@ import { RecentlyViewed } from '../../_storefront/RecentlyViewed';
 import { getTopReviews } from '@/lib/review-mutations';
 import { GiftFinder } from '../../_storefront/GiftFinder';
 import { StoreStats } from '../../_storefront/StoreStats';
+import { NewArrivals } from '../../_storefront/NewArrivals';
 import { WishlistProvider } from '../../_storefront/wishlist-context';
 
 // This page's content depends on the request's hostname (resolved by
@@ -188,6 +189,7 @@ export default async function StorefrontHomePage() {
           fillViewport={comingSoon || products.length === 0}
         />
       )}
+      {!comingSoon && products.length > 0 && <NewArrivals products={products} />}
       {!comingSoon && products.length > 0 && <GiftFinder products={products} />}
       {!comingSoon && products.length === 0 && (
         <section
