@@ -534,6 +534,7 @@ model Customer {
   email        String
   name         String
   phone        String
+  adminNote    String?
   anonymizedAt DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt

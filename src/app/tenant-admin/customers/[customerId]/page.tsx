@@ -6,7 +6,7 @@ import { getDictionary, getLocale } from '@/lib/i18n';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 import { ActionForm } from '@/components/ActionForm';
 import { AdminPageHeader } from '../../AdminPageHeader';
-import { anonymizeCustomerAction } from '../../actions';
+import { anonymizeCustomerAction, saveCustomerNoteAction } from '../../actions';
 import { StatusBadge, toneForStatus } from '../../StatusBadge';
 import { formatVnd } from '../../format';
 import {
@@ -108,6 +108,29 @@ export default async function CustomerDetailPage({
             {dict.customerDetail.duplicatePhoneWarning}
           </p>
         )}
+      </section>
+
+      <section aria-labelledby="admin-note" className={adminPanelClassName}>
+        <h3 id="admin-note" className={adminPanelTitleClassName}>
+          Ghi chú nội bộ
+        </h3>
+        <ActionForm
+          action={saveCustomerNoteAction}
+          submitLabel="Lưu ghi chú"
+          successMessage="Đã lưu ghi chú."
+          className="flex flex-col gap-3"
+        >
+          <input type="hidden" name="customerId" value={customer.id} />
+          <label className={adminLabelClassName}>
+            <textarea
+              name="adminNote"
+              rows={3}
+              defaultValue={customer.adminNote ?? ''}
+              placeholder="VD: Khách quen, hay mua sỉ…"
+              className={adminInputClassName}
+            />
+          </label>
+        </ActionForm>
       </section>
 
       {customer.privacyEvents.length > 0 && (

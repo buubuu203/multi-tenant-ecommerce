@@ -391,6 +391,7 @@ export type CustomerOrderSummary = {
 
 export type CustomerDetail = CustomerListRow & {
   anonymizedAt: Date | null;
+  adminNote: string | null;
   privacyEvents: {
     actorId: string;
     requestReceivedAt: Date;
@@ -415,7 +416,7 @@ export async function getCustomerDetail(
   const db = getScopedDb(tenantId);
   const customer = await db.customer.findFirst({
     where: { id: customerId, tenantId },
-    select: { id: true, name: true, phone: true, email: true, anonymizedAt: true },
+    select: { id: true, name: true, phone: true, email: true, anonymizedAt: true, adminNote: true },
   });
   if (!customer) return null;
 

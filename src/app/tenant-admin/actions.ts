@@ -1507,3 +1507,18 @@ export async function duplicateProductAction(
   revalidatePath('/tenant-admin', 'layout');
   return { success: true, data: { productId: newProductId } };
 }
+
+export async function saveCustomerNoteAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const customerId = String(formData.get('customerId') ?? '');
+  const adminNote = String(formData.get('adminNote') ?? '').trim() || null;
+  const db = getScopedDb(tenantId);
+  const customer = await db.customer.findFirst({ where: { id: customerId, tenantId } });
+  if (!customer) return { success: false, error: 'Không tìm thấy khách hàng.' };
+  await db.customer.update({ where: { id: customerId }, data: { adminNote } });
+  revalidatePath('/tenant-admin/customers', 'layout');
+  return { success: true, data: undefined };
+}
