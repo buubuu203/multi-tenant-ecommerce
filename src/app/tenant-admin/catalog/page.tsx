@@ -22,6 +22,7 @@ import {
   deleteProductCategoryAction,
   updateProductCategoryAction,
   duplicateProductAction,
+  toggleProductStatusAction,
 } from '../actions';
 import { listDiscountsByProduct } from '@/lib/discount-mutations';
 import { BulkDeleteProductsForm, BULK_DELETE_PRODUCTS_FORM_ID } from '../BulkDeleteProductsForm';
@@ -962,13 +963,22 @@ export default async function CatalogPage({
                         <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                           Thao tác
                         </h4>
-                        <ActionForm
-                          action={duplicateProductAction}
-                          submitLabel="Nhân bản sản phẩm"
-                          successMessage="Đã nhân bản sản phẩm (bản nháp)."
-                        >
-                          <input type="hidden" name="productId" value={product.id} />
-                        </ActionForm>
+                        <div className="flex flex-wrap gap-2">
+                          <ActionForm
+                            action={toggleProductStatusAction}
+                            submitLabel={product.status === 'active' ? 'Chuyển bản nháp' : 'Đăng bán'}
+                            successMessage={product.status === 'active' ? 'Đã chuyển sang bản nháp.' : 'Đã đăng bán sản phẩm.'}
+                          >
+                            <input type="hidden" name="productId" value={product.id} />
+                          </ActionForm>
+                          <ActionForm
+                            action={duplicateProductAction}
+                            submitLabel="Nhân bản"
+                            successMessage="Đã nhân bản sản phẩm (bản nháp)."
+                          >
+                            <input type="hidden" name="productId" value={product.id} />
+                          </ActionForm>
+                        </div>
                       </div>
 
                       <div className="flex flex-col gap-2 border-t border-border pt-3">

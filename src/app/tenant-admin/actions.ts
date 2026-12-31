@@ -1522,3 +1522,18 @@ export async function saveCustomerNoteAction(
   revalidatePath('/tenant-admin/customers', 'layout');
   return { success: true, data: undefined };
 }
+
+export async function toggleProductStatusAction(
+  _prevState: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { tenantId } = await requireTenantAdmin();
+  const productId = String(formData.get('productId') ?? '');
+  const db = getScopedDb(tenantId);
+  const product = await db.product.findFirst({ where: { id: productId, tenantId }, select: { status: true } });
+  if (!product) return { success: false, error: 'Không tìm thấy sản phẩm.' };
+  const newStatus = product.status === 'active' ? 'draft' : 'active';
+  await db.product.update({ where: { id: productId }, data: { status: newStatus } });
+  revalidatePath('/tenant-admin', 'layout');
+  return { success: true, data: undefined };
+}
