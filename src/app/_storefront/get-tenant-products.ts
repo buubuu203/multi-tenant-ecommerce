@@ -76,6 +76,7 @@ export type TenantProduct = {
   // rule. Empty array means no media set.
   media: TenantProductMedia[];
   variants: TenantProductVariant[];
+  discountEndsAt: string | null;
   createdAt: string;
 };
 
@@ -181,6 +182,7 @@ function mapTenantProduct(
     descriptionExcerpt: product.description
       ? descriptionHtml?.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() || null
       : null,
+    discountEndsAt: product.discount?.endsAt?.toISOString() ?? null,
     createdAt: product.createdAt.toISOString(),
     media: product.media.map((m) => ({ id: m.id, type: m.type as "image" | "video", url: m.url, sortOrder: m.sortOrder })),
     variants: product.variants.map((variant) => {

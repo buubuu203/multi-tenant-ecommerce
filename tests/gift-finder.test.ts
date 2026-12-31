@@ -23,6 +23,7 @@ function product({
     category,
     descriptionHtml: null,
     descriptionExcerpt,
+    discountEndsAt: null,
     createdAt: new Date().toISOString(),
     media: [],
     variants: prices.map((price, index) => ({

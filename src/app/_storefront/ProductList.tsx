@@ -13,6 +13,7 @@ import { useDictionary } from '@/lib/i18n/use-dictionary';
 import { Icon } from './Icon';
 import { iconForCategory } from './category-icon';
 import { VoucherCountdown } from './VoucherCountdown';
+import { DiscountCountdown } from './DiscountCountdown';
 import { StickyAddToCart } from './StickyAddToCart';
 import { useCartToast } from './CartToast';
 import { useRevealOnScroll } from './useRevealOnScroll';
@@ -625,6 +626,12 @@ export function ProductRow({
                 </span>
               )}
             </div>
+            {showDiscount && product.discountEndsAt && (
+              <DiscountCountdown
+                endsAt={product.discountEndsAt}
+                label={dict.products.discountEndsIn ?? 'Giảm giá kết thúc sau'}
+              />
+            )}
             {activeOrderVoucher && (
               <>
                 <p className="savings-pill" style={{ width: 'fit-content' }}>
