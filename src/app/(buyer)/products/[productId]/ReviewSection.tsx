@@ -60,16 +60,58 @@ function StarInput({ value, onChange }: { value: number; onChange: (v: number) =
   );
 }
 
+function RatingBars({
+  distribution,
+  total,
+}: {
+  distribution: { rating: number; count: number }[];
+  total: number;
+}) {
+  if (total === 0) return null;
+  return (
+    <div className="flex flex-col gap-1.5" style={{ maxWidth: 280 }}>
+      {distribution.map(({ rating, count }) => {
+        const pct = Math.round((count / total) * 100);
+        return (
+          <div key={rating} className="flex items-center gap-2 text-xs">
+            <span className="w-6 text-right font-medium" style={{ color: 'var(--ink-1)' }}>
+              {rating}★
+            </span>
+            <div
+              className="relative h-2 flex-1 overflow-hidden rounded-full"
+              style={{ background: 'var(--ink-3, #e5e5e5)', opacity: 0.3 }}
+            >
+              <div
+                className="absolute inset-y-0 left-0 rounded-full"
+                style={{
+                  width: `${pct}%`,
+                  background: 'var(--star-color, #f59e0b)',
+                  opacity: 1,
+                }}
+              />
+            </div>
+            <span className="w-8 tabular-nums" style={{ color: 'var(--ink-2)' }}>
+              {count}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function ReviewSection({
   productId,
   reviews,
   averageRating,
   totalReviews,
+  ratingDistribution,
 }: {
   productId: string;
   reviews: Review[];
   averageRating: number;
   totalReviews: number;
+  ratingDistribution: { rating: number; count: number }[];
 }) {
   const [state, formAction, pending] = useActionState(submitReviewAction, null);
   const [rating, setRating] = useState(0);
@@ -97,6 +139,7 @@ export function ReviewSection({
             </>
           )}
         </div>
+        <RatingBars distribution={ratingDistribution} total={totalReviews} />
       </div>
 
       {/* Review list */}

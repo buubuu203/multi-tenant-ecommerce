@@ -26,7 +26,7 @@ import {
   toAbsoluteUrl,
   type ProductSeoInput,
 } from '@/lib/seo/product-seo';
-import { getProductReviews, getProductRatingSummary, getProductSoldCount } from '@/lib/review-mutations';
+import { getProductReviews, getProductRatingSummary, getProductRatingDistribution, getProductSoldCount } from '@/lib/review-mutations';
 import { ReviewSection } from './ReviewSection';
 import { RecentlyViewed } from '../../../_storefront/RecentlyViewed';
 import { ShareButton } from '../../../_storefront/ShareButton';
@@ -179,9 +179,9 @@ export default async function ProductDetailPage({
   const enabledShippingMethods = tenantId ? await getEnabledShippingMethods(tenantId) : [];
   const privacyNotice = tenantId ? await getCurrentPrivacyNotice(tenantId) : null;
   const activeOrderVoucher = tenantId ? await getActiveAutoOrderVoucher(tenantId) : null;
-  const [reviews, ratingSummary, soldCount] = tenantId
-    ? await Promise.all([getProductReviews(tenantId, productId), getProductRatingSummary(tenantId, productId), getProductSoldCount(tenantId, productId)])
-    : [[], { averageRating: 0, totalReviews: 0 }, 0];
+  const [reviews, ratingSummary, ratingDistribution, soldCount] = tenantId
+    ? await Promise.all([getProductReviews(tenantId, productId), getProductRatingSummary(tenantId, productId), getProductRatingDistribution(tenantId, productId), getProductSoldCount(tenantId, productId)])
+    : [[], { averageRating: 0, totalReviews: 0 }, [5, 4, 3, 2, 1].map((r) => ({ rating: r, count: 0 })), 0];
   // Same branded header as the homepage (see StorefrontHeader's doc
   // comment) — previously this page showed no store name/logo at all, so
   // a customer arriving here directly (a shared product link, a search
@@ -308,6 +308,7 @@ export default async function ProductDetailPage({
           }))}
           averageRating={ratingSummary.averageRating}
           totalReviews={ratingSummary.totalReviews}
+          ratingDistribution={ratingDistribution}
         />
         </ScrollReveal>
 

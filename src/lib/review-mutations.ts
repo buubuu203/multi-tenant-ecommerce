@@ -90,6 +90,23 @@ export async function getProductRatingSummary(
   };
 }
 
+export async function getProductRatingDistribution(
+  tenantId: string,
+  productId: string,
+): Promise<{ rating: number; count: number }[]> {
+  const db = getScopedDb(tenantId);
+  const reviews = await db.productReview.groupBy({
+    by: ['rating'],
+    where: { tenantId, productId, status: 'approved' },
+    _count: true,
+  });
+  const dist = [5, 4, 3, 2, 1].map((r) => ({
+    rating: r,
+    count: reviews.find((row) => row.rating === r)?._count ?? 0,
+  }));
+  return dist;
+}
+
 export async function getProductSoldCount(
   tenantId: string,
   productId: string,
