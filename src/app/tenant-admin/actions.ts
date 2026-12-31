@@ -1407,3 +1407,103 @@ export async function saveOrderNoteAction(
   revalidatePath('/tenant-admin/orders', 'layout');
   return { success: true, data: undefined };
 }
+
+export async function duplicateProductAction(
+  _prevState: ActionResult<{ productId: string }> | null,
+  formData: FormData,
+): Promise<ActionResult<{ productId: string }>> {
+  const { tenantId } = await requireTenantAdmin();
+  const productId = String(formData.get('productId') ?? '');
+  const db = getScopedDb(tenantId);
+
+  const source = await db.product.findFirst({
+    where: { id: productId, tenantId },
+    include: {
+      media: { orderBy: { sortOrder: 'asc' } },
+      variants: {
+        where: { status: 'active' },
+        include: { optionValues: true },
+      },
+    },
+  });
+  if (!source) return { success: false, error: 'Không tìm thấy sản phẩm.' };
+
+  const defaultLocation = await db.location.findFirst({
+    where: { tenantId, isDefault: true },
+  });
+  if (!defaultLocation) return { success: false, error: 'Không tìm thấy kho mặc định.' };
+
+  const newProductId = await db.$transaction(async (tx) => {
+    const product = await tx.product.create({
+      data: {
+        name: `${source.name} (Bản sao)`,
+        status: 'draft',
+        weightGrams: source.weightGrams,
+        description: source.description,
+        categoryId: source.categoryId,
+        tenantId,
+      },
+    });
+
+    for (let i = 0; i < source.media.length; i++) {
+      await tx.productMedia.create({
+        data: {
+          tenantId,
+          productId: product.id,
+          type: source.media[i].type,
+          url: source.media[i].url,
+          sortOrder: i,
+        },
+      });
+    }
+
+    const productOptions = await db.productOption.findMany({
+      where: { productId: source.id, tenantId },
+    });
+    for (const po of productOptions) {
+      await tx.productOption.create({
+        data: { tenantId, productId: product.id, variantOptionId: po.variantOptionId },
+      });
+    }
+
+    for (const variant of source.variants) {
+      const newVariant = await tx.productVariant.create({
+        data: {
+          tenantId,
+          productId: product.id,
+          price: variant.price,
+          sku: variant.sku ? `${variant.sku}-COPY` : null,
+          status: 'active',
+          combinationKey: variant.combinationKey,
+        },
+      });
+
+      for (const ov of variant.optionValues) {
+        await tx.productVariantOptionValue.create({
+          data: {
+            tenantId,
+            productId: product.id,
+            productVariantId: newVariant.id,
+            variantOptionId: ov.variantOptionId,
+            variantOptionValueId: ov.variantOptionValueId,
+          },
+        });
+      }
+
+      await tx.inventory.create({
+        data: {
+          tenantId,
+          productVariantId: newVariant.id,
+          locationId: defaultLocation.id,
+          onHand: 0,
+          reserved: 0,
+        },
+      });
+    }
+
+    return product.id;
+  });
+
+  revalidatePath('/tenant-admin', 'layout');
+  return { success: true, data: { productId: newProductId } };
+}
