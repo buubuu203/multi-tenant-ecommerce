@@ -441,6 +441,13 @@
     "supportTitle": "Hỗ trợ trực tiếp",
     "supportHint": "Phản hồi trong giờ làm việc"
   },
+  "variantTable": {
+    "title": "Bảng giá tất cả phiên bản",
+    "price": "Giá",
+    "stock": "Tồn kho",
+    "outOfStock": "Hết hàng",
+    "inStock": "Còn hàng"
+  },
   "storeStats": {
     "products": "Sản phẩm",
     "ordersCompleted": "Đơn hoàn thành",

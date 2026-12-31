@@ -19,6 +19,7 @@ import { StickyAddToCart } from './StickyAddToCart';
 import { useCartToast } from './CartToast';
 import { useRevealOnScroll } from './useRevealOnScroll';
 import { WishlistButton } from './WishlistButton';
+import { VariantTable } from './VariantTable';
 
 function formatVnd(price: number): string {
   return `${price.toLocaleString('vi-VN')} ₫`;
@@ -706,6 +707,8 @@ export function ProductRow({
               {resolvedVariant.sku ? ` · SKU: ${resolvedVariant.sku}` : ''}
             </p>
           )}
+
+          {!linkToDetail && !simpleVariant && <VariantTable variants={product.variants} />}
 
           <div className="flex flex-col gap-3 pt-1">
             <div className="flex items-center gap-4">

@@ -441,6 +441,13 @@
     "supportTitle": "Direct support",
     "supportHint": "We respond during business hours"
   },
+  "variantTable": {
+    "title": "All variants pricing",
+    "price": "Price",
+    "stock": "Stock",
+    "outOfStock": "Out of stock",
+    "inStock": "In stock"
+  },
   "storeStats": {
     "products": "Products",
     "ordersCompleted": "Orders completed",
