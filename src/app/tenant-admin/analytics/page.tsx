@@ -18,6 +18,7 @@ import { TrendChart } from '../TrendChart';
 import { getDailyOrderTrend } from '@/lib/analytics/order-trend';
 import { getCategoryRevenue } from '@/lib/analytics/category-revenue';
 import { getCustomerRetention } from '@/lib/analytics/customer-retention';
+import { previousPeriodRange, computeComparison } from '@/lib/analytics/period-comparison';
 import { formatVnd } from '../format';
 import {
   adminPageClassName,
@@ -70,21 +71,33 @@ function Metric({
   label,
   value,
   hint,
+  delta,
 }: {
   label: string;
   value: string;
   hint?: string;
+  delta?: number | null;
 }) {
   return (
     <div className="admin-glass flex flex-col gap-1 p-5">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p
-        className={`money font-bold whitespace-nowrap tabular-nums ${
-          value.length > 8 ? 'text-2xl' : 'text-4xl'
-        }`}
-      >
-        {value}
-      </p>
+      <div className="flex items-baseline gap-2">
+        <p
+          className={`money font-bold whitespace-nowrap tabular-nums ${
+            value.length > 8 ? 'text-2xl' : 'text-4xl'
+          }`}
+        >
+          {value}
+        </p>
+        {delta != null && (
+          <span
+            className="text-xs font-semibold"
+            style={{ color: delta > 0 ? 'var(--success, #16a34a)' : delta < 0 ? 'var(--danger, #dc2626)' : 'var(--muted-foreground)' }}
+          >
+            {delta > 0 ? '↑' : delta < 0 ? '↓' : '→'}{Math.abs(delta)}%
+          </span>
+        )}
+      </div>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
@@ -223,9 +236,14 @@ export default async function AnalyticsPage({
 
   const params = await searchParams;
   const range = resolveAnalyticsRange({ from: params.from, to: params.to });
-  const [metrics, trend, categoryRevenue, retention]: [OperationalMetrics, Awaited<ReturnType<typeof getDailyOrderTrend>>, Awaited<ReturnType<typeof getCategoryRevenue>>, Awaited<ReturnType<typeof getCustomerRetention>>] =
-    await Promise.all([getOperationalMetrics(tenantId, range), getDailyOrderTrend(tenantId, range), getCategoryRevenue(tenantId, range), getCustomerRetention(tenantId, range)]);
+  const prevRange = previousPeriodRange(range);
+  const [metrics, trend, categoryRevenue, retention, prevMetrics]: [OperationalMetrics, Awaited<ReturnType<typeof getDailyOrderTrend>>, Awaited<ReturnType<typeof getCategoryRevenue>>, Awaited<ReturnType<typeof getCustomerRetention>>, OperationalMetrics] =
+    await Promise.all([getOperationalMetrics(tenantId, range), getDailyOrderTrend(tenantId, range), getCategoryRevenue(tenantId, range), getCustomerRetention(tenantId, range), getOperationalMetrics(tenantId, { ...range, start: prevRange.start, end: prevRange.end })]);
   const { snapshot } = metrics;
+  const comparison = computeComparison(
+    { orders: metrics.ordersTotal, value: metrics.orderValue, customers: metrics.customersCreated },
+    { orders: prevMetrics.ordersTotal, value: prevMetrics.orderValue, customers: prevMetrics.customersCreated },
+  );
 
   const averageOrderValue =
     metrics.orderValueOrderCount > 0
@@ -341,11 +359,12 @@ export default async function AnalyticsPage({
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Metric label="Đơn đã đặt" value={String(metrics.ordersTotal)} hint="Gồm cả đơn đã hủy." />
+        <Metric label="Đơn đã đặt" value={String(metrics.ordersTotal)} hint="Gồm cả đơn đã hủy." delta={comparison.ordersDelta} />
         <Metric
           label="Giá trị đơn hàng"
           value={formatVnd(metrics.orderValue)}
           hint="Không tính đơn đã hủy · không phải doanh thu."
+          delta={comparison.valueDelta}
         />
         <Metric
           label="Giá trị đơn trung bình"
