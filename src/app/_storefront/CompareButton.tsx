@@ -18,13 +18,11 @@ export function CompareButton({
   return (
     <button
       type="button"
-      className={`btn-ghost ${className}`}
+      className={`wishlist-btn ${active ? 'wishlist-btn-active' : ''} ${className}`}
       style={{
-        padding: 4,
-        borderRadius: 'var(--radius-xs, 6px)',
-        background: active ? 'var(--accent)' : 'rgba(255,255,255,0.85)',
-        color: active ? '#fff' : 'var(--ink-2)',
-        transition: 'all 0.15s ease',
+        width: size + 16,
+        height: size + 16,
+        color: active ? 'var(--accent)' : undefined,
       }}
       aria-label={active ? 'Bỏ so sánh' : 'So sánh'}
       aria-pressed={active}
