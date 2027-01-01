@@ -36,6 +36,7 @@ import { ProductQA } from '../../../_storefront/ProductQA';
 import { WishlistButton } from '../../../_storefront/WishlistButton';
 import { ProductFaq } from '../../../_storefront/ProductFaq';
 import { ScrollReveal } from '../../../_storefront/ScrollReveal';
+import { ScrollToTop } from '../../../_storefront/ScrollToTop';
 
 // This page's content depends on the request's hostname (resolved by
 // src/proxy.ts into the x-tenant-id header), same as the storefront home
@@ -233,6 +234,7 @@ export default async function ProductDetailPage({
     <CartToastProvider>
     <CartProvider>
     <WishlistProvider>
+      <ScrollToTop />
       <TrackProductView productId={product.id} />
       {jsonLd && (
         <script
