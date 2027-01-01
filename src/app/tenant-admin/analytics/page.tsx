@@ -17,6 +17,7 @@ import { AdminPageHeader } from '../AdminPageHeader';
 import { TrendChart } from '../TrendChart';
 import { getDailyOrderTrend } from '@/lib/analytics/order-trend';
 import { getCategoryRevenue } from '@/lib/analytics/category-revenue';
+import { getCustomerRetention } from '@/lib/analytics/customer-retention';
 import { formatVnd } from '../format';
 import {
   adminPageClassName,
@@ -222,8 +223,8 @@ export default async function AnalyticsPage({
 
   const params = await searchParams;
   const range = resolveAnalyticsRange({ from: params.from, to: params.to });
-  const [metrics, trend, categoryRevenue]: [OperationalMetrics, Awaited<ReturnType<typeof getDailyOrderTrend>>, Awaited<ReturnType<typeof getCategoryRevenue>>] =
-    await Promise.all([getOperationalMetrics(tenantId, range), getDailyOrderTrend(tenantId, range), getCategoryRevenue(tenantId, range)]);
+  const [metrics, trend, categoryRevenue, retention]: [OperationalMetrics, Awaited<ReturnType<typeof getDailyOrderTrend>>, Awaited<ReturnType<typeof getCategoryRevenue>>, Awaited<ReturnType<typeof getCustomerRetention>>] =
+    await Promise.all([getOperationalMetrics(tenantId, range), getDailyOrderTrend(tenantId, range), getCategoryRevenue(tenantId, range), getCustomerRetention(tenantId, range)]);
   const { snapshot } = metrics;
 
   const averageOrderValue =
@@ -481,6 +482,49 @@ export default async function AnalyticsPage({
           </KeyValueTable>
         </Panel>
       )}
+
+      <Panel
+        id="customer-retention"
+        title="Khách hàng"
+        note="Phân tích khách hàng mua hàng trong kỳ đang xem."
+      >
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="flex flex-col gap-1">
+            <span className={adminSubtleClassName} style={{ fontSize: 12 }}>Tổng khách hàng</span>
+            <span style={{ fontSize: 20, fontWeight: 700 }}>{retention.totalCustomers}</span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className={adminSubtleClassName} style={{ fontSize: 12 }}>Khách mới (kỳ này)</span>
+            <span style={{ fontSize: 20, fontWeight: 700 }}>{retention.newCustomers}</span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className={adminSubtleClassName} style={{ fontSize: 12 }}>Tỷ lệ mua lại</span>
+            <span style={{ fontSize: 20, fontWeight: 700 }}>{retention.repeatPurchaseRate}%</span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className={adminSubtleClassName} style={{ fontSize: 12 }}>TB đơn/khách</span>
+            <span style={{ fontSize: 20, fontWeight: 700 }}>{retention.averageOrdersPerCustomer}</span>
+          </div>
+        </div>
+
+        {retention.topCustomers.length > 0 && (
+          <>
+            <h4 style={{ fontSize: 13, fontWeight: 600, marginTop: 16, marginBottom: 8 }}>
+              Top khách hàng
+            </h4>
+            <KeyValueTable caption="Top khách hàng">
+              {retention.topCustomers.map((c) => (
+                <Row
+                  key={c.id}
+                  label={c.name}
+                  value={formatVnd(c.totalSpent)}
+                  note={`${c.orderCount} đơn`}
+                />
+              ))}
+            </KeyValueTable>
+          </>
+        )}
+      </Panel>
 
       {/* Board 20: bốn đoạn định nghĩa cố định gom vào MỘT nút ⓘ. The words
           are unchanged — only where they live. */}

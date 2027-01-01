@@ -10,6 +10,7 @@ import {
 } from '@/lib/order-print';
 import { OrderSummaryDocument } from './OrderSummaryDocument';
 import { PackingAndShippingDocument } from './PackingAndShippingDocument';
+import { ShippingLabelDocument } from './ShippingLabelDocument';
 import { PrintButton } from './PrintButton';
 
 // Never cached: this page renders one customer's name, phone and address.
@@ -81,5 +82,7 @@ function DocumentFor({ document, order }: { document: PrintDocument; order: Prin
     case 'packing-slip':
     case 'shipping-note':
       return <PackingAndShippingDocument order={order} />;
+    case 'shipping-label':
+      return <ShippingLabelDocument order={order} />;
   }
 }

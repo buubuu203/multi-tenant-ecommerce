@@ -413,7 +413,7 @@ export function OrderDetailView({
               In chứng từ
             </h3>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              {(['order-summary', 'packing-slip'] as const).map((documentType) => (
+              {(['order-summary', 'packing-slip', 'shipping-label'] as const).map((documentType) => (
                 <Link
                   key={documentType}
                   href={`/tenant-admin/orders/${order.id}/print?document=${documentType}`}

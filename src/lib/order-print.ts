@@ -22,7 +22,7 @@ import { formatCombination } from './order-queries';
  * being exposed here.
  */
 
-export const PRINT_DOCUMENTS = ['order-summary', 'packing-slip', 'shipping-note'] as const;
+export const PRINT_DOCUMENTS = ['order-summary', 'packing-slip', 'shipping-note', 'shipping-label'] as const;
 export type PrintDocument = (typeof PRINT_DOCUMENTS)[number];
 
 export function isPrintDocument(value: string | undefined): value is PrintDocument {
@@ -37,6 +37,7 @@ export const DOCUMENT_TITLE: Record<PrintDocument, string> = {
   'order-summary': 'Phiếu tóm tắt đơn',
   'packing-slip': 'Phiếu giao và đóng gói',
   'shipping-note': 'Phiếu giao và đóng gói',
+  'shipping-label': 'Nhãn giao hàng',
 };
 
 export type PrintLineItem = {
