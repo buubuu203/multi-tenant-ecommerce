@@ -644,7 +644,9 @@
     "description": "Description",
     "addToCompare": "Compare",
     "removeFromCompare": "Remove from compare",
-    "compareFull": "Max 4 products reached"
+    "compareFull": "Max 4 products reached",
+    "weight": "Weight",
+    "viewProduct": "View product"
   },
   "consent": {
     "title": "Behavioural measurement",

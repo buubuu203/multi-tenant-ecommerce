@@ -1,12 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useCompare } from './compare-context';
 import { useDictionary } from '@/lib/i18n/use-dictionary';
 import { Icon } from './Icon';
 
 function formatVnd(price: number): string {
   return `${price.toLocaleString('vi-VN')} ₫`;
+}
+
+function formatWeight(grams: number): string {
+  if (grams >= 1000) return `${(grams / 1000).toFixed(1)} kg`;
+  return `${grams} g`;
 }
 
 function startingPrice(variants: { price: number; available: number }[]): number | null {
@@ -19,6 +25,13 @@ export function CompareDrawer() {
   const { products, count, clear, toggle } = useCompare();
   const dict = useDictionary();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden';
+      return () => { document.body.style.overflow = ''; };
+    }
+  }, [open]);
 
   if (count === 0) return null;
 
@@ -33,31 +46,31 @@ export function CompareDrawer() {
 
   return (
     <>
-      {/* Floating bar */}
+      {/* Floating bar — z-30 to stay below consent banner (z-40) */}
       <div
         style={{
           position: 'fixed',
           bottom: 0,
           left: 0,
           right: 0,
-          zIndex: 50,
+          zIndex: 30,
           background: 'var(--glass-bg, rgba(255,255,255,0.92))',
           backdropFilter: 'blur(12px)',
           WebkitBackdropFilter: 'blur(12px)',
           borderTop: '1px solid var(--border)',
-          padding: '10px 16px',
+          padding: '10px max(16px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px))',
           display: 'flex',
           alignItems: 'center',
           gap: 12,
           justifyContent: 'space-between',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
           <Icon name="scale" size={18} />
-          <span style={{ fontSize: 14, fontWeight: 600 }}>
+          <span style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap' }}>
             {dict.compare?.title ?? 'So sánh'} ({count})
           </span>
-          <div style={{ display: 'flex', gap: 4 }}>
+          <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
             {products.map((p) => (
               <div
                 key={p.id}
@@ -67,7 +80,6 @@ export function CompareDrawer() {
                   borderRadius: 'var(--radius-xs, 6px)',
                   overflow: 'hidden',
                   border: '1px solid var(--border)',
-                  position: 'relative',
                 }}
               >
                 {p.media[0] ? (
@@ -94,19 +106,19 @@ export function CompareDrawer() {
             ))}
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
           <button
             type="button"
             className="btn-ghost"
-            style={{ fontSize: 13 }}
+            style={{ fontSize: 13, padding: '6px 12px' }}
             onClick={clear}
           >
-            {dict.compare?.clear ?? 'Xóa'}
+            {dict.compare?.clear ?? 'Xóa tất cả'}
           </button>
           <button
             type="button"
             className="btn-primary"
-            style={{ fontSize: 13, padding: '6px 16px' }}
+            style={{ fontSize: 13, padding: '8px 20px' }}
             disabled={count < 2}
             onClick={() => setOpen(true)}
           >
@@ -136,11 +148,12 @@ export function CompareDrawer() {
               background: 'var(--bg, #fff)',
               borderRadius: 'var(--radius-card, 12px) var(--radius-card, 12px) 0 0',
               width: '100%',
-              maxWidth: 900,
+              maxWidth: 960,
               maxHeight: '85vh',
               overflowY: 'auto',
               padding: '20px 16px',
             }}
+            onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>
@@ -155,7 +168,7 @@ export function CompareDrawer() {
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
                 <thead>
                   <tr>
-                    <th style={{ textAlign: 'left', padding: '8px 12px', borderBottom: '1px solid var(--border)', width: 120 }} />
+                    <th style={{ textAlign: 'left', padding: '8px 12px', borderBottom: '1px solid var(--border)', width: 100, minWidth: 80 }} />
                     {products.map((p) => (
                       <th
                         key={p.id}
@@ -164,37 +177,46 @@ export function CompareDrawer() {
                           borderBottom: '1px solid var(--border)',
                           textAlign: 'center',
                           verticalAlign: 'top',
-                          minWidth: 160,
+                          minWidth: 140,
                         }}
                       >
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-                          {p.media[0] ? (
-                            <img
-                              src={p.media[0].url}
-                              alt={p.name}
-                              style={{
-                                width: 80,
-                                height: 80,
-                                objectFit: 'cover',
-                                borderRadius: 'var(--radius-xs, 6px)',
-                              }}
-                            />
-                          ) : (
-                            <div
-                              style={{
-                                width: 80,
-                                height: 80,
-                                borderRadius: 'var(--radius-xs, 6px)',
-                                background: 'var(--ink-4, #e5e7eb)',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}
-                            >
-                              <Icon name="box" size={24} />
-                            </div>
-                          )}
-                          <span style={{ fontWeight: 600, fontSize: 13 }}>{p.name}</span>
+                          <Link href={`/products/${p.id}`} onClick={() => setOpen(false)}>
+                            {p.media[0] ? (
+                              <img
+                                src={p.media[0].url}
+                                alt={p.name}
+                                style={{
+                                  width: 80,
+                                  height: 80,
+                                  objectFit: 'cover',
+                                  borderRadius: 'var(--radius-xs, 6px)',
+                                }}
+                              />
+                            ) : (
+                              <div
+                                style={{
+                                  width: 80,
+                                  height: 80,
+                                  borderRadius: 'var(--radius-xs, 6px)',
+                                  background: 'var(--ink-4, #e5e7eb)',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                <Icon name="box" size={24} />
+                              </div>
+                            )}
+                          </Link>
+                          <Link
+                            href={`/products/${p.id}`}
+                            onClick={() => setOpen(false)}
+                            style={{ fontWeight: 600, fontSize: 13, color: 'inherit', textDecoration: 'none' }}
+                            className="hover:underline"
+                          >
+                            {p.name}
+                          </Link>
                           <button
                             type="button"
                             className="btn-ghost"
@@ -255,6 +277,16 @@ export function CompareDrawer() {
                     })}
                   </tr>
 
+                  {/* Weight */}
+                  <tr>
+                    <td style={cellLabel}>{dict.compare?.weight ?? 'Trọng lượng'}</td>
+                    {products.map((p) => (
+                      <td key={p.id} style={cellValue}>
+                        {p.weightGrams ? formatWeight(p.weightGrams) : '—'}
+                      </td>
+                    ))}
+                  </tr>
+
                   {/* Variants count */}
                   <tr>
                     <td style={cellLabel}>{dict.compare?.variants ?? 'Phiên bản'}</td>
@@ -293,6 +325,23 @@ export function CompareDrawer() {
                             ? `${p.descriptionExcerpt.slice(0, 120)}…`
                             : p.descriptionExcerpt
                           : '—'}
+                      </td>
+                    ))}
+                  </tr>
+
+                  {/* View product links */}
+                  <tr>
+                    <td style={cellLabel} />
+                    {products.map((p) => (
+                      <td key={p.id} style={{ ...cellValue, paddingTop: 16, paddingBottom: 16 }}>
+                        <Link
+                          href={`/products/${p.id}`}
+                          onClick={() => setOpen(false)}
+                          className="btn-primary"
+                          style={{ fontSize: 13, padding: '8px 20px', display: 'inline-block', textDecoration: 'none' }}
+                        >
+                          {dict.compare?.viewProduct ?? 'Xem sản phẩm'}
+                        </Link>
                       </td>
                     ))}
                   </tr>

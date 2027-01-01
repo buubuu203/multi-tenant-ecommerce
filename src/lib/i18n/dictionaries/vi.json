@@ -644,7 +644,9 @@
     "description": "Mô tả",
     "addToCompare": "So sánh",
     "removeFromCompare": "Bỏ so sánh",
-    "compareFull": "Đã đủ 4 sản phẩm"
+    "compareFull": "Đã đủ 4 sản phẩm",
+    "weight": "Trọng lượng",
+    "viewProduct": "Xem sản phẩm"
   },
   "consent": {
     "title": "Đo lường hành vi",
