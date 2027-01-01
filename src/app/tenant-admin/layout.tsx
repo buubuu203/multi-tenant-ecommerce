@@ -16,6 +16,7 @@ import { AdminAccountBar } from '@/components/AdminAccountBar';
 import { AdminDenied } from '@/components/AdminDenied';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { getLocale, getDictionary } from '@/lib/i18n';
+import { CommandPalette } from './CommandPalette';
 
 // Browser tabs for the buyer storefront and this admin area were
 // rendering identically (same title, same tenant favicon — see the root
@@ -89,6 +90,7 @@ export default async function TenantAdminLayout({ children }: { children: ReactN
   return (
     <TenantTheme branding={themeBranding} className="admin-chrome flex flex-1 flex-col">
       <Toaster />
+      <CommandPalette />
 
       {/* Board 11/12 (glass skin): no separate top bar. One grid owns the
           body — a glass sidebar card (store, navigation, account) and the
