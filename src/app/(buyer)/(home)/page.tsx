@@ -235,7 +235,7 @@ export default async function StorefrontHomePage() {
       )}
       {!comingSoon && products.length > 0 && <RecentlyViewed products={products} currentProductId="" />}
       {!comingSoon && products.length > 0 && <TrustStrip />}
-      {!comingSoon && <StoreStats />}
+      {/* StoreStats hidden — too few data points to display */}
       <CompareDrawer />
     </CompareProvider>
     </WishlistProvider>
