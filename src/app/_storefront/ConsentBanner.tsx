@@ -15,30 +15,52 @@ export function ConsentBanner() {
       {/* Spacer so the fixed banner doesn't cover the footer */}
       <div style={{ height: 72 }} />
       <div
-        className="fixed bottom-0 left-0 right-0 z-40 border-t bg-surface shadow-lg"
-        style={{ borderColor: 'var(--border)', padding: '12px max(16px, env(safe-area-inset-left, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px))' }}
+        className="fixed bottom-0 left-0 right-0 z-40"
+        style={{
+          background: 'var(--bg, #fff)',
+          borderTop: '1px solid var(--border)',
+          boxShadow: '0 -4px 12px rgba(0,0,0,0.08)',
+          padding: '14px max(16px, env(safe-area-inset-left, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px))',
+        }}
         role="dialog"
         aria-label={dict.consent?.title ?? 'Đo lường hành vi'}
       >
-        <div className="mx-auto flex max-w-[1344px] flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-          <p className="flex-1 text-sm" style={{ color: 'var(--ink-1)' }}>
+        <div className="mx-auto flex max-w-[1344px] flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+          <p className="flex-1 text-sm" style={{ color: 'var(--ink-1)', lineHeight: 1.5 }}>
             {dict.consent?.message ?? 'Chúng tôi đo lường hành vi duyệt web để cải thiện trải nghiệm mua sắm. Không thu thập thông tin cá nhân.'}
             {' '}
             <Link href="/policy" className="underline" style={{ color: 'var(--accent)' }}>
               {dict.consent?.learnMore ?? 'Tìm hiểu thêm'}
             </Link>
           </p>
-          <div className="flex gap-2">
+          <div className="flex gap-2" style={{ flexShrink: 0 }}>
             <button
               onClick={grant}
-              className="flex-1 rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background transition-opacity hover:opacity-90 sm:flex-none"
+              style={{
+                padding: '8px 20px',
+                borderRadius: '9999px',
+                background: 'var(--ink)',
+                color: 'var(--bg, #fff)',
+                fontSize: 14,
+                fontWeight: 600,
+                border: 'none',
+                cursor: 'pointer',
+              }}
             >
               {dict.consent?.accept ?? 'Đồng ý'}
             </button>
             <button
               onClick={decline}
-              className="flex-1 rounded-full border bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors sm:flex-none"
-              style={{ borderColor: 'var(--border)' }}
+              style={{
+                padding: '8px 20px',
+                borderRadius: '9999px',
+                background: 'transparent',
+                color: 'var(--ink)',
+                fontSize: 14,
+                fontWeight: 600,
+                border: '1px solid var(--border)',
+                cursor: 'pointer',
+              }}
             >
               {dict.consent?.decline ?? 'Từ chối'}
             </button>
