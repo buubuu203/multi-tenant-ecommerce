@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro, Geist_Mono } from 'next/font/google';
 import { ClerkProvider } from '@clerk/nextjs';
+import { Analytics } from '@vercel/analytics/react';
 import { getCurrentTenant } from './_storefront/get-current-tenant';
 import { resolveBranding } from './_storefront/resolve-branding';
 import { getLocale, getDictionary } from '@/lib/i18n';
@@ -159,6 +160,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
               {children}
             </DictionaryProvider>
           </LocaleProvider>
+          <Analytics />
         </body>
       </html>
     </ClerkProvider>
