@@ -21,8 +21,9 @@ export function BackToTop() {
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Cuộn lên đầu trang"
-      className="fixed z-30 flex size-11 items-center justify-center rounded-full shadow-lg transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="fixed flex size-11 items-center justify-center rounded-full shadow-lg transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       style={{
+        zIndex: 35,
         bottom: '5.5rem',
         right: '1.25rem',
         background: 'var(--surface, #fff)',

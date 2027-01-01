@@ -61,7 +61,7 @@ export function GiftFinder({ products }: { products: TenantProduct[] }) {
 
   return (
     <section
-      className="glass mx-auto mt-8 w-full max-w-6xl overflow-hidden"
+      className="glass mx-auto w-full max-w-6xl overflow-hidden"
       style={{ borderRadius: 'var(--radius-tile)' }}
       aria-labelledby="gift-finder-title"
     >

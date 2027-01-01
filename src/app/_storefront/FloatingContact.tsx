@@ -7,8 +7,9 @@ export function FloatingContact({ zaloUrl }: { zaloUrl: string }) {
       target="_blank"
       rel="noreferrer"
       aria-label="Chat Zalo"
-      className="fixed bottom-5 right-5 z-30 flex size-14 items-center justify-center rounded-full shadow-lg transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="fixed bottom-5 right-5 flex size-14 items-center justify-center rounded-full shadow-lg transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       style={{
+        zIndex: 35,
         background: '#0068FF',
         color: '#fff',
       }}

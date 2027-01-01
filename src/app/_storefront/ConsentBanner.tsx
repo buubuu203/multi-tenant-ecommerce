@@ -12,8 +12,8 @@ export function ConsentBanner() {
 
   return (
     <>
-      {/* Spacer so the fixed banner doesn't cover the footer */}
-      <div style={{ height: 72 }} />
+      {/* Spacer so the fixed banner doesn't cover the footer — taller on mobile where the banner stacks vertically */}
+      <div className="h-[100px] sm:h-[72px]" />
       <div
         className="fixed bottom-0 left-0 right-0 z-40"
         style={{

@@ -52,7 +52,7 @@ export function SocialProofToast({ dict }: { dict: SocialProofDict }) {
         position: 'fixed',
         bottom: '20px',
         left: '20px',
-        zIndex: 90,
+        zIndex: 20,
         maxWidth: '320px',
         opacity: visible ? 1 : 0,
         transform: visible ? 'translateY(0)' : 'translateY(16px)',

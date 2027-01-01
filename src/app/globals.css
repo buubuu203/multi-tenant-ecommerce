@@ -1394,6 +1394,7 @@ body {
 }
 .seasonal-particle {
   position: absolute; top: -30px;
+  pointer-events: none;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   opacity: 0;
