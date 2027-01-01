@@ -483,7 +483,7 @@ export default async function TenantAdminOverviewPage({
             <h3 id="low-stock-heading" className={adminPanelTitleClassName}>
               Sắp hết hàng
             </h3>
-            <Link href="/tenant-admin/catalog" className="text-sm text-muted-foreground hover:underline">
+            <Link href="/tenant-admin/low-stock" className="text-sm text-muted-foreground hover:underline">
               Xem tất cả →
             </Link>
           </div>

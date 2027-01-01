@@ -109,6 +109,7 @@
     "showingProducts": "Đang xem {end} trong {total}",
     "productCount": "sản phẩm",
     "shopByCategory": "Mua theo phân loại",
+    "bestSellers": "Bán chạy nhất",
     "showMore": "Xem thêm {count} sản phẩm",
     "pagination": "Phân trang sản phẩm",
     "pageIndicator": "Trang {current} / {total}",

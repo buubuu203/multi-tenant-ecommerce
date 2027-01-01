@@ -109,6 +109,7 @@
     "showingProducts": "Showing {end} of {total}",
     "productCount": "products",
     "shopByCategory": "Shop by category",
+    "bestSellers": "Best sellers",
     "showMore": "Show {count} more products",
     "pagination": "Product pages",
     "pageIndicator": "Page {current} of {total}",

@@ -31,6 +31,7 @@ import { CompareDrawer } from '../../_storefront/CompareDrawer';
 import { VoucherShowcase } from '../../_storefront/VoucherShowcase';
 import { getPublicVouchers } from '@/lib/public-vouchers';
 import { CategoryGrid } from '../../_storefront/CategoryGrid';
+import { BestSellersTeaser } from '../../_storefront/BestSellersTeaser';
 
 // This page's content depends on the request's hostname (resolved by
 // src/proxy.ts into the x-tenant-id header). Force dynamic rendering so
@@ -207,6 +208,7 @@ export default async function StorefrontHomePage() {
           .sort((a, b) => b.count - a.count);
         return cats.length >= 2 ? <CategoryGrid categories={cats} /> : null;
       })()}
+      {!comingSoon && products.length > 0 && <BestSellersTeaser products={products} />}
       {!comingSoon && products.length > 0 && <NewArrivals products={products} />}
       {!comingSoon && products.length > 0 && <GiftFinder products={products} />}
       {!comingSoon && products.length === 0 && (
