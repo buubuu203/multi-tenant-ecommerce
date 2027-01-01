@@ -9,6 +9,8 @@ import { useCart } from "./cart-context";
 import { checkoutAction, getCurrentCartPrices, validateVoucherAction, findAutoPromotionAction } from "./checkout-actions";
 import type { AutoPromotionResult } from "./checkout-actions";
 import { reconcileCartPrices, PRICE_CHANGE_NOTICE } from "@/lib/cart-reconcile";
+import { useConsent } from "./consent-context";
+import { trackCheckoutStarted, trackOrderPlaced } from "./tracking";
 import { filterAddressOptions } from "@/lib/address-search";
 import { isValidVietnamesePhone } from "@/lib/validation/phone";
 import type { PaymentInstructions } from "@/lib/payments/provider";
@@ -268,6 +270,8 @@ export function CartWidget({
 }) {
   const { items, itemCount, updateQuantity, removeItem, clearCart, replacePrices, requestCheckoutOpen } = useCart();
   const dict = useDictionary();
+  const { consent } = useConsent();
+  const checkoutTracked = useRef(false);
   const paymentDict = dict.payment as Record<string, string>;
   const [open, setOpen] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -307,7 +311,11 @@ export function CartWidget({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing from an external signal, not a synchronization loop
     setOpen(true);
     setStep("shipping");
-  }, [requestCheckoutOpen]);
+    if (consent === 'granted' && !checkoutTracked.current) {
+      checkoutTracked.current = true;
+      trackCheckoutStarted();
+    }
+  }, [requestCheckoutOpen, consent]);
   // Cart Price Reconciliation: set when the pre-submit price check found
   // a line whose price had moved. Its presence both shows the notice and
   // records that the customer has not yet re-confirmed the new prices.
@@ -595,6 +603,10 @@ export function CartWidget({
       // leave every item exactly as the customer had it, so they can fix
       // whatever went wrong (or just retry) without re-adding anything.
       clearCart();
+      if (consent === 'granted') {
+        trackOrderPlaced(result.data.orderId);
+      }
+      checkoutTracked.current = false;
       setCheckout({ status: "success", orderId: result.data.orderId, instructions: result.data.instructions });
       burstConfetti();
     } else {
@@ -1454,7 +1466,7 @@ export function CartWidget({
                   {step === "cart" && (
                     <button
                       type="button"
-                      onClick={() => setStep("shipping")}
+                      onClick={() => { setStep("shipping"); if (consent === 'granted' && !checkoutTracked.current) { checkoutTracked.current = true; trackCheckoutStarted(); } }}
                       className="btn-primary cta flex-1"
                     >
                       {dict.cart.continueToShipping}

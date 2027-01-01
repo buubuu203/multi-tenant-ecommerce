@@ -9,6 +9,9 @@ import { BackToTop } from "../_storefront/BackToTop";
 import { SeasonalEffects } from "../_storefront/SeasonalEffects";
 import { SocialProofToast } from "../_storefront/SocialProofToast";
 import { WishlistProvider } from "../_storefront/wishlist-context";
+import { ConsentProvider } from "../_storefront/consent-context";
+import { ConsentBanner } from "../_storefront/ConsentBanner";
+import { TrackStorefrontVisit } from "../_storefront/TrackPageView";
 import { TenantTheme } from "@/components/TenantTheme";
 import { getLocale, getDictionary } from "@/lib/i18n";
 import { getScopedDb } from "@/lib/db/tenant-db";
@@ -66,9 +69,13 @@ export default async function BuyerLayout({ children }: { children: ReactNode })
           {announcement && (
             <AnnouncementBar text={announcement.text} url={announcement.url} />
           )}
+          <ConsentProvider>
           <WishlistProvider>
+            <TrackStorefrontVisit />
             {children}
           </WishlistProvider>
+          <ConsentBanner />
+          </ConsentProvider>
           <SiteFooter branding={branding} contact={contact} dict={dict} />
         </div>
       </div>

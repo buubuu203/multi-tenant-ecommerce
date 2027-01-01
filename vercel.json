@@ -4,6 +4,10 @@
     {
       "path": "/api/cron/cleanup-orphans",
       "schedule": "0 19 * * *"
+    },
+    {
+      "path": "/api/cron/cleanup-events",
+      "schedule": "0 20 * * 0"
     }
   ]
 }

@@ -10,6 +10,8 @@ import { compareByStartingPrice, startingPrice } from '@/lib/product-sort';
 import { filterCatalogProducts, STOREFRONT_PAGE_SIZE } from '@/lib/product-catalog';
 import { isLowStock } from '@/lib/inventory-availability';
 import { useDictionary } from '@/lib/i18n/use-dictionary';
+import { useConsent } from './consent-context';
+import { trackAddToCart } from './tracking';
 import { Icon } from './Icon';
 import { iconForCategory } from './category-icon';
 import { VoucherCountdown } from './VoucherCountdown';
@@ -402,6 +404,7 @@ export function ProductRow({
   const [pdpQuantity, setPdpQuantity] = useState(1);
   const { items, addItem, requestCheckout } = useCart();
   const cartToast = useCartToast();
+  const { consent } = useConsent();
   const dict = useDictionary();
 
   useEffect(() => {
@@ -526,6 +529,9 @@ export function ProductRow({
       },
       options?.quantity ?? 1,
     );
+    if (consent === 'granted') {
+      trackAddToCart(product.id, resolvedVariant.id, options?.quantity ?? 1, 'listing');
+    }
     if (options?.buyNow) {
       requestCheckout();
     } else {

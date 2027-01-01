@@ -645,5 +645,13 @@
     "addToCompare": "So sánh",
     "removeFromCompare": "Bỏ so sánh",
     "compareFull": "Đã đủ 4 sản phẩm"
+  },
+  "consent": {
+    "title": "Đo lường hành vi",
+    "message": "Chúng tôi đo lường hành vi duyệt web để cải thiện trải nghiệm mua sắm. Không thu thập thông tin cá nhân.",
+    "learnMore": "Tìm hiểu thêm",
+    "accept": "Đồng ý",
+    "decline": "Từ chối",
+    "trackingPrefs": "Tuỳ chọn đo lường"
   }
 }

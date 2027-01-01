@@ -645,5 +645,13 @@
     "addToCompare": "Compare",
     "removeFromCompare": "Remove from compare",
     "compareFull": "Max 4 products reached"
+  },
+  "consent": {
+    "title": "Behavioural measurement",
+    "message": "We measure browsing behaviour to improve the shopping experience. No personal information is collected.",
+    "learnMore": "Learn more",
+    "accept": "Accept",
+    "decline": "Decline",
+    "trackingPrefs": "Measurement preferences"
   }
 }

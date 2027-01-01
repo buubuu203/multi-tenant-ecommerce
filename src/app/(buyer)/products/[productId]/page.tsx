@@ -10,6 +10,7 @@ import { CartProvider } from '../../../_storefront/cart-context';
 import { CartWidget } from '../../../_storefront/CartWidget';
 import { CartToastProvider } from '../../../_storefront/CartToast';
 import { WishlistProvider } from '../../../_storefront/wishlist-context';
+import { TrackProductView } from '../../../_storefront/TrackPageView';
 import { getEnabledPaymentMethods } from '@/lib/payments/payment-service';
 import { getEnabledShippingMethods } from '@/lib/shipping-service';
 import { getCurrentPrivacyNotice } from '@/lib/privacy-mutations';
@@ -232,6 +233,7 @@ export default async function ProductDetailPage({
     <CartToastProvider>
     <CartProvider>
     <WishlistProvider>
+      <TrackProductView productId={product.id} />
       {jsonLd && (
         <script
           type="application/ld+json"

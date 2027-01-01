@@ -52,6 +52,7 @@ model Tenant {
   productReviews    ProductReview[]
   productQuestions       ProductQuestion[]
   restockNotifications  RestockNotification[]
+  storefrontEvents      StorefrontEvent[]
 
   @@map("tenants")
 }
@@ -1203,6 +1204,46 @@ model ProductQuestion {
   @@index([tenantId, productId])
   @@index([tenantId])
   @@map("product_questions")
+}
+
+// Storefront behavioural events — Phase C+D of behavioural-analytics-plan.md.
+// Raw funnel events with visitor/session identity and traffic source,
+// retained for 180 days and pruned by cron. Consent is required before
+// any event is written (consent is managed client-side; the /collect
+// endpoint validates but does not enforce consent state).
+
+enum StorefrontEventName {
+  storefront_visited
+  product_viewed
+  add_to_cart
+  checkout_started
+  order_placed
+}
+
+model StorefrontEvent {
+  id               String              @id
+  tenantId         String
+  eventName        StorefrontEventName
+  visitorId        String
+  sessionId        String
+  productId        String?
+  productVariantId String?
+  orderId          String?
+  quantity         Int?
+  surface          String?
+  source           String?
+  medium           String?
+  campaign         String?
+  deviceType       String
+  isInternal       Boolean             @default(false)
+  occurredAt       DateTime            @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, eventName, orderId])
+  @@index([tenantId, eventName, occurredAt])
+  @@index([tenantId, visitorId, occurredAt])
+  @@map("storefront_events")
 }
 
 // Restock notification: customers sign up to be notified when an

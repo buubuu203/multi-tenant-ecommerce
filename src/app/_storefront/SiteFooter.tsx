@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ResolvedBranding, FooterContact } from "./resolve-branding";
 import { Icon } from "./Icon";
 import { LocalePills } from "@/components/LocalePills";
+import { TrackingPrefsLink } from "./TrackingPrefsLink";
 import type { useDictionary } from "@/lib/i18n/use-dictionary";
 
 type Dict = ReturnType<typeof useDictionary>;
@@ -109,6 +110,7 @@ export function SiteFooter({
         <Link href="/privacy" className="small" style={{ minHeight: "36px", display: "inline-flex", alignItems: "center" }}>
           {dict.footer.privacy}
         </Link>
+        <TrackingPrefsLink />
       </div>
 
       {/* "Tìm cửa hàng" + embedded map — explicitly deferred to a later
